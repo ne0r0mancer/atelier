@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Atelier — un kanban qui fait travailler Claude</title>
+<meta name="description" content="Atelier : un kanban où chaque carte en « To do » lance un agent Claude Code sur ton Mac. Il travaille seul, rend compte sur la carte, et t'appelle quand il a besoin de toi.">
+<meta name="theme-color" content="#f4f1ec">
+<link rel="alternate" hreflang="fr" href="https://ne0r0mancer.github.io/atelier/fr/">
+<link rel="alternate" hreflang="en" href="https://ne0r0mancer.github.io/atelier/">
+<link rel="alternate" hreflang="x-default" href="https://ne0r0mancer.github.io/atelier/">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f4f1ec; --paper: #fffdf9; --ink: #1a1a18; --ink-2: #57514b; --muted: #8c857d; --line: #ddd8d0;
+    --accent: #c44b2b; --accent-ink: #a83d22; --navy: #283257; --code-bg: #1d1c1a; --code-ink: #ece6dc;
+    --serif: "Instrument Serif", Georgia, serif; --sans: "Manrope", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --bg: #141412; --paper: #1c1c19; --ink: #f1ede6; --ink-2: #c9c2b8; --muted: #8f887f; --line: #2f2d29; --accent: #e0674a; --accent-ink: #f08a70; --navy: #8e9bd0; --code-bg: #0e0e0d; }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 400 17px/1.6 var(--sans); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  a { color: inherit; }
+  img { max-width: 100%; height: auto; display: block; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+  .wrap { max-width: 1160px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 48px); }
+
+  header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: max(20px, env(safe-area-inset-top)); }
+  .brand { display: flex; align-items: center; gap: 14px; text-decoration: none; }
+  .brand img { width: 52px; height: 52px; }
+  .brand b { font: italic 400 40px/1 var(--serif); letter-spacing: -.02em; }
+  .brand small { display: block; font: 500 12px/1.2 var(--sans); color: var(--muted); letter-spacing: .02em; margin-top: 2px; }
+  header nav { display: flex; gap: 20px; font-weight: 500; font-size: 15px; }
+  header nav a { text-decoration: none; padding: 8px 0; border-bottom: 1px solid transparent; }
+  header nav a:hover { border-color: currentColor; }
+  .hright { display: flex; align-items: center; gap: 24px; }
+  .lang { display: flex; gap: 2px; font: 500 13px var(--mono); letter-spacing: .04em; }
+  .lang a, .lang span { padding: 6px 8px; border-radius: 999px; text-decoration: none; color: var(--muted); }
+  .lang span { color: var(--ink); border: 1px solid var(--line); }
+  .lang a:hover { color: var(--accent-ink); }
+
+  .hero { padding: clamp(48px, 9vw, 110px) 0 clamp(32px, 5vw, 56px); }
+  h1 { font: 400 clamp(48px, 8.4vw, 116px)/.92 var(--serif); letter-spacing: -.03em; margin: 0; max-width: 13ch; }
+  h1 em { color: var(--accent-ink); }
+  .lede { font: 500 clamp(18px, 2vw, 22px)/1.45 var(--sans); max-width: 46ch; margin: 28px 0 0; color: var(--ink-2); }
+  .lede b { color: var(--ink); font-weight: 600; }
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; font: 600 16px var(--sans); text-decoration: none; padding: 13px 22px; border-radius: 999px; border: 1px solid var(--ink); }
+  .btn.primary { background: var(--ink); color: var(--bg); }
+  .btn.primary:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn:not(.primary):hover { border-color: var(--accent); color: var(--accent-ink); }
+
+  .shot { margin-top: clamp(8px, 2vw, 20px); position: relative; }
+  .shot .desk { border-radius: 14px; border: 1px solid var(--line); width: 100%; }
+  .shot .phone { position: absolute; right: -12px; bottom: -56px; width: clamp(140px, 19%, 220px); border-radius: 26px; border: 6px solid var(--ink); background: var(--ink); }
+  .wide { width: 100%; border-radius: 14px; border: 1px solid var(--line); margin-top: 30px; }
+  .caption { color: var(--muted); font-size: 14px; margin: 14px 0 0; max-width: 60ch; }
+  @media (min-width: 861px) { .caption { max-width: 70%; } }
+  .dark-only { display: none; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .dark-only { display: block; } :root:not([data-theme="light"]) .light-only { display: none; } }
+
+  section { padding: clamp(64px, 10vw, 120px) 0 0; }
+  .kicker { font: 500 13px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--accent-ink); margin: 0 0 14px; }
+  h2 { font: 400 clamp(36px, 5vw, 60px)/1 var(--serif); letter-spacing: -.02em; margin: 0 0 22px; max-width: 20ch; }
+  .prose { max-width: 62ch; color: var(--ink-2); }
+  .prose p { margin: 0 0 14px; }
+  .prose b { color: var(--ink); font-weight: 600; }
+
+  .flow { list-style: none; margin: 36px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line); }
+  .flow li { padding: 22px 20px 0 0; }
+  .flow li + li { padding-left: 20px; border-left: 1px solid var(--line); }
+  .flow .n { font: 500 13px var(--mono); color: var(--muted); }
+  .flow h3 { font: italic 400 28px/1.1 var(--serif); margin: 6px 0 8px; }
+  .flow p { margin: 0; color: var(--ink-2); font-size: 16px; }
+
+  .unique { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 48px; margin-top: 30px; }
+  .unique div { border-top: 1px solid var(--line); padding: 22px 0 26px; }
+  .unique h3 { font: 600 18px/1.3 var(--sans); margin: 0 0 6px; }
+  .unique p { margin: 0; color: var(--ink-2); font-size: 16px; }
+
+  .pieces { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 30px; }
+  .pieces div { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 22px; }
+  .pieces code { font: 500 14px var(--mono); color: var(--navy); }
+  .pieces h3 { font: italic 400 30px/1 var(--serif); margin: 6px 0 10px; }
+  .pieces p { margin: 0; color: var(--ink-2); font-size: 15.5px; }
+
+  .install { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 40px; align-items: start; }
+  .req { list-style: none; padding: 0; margin: 18px 0 0; font-size: 16px; color: var(--ink-2); }
+  .req li { padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .req b { color: var(--ink); font-weight: 600; }
+  pre { margin: 0; background: var(--code-bg); color: var(--code-ink); border-radius: 12px; padding: 22px 22px; overflow-x: auto; font: 400 14px/1.75 var(--mono); }
+  pre .c { color: #8f887f; }
+  pre .p { color: #e0674a; user-select: none; }
+  .step-label { font: 600 14px var(--sans); color: var(--muted); margin: 22px 0 8px; }
+  .step-label:first-child { margin-top: 0; }
+  p code, li code { font: 500 .9em var(--mono); background: var(--paper); border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; }
+
+  .release { margin: clamp(64px, 10vw, 120px) 0 0; padding: clamp(32px, 5vw, 56px); border-radius: 16px; background: var(--navy); color: #f4f1ec; display: flex; flex-wrap: wrap; gap: 24px; align-items: center; justify-content: space-between; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .release { background: #232a45; } }
+  .release p { margin: 0; font: 400 clamp(30px, 4vw, 46px)/1.05 var(--serif); max-width: 20ch; }
+  .release .btn { border-color: #f4f1ec; color: #f4f1ec; }
+  .release .btn.primary { background: #f4f1ec; color: #1a1a18; }
+  .release .btn.primary:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; margin-top: clamp(56px, 8vw, 96px); padding: 22px 0 max(22px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+  footer a { text-decoration: none; }
+  footer a:hover { color: var(--ink); }
+
+  @media (max-width: 860px) {
+    header nav { display: none; }
+    .flow { grid-template-columns: 1fr 1fr; }
+    .flow li:nth-child(3) { padding-left: 0; border-left: 0; }
+    .flow li:nth-child(n+3) { padding-top: 26px; }
+    .unique, .install { grid-template-columns: minmax(0, 1fr); }
+    .pieces { grid-template-columns: minmax(0, 1fr); }
+    .shot .phone { position: static; width: 62%; max-width: 280px; margin: 24px auto 0; }
+  }
+  @media (max-width: 480px) {
+    .flow { grid-template-columns: minmax(0, 1fr); }
+    .flow li, .flow li + li { padding: 20px 0 0; border-left: 0; }
+    .brand img { width: 44px; height: 44px; }
+    .brand b { font-size: 34px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="./"><img src="../icon.svg" alt=""><span><b>Atelier</b><small>les agents au travail</small></span></a>
+    <div class="hright">
+      <nav><a href="#comment">Comment ça marche</a><a href="#installer">Installer</a><a data-repo href="#">GitHub</a></nav>
+      <div class="lang"><a href="../" hreflang="en" lang="en" title="English">EN</a><span aria-current="page">FR</span></div>
+    </div>
+  </header>
+
+  <div class="hero">
+    <h1>Écris une carte. <em>Un agent s'en occupe.</em></h1>
+    <p class="lede">Atelier est un kanban pour Claude Code. <b>Chaque carte posée en « To do » lance un agent sur ton Mac</b>, qui fait le travail seul, écrit où il en est sur la carte et te prévient quand il a besoin de toi. Tu suis tout depuis ton téléphone.</p>
+    <div class="cta">
+      <a class="btn primary" href="#installer">Installer</a>
+      <a class="btn" data-repo href="#">Open source sur GitHub</a>
+    </div>
+  </div>
+
+  <figure class="shot" style="margin-left:0;margin-right:0">
+    <img class="desk" src="../img/board.jpg" width="1800" height="1006" alt="Le board Atelier sur ordinateur : colonnes Backlog, To do, En cours et Done ; une carte attend une réponse, une autre relance ses tests">
+    <img class="phone light-only" src="../img/phone-light.jpg" width="939" height="1600" alt="Le même board sur téléphone, onglet En cours">
+    <img class="phone dark-only" src="../img/phone-dark.jpg" width="939" height="1600" alt="Le board sur téléphone, thème sombre">
+  </figure>
+  <p class="caption">Captures d'un board de démonstration : projets et cartes fictifs.</p>
+
+  <section id="probleme">
+    <p class="kicker">Le problème</p>
+    <h2>Un agent qui code bien, mais qu'il faut surveiller.</h2>
+    <div class="prose">
+      <p>Claude Code sait corriger un bug, écrire des tests ou refaire une page tout seul. Mais il tourne dans un terminal : <b>il faut être devant l'écran</b> pour le lancer, lui répondre quand il hésite, et voir s'il a fini.</p>
+      <p>Dès qu'on a plusieurs tâches en tête, on jongle entre des onglets, on oublie celle qui attend une réponse depuis une heure, et rien ne se passe quand on n'est pas au bureau.</p>
+      <p>Atelier remplace ce va-et-vient par un tableau : <b>tu écris ce que tu veux, n'importe où, et le travail avance sans toi</b>.</p>
+    </div>
+  </section>
+
+  <section id="comment">
+    <p class="kicker">Comment ça marche</p>
+    <h2>Quatre colonnes, aucune console à ouvrir.</h2>
+    <ol class="flow">
+      <li><span class="n">01</span><h3>Écris</h3><p>Une phrase suffit, depuis le téléphone ou l'ordinateur. Un libellé dit dans quel projet travailler.</p></li>
+      <li><span class="n">02</span><h3>Glisse en To do</h3><p>Le dispatcher de ton Mac prend la carte et ouvre une session Claude Code dessus.</p></li>
+      <li><span class="n">03</span><h3>Suis</h3><p>L'agent travaille sur sa propre branche et note chaque étape sur la carte. Le terminal s'affiche en direct.</p></li>
+      <li><span class="n">04</span><h3>Relis</h3><p>À la fin, un compte rendu court : ce qui a changé, où, comment vérifier. La carte passe en Done.</p></li>
+    </ol>
+  </section>
+
+  <section id="direct">
+    <p class="kicker">En direct</p>
+    <h2>Ouvre une carte, tu vois l'agent travailler.</h2>
+    <div class="prose"><p>Ce qu'il fait à l'instant, son terminal, ses notes et la frise de la carte. <b>Ce que tu écris en bas est tapé directement dans sa session</b>, et un commentaire sur une carte finie reprend la même conversation, même après la fermeture de l'onglet.</p></div>
+    <img class="wide" src="../img/card.jpg" width="1800" height="1006" loading="lazy" alt="Une carte ouverte : frise Backlog → En cours, terminal en direct, note de l'agent et champ « Ton retour »">
+  </section>
+
+  <section id="unique">
+    <p class="kicker">Ce qui le rend différent</p>
+    <h2>Pensé pour déléguer, pas pour surveiller.</h2>
+    <div class="unique">
+      <div><h3>La carte est la conversation</h3><p>Tu commentes la carte, l'agent le reçoit dans sa session. Il pose une question, la carte devient « besoin de toi » et une bannière te le rappelle.</p></div>
+      <div><h3>Les permissions restent à toi</h3><p>Confiance dans un dossier, autorisation d'un outil : la demande apparaît sur la carte avec des boutons. Rien n'est accepté à ta place.</p></div>
+      <div><h3>Tes Macs, ton abonnement</h3><p>Les agents tournent sur tes machines avec ton Claude Code et tes projets. Rien ne passe par un service tiers.</p></div>
+      <div><h3>Plusieurs agents en parallèle, sans se marcher dessus</h3><p>Chaque carte a sa branche et son worktree git. Tu fixes combien tournent à la fois, et un bouton Pause arrête tout.</p></div>
+      <div><h3>Plusieurs machines, un seul board</h3><p>Un Mac mini, un portable : une carte peut viser un Mac précis ou aller au premier libre. Avec un seul Mac, rien de tout ça ne s'affiche.</p></div>
+      <div><h3>Zéro jeton quand rien ne bouge</h3><p>Le dispatcher est un petit script sans IA. Claude ne démarre que quand une carte arrive.</p></div>
+      <div><h3>Rien à compiler</h3><p>Python standard, une page HTML, un fichier JSON. S'installe comme une app depuis Safari, accès privé par Tailscale.</p></div>
+      <div><h3>Parler à l'agent (option)</h3><p>Avec Smalt, un bouton « Parler » sur la carte : tu discutes avec l'agent à la voix, et l'échange est résumé sur la carte.</p></div>
+    </div>
+  </section>
+
+  <section id="pieces">
+    <p class="kicker">Sous le capot</p>
+    <h2>Trois pièces simples.</h2>
+    <div class="pieces">
+      <div><code>server.py</code><h3>Le board</h3><p>Le kanban et son API, à installer une fois. Les cartes sont dans un fichier JSON, l'interface marche aussi comme une app sur le téléphone.</p></div>
+      <div><code>dispatcher.py</code><h3>Le dispatcher</h3><p>Un par Mac qui fait travailler des agents. Il prend la plus ancienne carte en To do, ouvre la session, relaie tes commentaires et le terminal.</p></div>
+      <div><code>board-task</code><h3>Le skill</h3><p>Les consignes de l'agent : une branche à lui, une note à chaque étape, une question plutôt qu'un choix irréversible, un compte rendu à la fin.</p></div>
+    </div>
+  </section>
+
+  <section id="installer">
+    <div class="install">
+      <div>
+        <p class="kicker">Installer</p>
+        <h2>Une ligne, dix secondes.</h2>
+        <p class="prose">Un seul Mac suffit : le board et les agents tournent ensemble. Les agents utilisent le mode de permission <code>auto</code> de Claude Code, dans un worktree par carte, avec la consigne de ne jamais pousser, déployer ni supprimer sans que la carte le demande.</p>
+        <ul class="req">
+          <li><b>macOS</b> avec Python 3 (<code>xcode-select --install</code>) et git</li>
+          <li><b>Claude Code</b>, connecté à ton compte</li>
+          <li><b>agterm</b>, le terminal où s'ouvrent les sessions</li>
+          <li><b>Tailscale</b> (option), pour ouvrir le board depuis le téléphone</li>
+          <li><b>Smalt</b> (option), pour parler aux agents</li>
+        </ul>
+      </div>
+      <div>
+        <p class="step-label">1. Sur ton Mac : le board et les agents, en une ligne</p>
+<pre><span class="p">$ </span>curl -fsSL https://github.com/ne0r0mancer/atelier/releases/latest/download/install.sh | bash</pre>
+        <p class="prose" style="margin:6px 0 18px">Une dizaine de secondes : vérifie Claude Code et agterm, installe le board et les agents en tâches de fond, ouvre le board. Les mises à jour s'installent seules. Dans Safari : Fichier → Ajouter au Dock.</p>
+        <p class="step-label">2. Depuis le téléphone (Tailscale)</p>
+<pre><span class="p">$ </span>tailscale serve --bg --set-path=/board http://127.0.0.1:8904
+<span class="c"># puis dans ~/.config/atelier/env, et atelier restart :</span>
+ATELIER_AUTH=tailscale
+ALLOWED_LOGINS=toi@exemple.com
+ATELIER_URL=https://&lt;mac&gt;.&lt;tailnet&gt;.ts.net/board</pre>
+        <p class="step-label">3. Un autre Mac qui fait travailler des agents</p>
+<pre><span class="p">$ </span>curl -fsSL https://github.com/ne0r0mancer/atelier/releases/latest/download/install.sh | bash
+<span class="p">$ </span>atelier init --label "MacBook" --projects ~/dev \
+    --url https://&lt;mac&gt;.&lt;tailnet&gt;.ts.net/board
+<span class="p">$ </span>atelier restart</pre>
+        <p class="step-label">Au quotidien</p>
+<pre><span class="p">$ </span>atelier status    <span class="c"># ce qui tourne ici</span>
+<span class="p">$ </span>atelier update    <span class="c"># tout de suite (sinon automatique)</span>
+<span class="p">$ </span>atelier stop      <span class="c"># ou Pause sur le board</span></pre>
+      </div>
+    </div>
+  </section>
+
+  <div class="release">
+    <p>Gratuit, open source (MIT), chez toi.</p>
+    <div class="cta" style="margin:0">
+      <a class="btn primary" data-releases href="#">Voir les releases</a>
+      <a class="btn" data-repo href="#">Lire le README</a>
+    </div>
+  </div>
+
+  <footer>
+    <span>Atelier · libre et open source (MIT)</span>
+    <span><a data-repo href="#">Code source</a> · <a data-releases href="#">Releases</a></span>
+  </footer>
+</div>
+<script>
+  // Liens : le seul endroit à changer.
+  const REPO = "https://github.com/ne0r0mancer/atelier";
+  const RELEASES = "https://github.com/ne0r0mancer/atelier/releases";
+  document.querySelectorAll('[data-repo]').forEach(a => a.href = REPO);
+  document.querySelectorAll('[data-releases]').forEach(a => a.href = RELEASES);
+  document.querySelectorAll('[data-repo-text]').forEach(s => s.textContent = REPO + '.git');
+</script>
+</body>
+</html>
