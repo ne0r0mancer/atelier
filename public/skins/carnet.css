@@ -1,0 +1,52 @@
+/* Carnet — le cahier Séyès : réglure bleue à peine visible, marge rouge, titres en caractères de livre.
+   La marge rouge est le signe « à toi ». */
+@import url('https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400..700&family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
+:root[data-skin="carnet"] {
+  --accent: #C8283A; --accent-ink: #A81F2F; --accent-soft: rgba(200,40,58,.07); --on-accent: #fff;
+  --ok: #2D6A4F; --ok-soft: rgba(45,106,79,.09); --warn: #946200; --warn-soft: rgba(148,98,0,.1);
+  --bg: #F6F7F9; --surface: #FFFFFF; --surface-2: #EBEEF3; --hover: #E2E6EE;
+  --text: #1A2233; --text-2: #4A5468; --muted: #8A93A5;
+  --border: #D9DEE8; --border-2: #C2C9D6;
+  --term-bg: #1A2233; --term-fg: #E3E8F2;
+  --shadow: 0 1px 1px rgba(26,34,51,.05); --shadow-lg: 0 14px 40px rgba(26,34,51,.16);
+  --rule: rgba(70,110,200,.055); --rule-strong: rgba(70,110,200,.11);
+  --sans: 'Public Sans', system-ui, sans-serif; --mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --serif: 'Literata', Georgia, serif; --display: 'Literata', Georgia, serif;
+  --radius: 3px; --radius-s: 3px;
+}
+:root[data-skin="carnet"][data-theme="dark"] {
+  --accent: #FF6B78; --accent-ink: #FF8C96; --accent-soft: rgba(255,107,120,.11); --on-accent: #1A0D10;
+  --ok: #7CC9A2; --ok-soft: rgba(124,201,162,.12); --warn: #E4B04F; --warn-soft: rgba(228,176,79,.13);
+  --bg: #12151C; --surface: #191D26; --surface-2: #222733; --hover: #2A303D;
+  --text: #E7EAF0; --text-2: #A6AEBE; --muted: #6D7587; --border: #283040; --border-2: #384255;
+  --term-bg: #0B0D12; --term-fg: #E3E8F2; --shadow: none; --shadow-lg: 0 14px 44px rgba(0,0,0,.55);
+  --rule: rgba(120,150,230,.06); --rule-strong: rgba(120,150,230,.11);
+}
+@media (prefers-color-scheme: dark) { :root[data-skin="carnet"]:not([data-theme="light"]) {
+  --accent: #FF6B78; --accent-ink: #FF8C96; --accent-soft: rgba(255,107,120,.11); --on-accent: #1A0D10;
+  --ok: #7CC9A2; --ok-soft: rgba(124,201,162,.12); --warn: #E4B04F; --warn-soft: rgba(228,176,79,.13);
+  --bg: #12151C; --surface: #191D26; --surface-2: #222733; --hover: #2A303D;
+  --text: #E7EAF0; --text-2: #A6AEBE; --muted: #6D7587; --border: #283040; --border-2: #384255;
+  --term-bg: #0B0D12; --term-fg: #E3E8F2; --shadow: none; --shadow-lg: 0 14px 44px rgba(0,0,0,.55);
+  --rule: rgba(120,150,230,.06); --rule-strong: rgba(120,150,230,.11);
+} }
+/* Séyès ruling on the page itself: thin lines every 8px, a stronger one every 32px */
+:root[data-skin="carnet"] body {
+  background-color: var(--bg);
+  background-image: linear-gradient(var(--rule-strong) 1px, transparent 1px), linear-gradient(var(--rule) 1px, transparent 1px);
+  background-size: 100% 32px, 100% 8px;
+}
+:root[data-skin="carnet"] .logo { font-family: var(--display); font-weight: 600; font-size: 25px; letter-spacing: -.02em; font-variation-settings: 'opsz' 48; }
+:root[data-skin="carnet"] .title-input, :root[data-skin="carnet"] .archives h2, :root[data-skin="carnet"] .pj-head h2 { font-weight: 600; font-variation-settings: 'opsz' 36; }
+:root[data-skin="carnet"] .col-title { font-family: var(--display); font-weight: 600; font-size: 16px; font-variation-settings: 'opsz' 24; }
+:root[data-skin="carnet"] .mark { border-radius: 3px; }
+/* Cards are pages: the red margin line appears when the card waits for you */
+:root[data-skin="carnet"] .card { box-shadow: var(--shadow); }
+:root[data-skin="carnet"] .card.needs { border-color: var(--border); box-shadow: var(--shadow); padding-left: 22px; }
+:root[data-skin="carnet"] .card.needs::before { content: ""; position: absolute; top: 0; bottom: 0; left: 11px; border-left: 2px solid var(--accent); }
+:root[data-skin="carnet"] .now { border-radius: 2px; border-left-width: 1.5px; font-weight: 500; }
+:root[data-skin="carnet"] .fchip, :root[data-skin="carnet"] .status, :root[data-skin="carnet"] .pause, :root[data-skin="carnet"] .chip { border-radius: 4px; }
+:root[data-skin="carnet"] .alert:not(.upd) { border-radius: 3px; background: var(--surface); color: var(--accent-ink); box-shadow: inset 3px 0 0 var(--accent), 0 0 0 1px var(--border); }
+:root[data-skin="carnet"] .send { border-radius: 4px; }
+:root[data-skin="carnet"] .sheet { background-color: var(--bg); }
+:root[data-skin="carnet"] .tabs, :root[data-skin="carnet"] .tab, :root[data-skin="carnet"] .seg, :root[data-skin="carnet"] .seg button { border-radius: 4px; }

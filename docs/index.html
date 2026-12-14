@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atelier</title>
+<meta name="description" content="Un kanban où chaque carte « À faire » est prise par un agent Claude Code sur ton Mac. Tu suis tout depuis ton téléphone.">
+<link rel="icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--accent:#c44b2b;--accent-ink:#a83d22;--accent-soft:rgba(196,75,43,.09);--ok:#3f7d4e;--bg:#f4f1ec;--surface:#fffdf9;--text:#1a1a18;--muted:#6f6a64;--border:#ddd8d0;--term-bg:#1c1b17;--term-fg:#e9e4da;
+  --serif:'Instrument Serif',Georgia,serif;--sans:'Manrope',system-ui,sans-serif;--mono:'DM Mono',ui-monospace,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--accent:#e0694a;--accent-ink:#f08a6e;--accent-soft:rgba(224,105,74,.14);--ok:#6fbf84;--bg:#16150f;--surface:#201f19;--text:#ece7dd;--muted:#a19a90;--border:#36342c;--term-bg:#0f0e0a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--accent-ink)}
+.wrap{max-width:880px;margin:0 auto;padding:0 20px}
+header{display:flex;align-items:center;gap:14px;padding:28px 0 0}
+header img{width:56px;height:56px;border-radius:13px}
+header .name{font:44px/1 var(--serif);letter-spacing:-.01em}
+header nav{margin-left:auto;font-size:14px}
+h1{font:clamp(40px,7vw,64px)/1.02 var(--serif);letter-spacing:-.015em;margin:56px 0 18px;font-weight:400}
+h1 em{color:var(--accent)}
+.lead{font-size:19px;max-width:620px;color:var(--text)}
+h2{font:34px/1.1 var(--serif);font-weight:400;margin:72px 0 14px}
+.muted{color:var(--muted)}
+.problem{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:20px}
+.problem div{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 18px}
+.problem b{display:block;margin-bottom:4px}
+ol.unique{list-style:none;padding:0;margin:20px 0 0;counter-reset:u}
+ol.unique li{counter-increment:u;display:grid;grid-template-columns:44px 1fr;padding:14px 0;border-top:1px solid var(--border)}
+ol.unique li::before{content:counter(u,decimal-leading-zero);font:15px var(--mono);color:var(--accent);padding-top:3px}
+.shot{width:100%;border-radius:12px;border:1px solid var(--border);margin-top:28px;display:block}
+.install{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:22px;margin-top:20px}
+.steps{list-style:none;padding:0;margin:0;counter-reset:s}
+.steps>li{counter-increment:s;position:relative;padding-left:40px;margin:0 0 22px}
+.steps>li:last-child{margin-bottom:0}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font:600 14px/26px var(--sans);text-align:center}
+.cmd{display:flex;align-items:stretch;margin-top:8px;background:var(--term-bg);border-radius:9px;overflow:hidden}
+.cmd code{flex:1;color:var(--term-fg);font:14px/1.5 var(--mono);padding:12px 14px;overflow-x:auto;white-space:pre}
+.cmd button{border:0;background:transparent;color:var(--term-fg);font:500 13px var(--sans);padding:0 14px;cursor:pointer;border-left:1px solid #33312a}
+.cmd button:hover{background:#2a2922}
+.dl{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;font:600 16px var(--sans);padding:12px 22px;border-radius:10px}.dl:hover{background:var(--accent-ink)}
+.req{font-size:14px;color:var(--muted);margin-top:6px}
+footer{margin:80px 0 40px;font-size:14px;color:var(--muted);border-top:1px solid var(--border);padding-top:18px}
+@media (max-width:560px){header .name{font-size:36px}header img{width:46px;height:46px}.lead{font-size:17px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="icon.svg" alt="">
+    <span class="name">Atelier</span>
+    <nav><a href="#installer">Installer</a></nav>
+  </header>
+
+  <h1>Tu poses une carte.<br><em>Un agent</em> s'en occupe.</h1>
+  <p class="lead">Atelier est un kanban où chaque carte que tu mets dans « À faire » est prise par un agent Claude Code sur ton Mac. Il travaille seul, note ses progrès sur la carte, t'y pose ses questions, et la passe en « Fait » avec un compte rendu. Tu suis tout depuis ton téléphone.</p>
+
+  <img class="shot" src="board.png" alt="Le board Atelier : colonnes Backlog, À faire, En cours, Fait, avec des cartes suivies par des agents">
+
+  <h2>Le problème</h2>
+  <p class="muted">Un agent de code, c'est un terminal. Il faut être devant pour le lancer, le relancer, répondre à ses questions.</p>
+  <div class="problem">
+    <div><b>Tu n'es pas devant ton Mac</b>Une idée te vient dans le train : elle attend le soir, ou elle se perd.</div>
+    <div><b>L'agent attend en silence</b>Il bloque sur une permission ou une question, et personne ne le voit pendant une heure.</div>
+    <div><b>Dix terminaux, zéro vue d'ensemble</b>Qui fait quoi, où en est-il, qu'est-ce qui est fini ? Impossible à dire d'un coup d'œil.</div>
+  </div>
+
+  <h2>Ce qui est différent</h2>
+  <ol class="unique">
+    <li><div><b>La carte est l'interface.</b> Tu glisses une carte en « À faire » : en quelques secondes un agent démarre dans le bon projet, dans sa propre branche git. Pas de prompt à taper au terminal.</div></li>
+    <li><div><b>Tu réponds depuis la carte.</b> Les questions et les demandes de permission de Claude arrivent sur la carte avec des boutons. Ce que tu écris est tapé directement dans la session de l'agent.</div></li>
+    <li><div><b>Ça tourne chez toi.</b> Tes Macs, ton abonnement Claude, ton code. Le board n'écoute que sur ton Mac (ou ton réseau Tailscale). Aucun service tiers.</div></li>
+    <li><div><b>Zéro jeton au repos.</b> Le dispatcher n'est pas une IA : il regarde le board toutes les 5 secondes, rien de plus. Plusieurs Macs ? Chaque carte va à celui qui est libre.</div></li>
+  </ol>
+
+  <h2 id="installer">Installer sur ton Mac</h2>
+  <p class="muted">Une ligne, une dizaine de secondes. Pas de compte. Les mises à jour s'installent seules.</p>
+  <div class="install">
+    <ol class="steps">
+      <li>
+        <b>Ouvre Terminal et colle cette ligne</b>
+        <div class="cmd"><code id="c1">curl -fsSL https://github.com/ne0r0mancer/atelier/releases/latest/download/install.sh | bash</code><button data-copy="c1">Copier</button></div>
+        <div class="req">Elle vérifie ce qu'il faut (Claude Code, agterm), installe le board et les agents en tâches de fond, puis ouvre le board dans Safari.</div>
+      </li>
+      <li>
+        <b>Mets-le dans le Dock</b>
+        <div class="req" style="color:var(--text)">Dans Safari : Fichier → Ajouter au Dock. Atelier s'ouvre désormais comme une app, avec son icône.</div>
+      </li>
+      <li>
+        <b>Pose une première carte en « À faire »</b>
+        <div class="req" style="color:var(--text)">Un agent l'ouvre dans un onglet agterm et commence. Chaque heure, Atelier regarde s'il existe une nouvelle version et l'installe.</div>
+      </li>
+    </ol>
+  </div>
+  <p class="req">Il faut : macOS, <a href="https://claude.com/claude-code">Claude Code</a> connecté, <a href="https://github.com/umputun/agterm">agterm</a> avec sa commande (Help → Install Command Line Tool). Tes projets ailleurs que dans <code>~/dev</code> : <code>ATELIER_PROJECTS=~/code</code> devant <code>bash</code>. Une autre commande Claude : <code>ATELIER_CLAUDE=claude-2</code> dans <code>~/.config/atelier/env</code>.</p>
+
+  <footer>Atelier · MIT · <a href="https://github.com/ne0r0mancer/atelier">code source</a></footer>
+</div>
+<script>
+document.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => {
+  const t = document.getElementById(b.dataset.copy).textContent;
+  (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(
+    () => { b.textContent = 'Copié'; setTimeout(() => b.textContent = 'Copier', 1500); },
+    () => { getSelection().selectAllChildren(document.getElementById(b.dataset.copy)); });
+});
+</script>
+</body>
+</html>

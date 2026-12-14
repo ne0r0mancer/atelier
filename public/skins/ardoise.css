@@ -1,0 +1,44 @@
+/* Ardoise — le tableau d'atelier : ardoise sombre, écriture à la craie, la craie jaune pour ce qui t'attend.
+   Les mots de l'agent sont écrits d'une main plus souple (Recursive, axe « casual »). */
+@import url('https://fonts.googleapis.com/css2?family=Recursive:slnt,wght,CASL,CRSV,MONO@-15..0,300..800,0..1,0..1,0..1&display=swap');
+:root[data-skin="ardoise"] {
+  --accent: #F2CC3D; --accent-ink: #F5D766; --accent-soft: rgba(242,204,61,.12); --on-accent: #1D242E;
+  --ok: #8FD1A8; --ok-soft: rgba(143,209,168,.12); --warn: #F0A35E; --warn-soft: rgba(240,163,94,.13);
+  --bg: #1D242E; --surface: #252D39; --surface-2: #2E3744; --hover: #36404E;
+  --text: #ECEEF0; --text-2: #AEB6C1; --muted: #76808C;
+  --border: #323C49; --border-2: #435061;
+  --term-bg: #141920; --term-fg: #DDE2E8;
+  --shadow: none; --shadow-lg: 0 16px 48px rgba(0,0,0,.5);
+  --sans: 'Recursive', system-ui, sans-serif; --mono: 'Recursive', ui-monospace, monospace;
+  --serif: var(--sans); --display: var(--sans);
+  --radius: 8px; --radius-s: 4px;
+  font-variation-settings: 'CASL' 0, 'MONO' 0;
+  color-scheme: dark;
+}
+:root[data-skin="ardoise"][data-theme="light"] {
+  --accent: #8A6400; --accent-ink: #6E5000; --accent-soft: rgba(242,204,61,.28); --on-accent: #1D242E;
+  --ok: #24724A; --ok-soft: rgba(36,114,74,.1); --warn: #A6531B; --warn-soft: rgba(166,83,27,.1);
+  --bg: #E4E8EC; --surface: #F6F7F9; --surface-2: #D9DEE4; --hover: #CFD5DC;
+  --text: #1D242E; --text-2: #4B5563; --muted: #858E9A; --border: #CCD2D9; --border-2: #B5BDC7;
+  --term-bg: #1D242E; --term-fg: #DDE2E8; --shadow: 0 1px 0 rgba(29,36,46,.06); --shadow-lg: 0 14px 40px rgba(29,36,46,.2);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: light) { :root[data-skin="ardoise"]:not([data-theme]) { color-scheme: dark; } }
+/* mono = the same family with its MONO axis on */
+:root[data-skin="ardoise"] .tag, :root[data-skin="ardoise"] .col-n, :root[data-skin="ardoise"] .card-meta .right, :root[data-skin="ardoise"] .term,
+:root[data-skin="ardoise"] .ver, :root[data-skin="ardoise"] .status, :root[data-skin="ardoise"] .sheet-head .id, :root[data-skin="ardoise"] .msg .who,
+:root[data-skin="ardoise"] .now .busy, :root[data-skin="ardoise"] .fchip .n, :root[data-skin="ardoise"] code { font-variation-settings: 'MONO' 1, 'CASL' 0; }
+/* the agent's voice: casual, slightly slanted */
+:root[data-skin="ardoise"] .now, :root[data-skin="ardoise"] .msg.agent { font-variation-settings: 'CASL' 1, 'CRSV' 1, 'slnt' -6; }
+:root[data-skin="ardoise"] .logo { font-variation-settings: 'CASL' 1; font-weight: 800; font-size: 24px; letter-spacing: -.02em; }
+:root[data-skin="ardoise"] .col-title { font-variation-settings: 'CASL' .6; font-size: 15px; font-weight: 750; }
+:root[data-skin="ardoise"] .card { box-shadow: none; }
+:root[data-skin="ardoise"] .card.needs { border-color: var(--accent); box-shadow: none; }
+:root[data-skin="ardoise"] .now { border-left: 0; border-radius: 6px; font-weight: 450; position: relative; }
+:root[data-skin="ardoise"] .alert:not(.upd) { border-radius: 6px; background: var(--accent); color: var(--on-accent); font-weight: 700; }
+:root[data-skin="ardoise"][data-theme="light"] .alert:not(.upd) { background: #F2CC3D; }
+:root[data-skin="ardoise"] .send { background: var(--accent); color: var(--on-accent); border-radius: 8px; }
+:root[data-skin="ardoise"][data-theme="light"] .send { background: var(--text); color: var(--bg); }
+:root[data-skin="ardoise"] .fchip, :root[data-skin="ardoise"] .status, :root[data-skin="ardoise"] .pause, :root[data-skin="ardoise"] .chip { border-radius: 8px; }
+:root[data-skin="ardoise"] .tag.proj { color: var(--text-2); }
+:root[data-skin="ardoise"] .scrim { background: rgba(8,10,14,.55); }

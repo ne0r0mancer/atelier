@@ -1,0 +1,7 @@
+# Left out of atelier-x.y.z.tar.gz (git archive, scripts/publish.sh): what installs in ~/.atelier is the board,
+# the dispatcher, the CLI and the skill; building and releasing stay in this repository.
+.github export-ignore
+scripts export-ignore
+desktop export-ignore
+docs/plans export-ignore
+.gitattributes export-ignore

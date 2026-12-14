@@ -1,0 +1,43 @@
+/* Encre — l'encre violette des cahiers d'école sur du papier froid. Une seule couleur : l'encre, pour ce qui t'attend. */
+@import url('https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;500&family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&display=swap');
+:root[data-skin="encre"] {
+  --accent: #4B2FCF; --accent-ink: #3B21B3; --accent-soft: rgba(75,47,207,.08); --on-accent: #fff;
+  --ok: #1E7550; --ok-soft: rgba(30,117,80,.09);
+  --warn: #9A6200; --warn-soft: rgba(154,98,0,.1);
+  --bg: #F1F2F0; --surface: #FFFFFF; --surface-2: #E7E9E6; --hover: #DFE2DE;
+  --text: #16181B; --text-2: #4E535A; --muted: #8A8F96;
+  --border: #DADDD9; --border-2: #C3C7C2;
+  --term-bg: #16181B; --term-fg: #E6E7EA;
+  --shadow: 0 1px 0 rgba(22,24,27,.04); --shadow-lg: 0 12px 36px rgba(22,24,27,.14);
+  --sans: 'Atkinson Hyperlegible Next', system-ui, sans-serif; --mono: 'Atkinson Hyperlegible Mono', ui-monospace, monospace;
+  --serif: var(--sans); --display: var(--sans);
+  --radius: 10px; --radius-s: 4px;
+}
+:root[data-skin="encre"][data-theme="dark"] {
+  --accent: #A895FF; --accent-ink: #BCAEFF; --accent-soft: rgba(168,149,255,.13); --on-accent: #16131F;
+  --ok: #67C49A; --ok-soft: rgba(103,196,154,.13); --warn: #E0A84A; --warn-soft: rgba(224,168,74,.14);
+  --bg: #111216; --surface: #191B20; --surface-2: #22252B; --hover: #2A2D34;
+  --text: #ECEDEF; --text-2: #A7ABB3; --muted: #6C717A; --border: #2A2D34; --border-2: #3A3E47;
+  --term-bg: #0B0C0F; --term-fg: #E6E7EA; --shadow: none; --shadow-lg: 0 12px 40px rgba(0,0,0,.55);
+}
+@media (prefers-color-scheme: dark) { :root[data-skin="encre"]:not([data-theme="light"]) {
+  --accent: #A895FF; --accent-ink: #BCAEFF; --accent-soft: rgba(168,149,255,.13); --on-accent: #16131F;
+  --ok: #67C49A; --ok-soft: rgba(103,196,154,.13); --warn: #E0A84A; --warn-soft: rgba(224,168,74,.14);
+  --bg: #111216; --surface: #191B20; --surface-2: #22252B; --hover: #2A2D34;
+  --text: #ECEDEF; --text-2: #A7ABB3; --muted: #6C717A; --border: #2A2D34; --border-2: #3A3E47;
+  --term-bg: #0B0C0F; --term-fg: #E6E7EA; --shadow: none; --shadow-lg: 0 12px 40px rgba(0,0,0,.55);
+} }
+/* Wordmark: lower case, the ink is the dot of the nib */
+:root[data-skin="encre"] .logo { text-transform: lowercase; font-size: 23px; letter-spacing: -.03em; }
+:root[data-skin="encre"] .mark { border-radius: 0; width: 26px; height: 26px; }
+/* Cards: flat paper, the ink margin marks what waits for you */
+:root[data-skin="encre"] .card { box-shadow: none; }
+:root[data-skin="encre"] .card.needs { border-color: var(--border); box-shadow: inset 3px 0 0 var(--accent); }
+:root[data-skin="encre"] .now { border-radius: 6px; border-left-width: 2px; font-weight: 500; }
+:root[data-skin="encre"] .col-n { color: var(--muted); }
+:root[data-skin="encre"] .fchip, :root[data-skin="encre"] .status, :root[data-skin="encre"] .pause, :root[data-skin="encre"] .chip { border-radius: 8px; }
+:root[data-skin="encre"] .alert:not(.upd) { border-radius: 8px; font-weight: 600; }
+:root[data-skin="encre"] .send { border-radius: 8px; background: var(--accent); color: var(--on-accent); }
+:root[data-skin="encre"] .fchip.on { background: var(--text); }
+:root[data-skin="encre"][data-theme="dark"] .mark { filter: invert(1) hue-rotate(180deg); }
+@media (prefers-color-scheme: dark) { :root[data-skin="encre"]:not([data-theme="light"]) .mark { filter: invert(1) hue-rotate(180deg); } }

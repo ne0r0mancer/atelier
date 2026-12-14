@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- a fountain-pen nib, point down: the slit and the breather hole -->
+  <path d="M32 61 L13 34 L19 6 H45 L51 34 Z" fill="#16181B"/>
+  <path d="M32 61 V36" stroke="#F1F2F0" stroke-width="3.2" stroke-linecap="round"/>
+  <circle cx="32" cy="29" r="6.5" fill="#4B2FCF"/>
+</svg>

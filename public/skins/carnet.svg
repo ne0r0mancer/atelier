@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- a Séyès page: blue ruling, the red margin, one line written -->
+  <rect x="4" y="2" width="56" height="60" rx="3" fill="#FFFFFF" stroke="#1A2233" stroke-width="3"/>
+  <g stroke="#7FA0E0" stroke-width="1.6"><path d="M6 18H58M6 30H58M6 42H58M6 54H58"/></g>
+  <path d="M19 4V60" stroke="#C8283A" stroke-width="3"/>
+  <path d="M25 26.5H50" stroke="#1A2233" stroke-width="4" stroke-linecap="round"/>
+  <path d="M25 38.5H41" stroke="#1A2233" stroke-width="4" stroke-linecap="round"/>
+</svg>

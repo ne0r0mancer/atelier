@@ -1,0 +1,262 @@
+#!/bin/bash
+# atelier — install, update and run Atelier on this Mac.
+#
+#   atelier init [--url URL] [--machine ID] [--label NAME] [--projects DIR] [--port N] [--claude CMD]   write ~/.config/atelier/env
+#   atelier install-board     run the board (server.py) here, with launchd, on 127.0.0.1
+#   atelier install-agent     run agents here: dispatcher (launchd), board CLI, Claude skill
+#   atelier open | url        open this Mac's board in Safari | print its address
+#   atelier share             put this board on your Tailscale network (only your login gets in), so other Macs can connect
+#   atelier unshare           back to this Mac only (127.0.0.1)
+#   atelier update            install the latest release and restart (the dispatcher does it hourly; git pull in a git checkout)
+#   atelier version           this Mac's version and the latest release
+#   atelier rollback          go back to the version before the last update
+#   atelier release           (maintainers) release VERSION: pushes main and its tag, GitHub builds and publishes it
+#   atelier start | stop | restart | status | logs
+#   atelier uninstall         remove the launchd jobs, CLI link and skill (keeps your cards and config)
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
+CONF_DIR="$HOME/.config/atelier"
+CONF="$CONF_DIR/env"
+AGENTS="$HOME/Library/LaunchAgents"
+LOGS="$HOME/Library/Logs"
+# ATELIER_JOB_PREFIX lets a second, throwaway install live next to the real one (tests).
+BOARD_JOB="${ATELIER_JOB_PREFIX:-com.atelier}.board"
+AGENT_JOB="${ATELIER_JOB_PREFIX:-com.atelier}.dispatcher"
+UID_="$(id -u)"
+# Code and releases: https://github.com/ne0r0mancer/atelier
+RELEASES="${ATELIER_RELEASES_REPO:-ne0r0mancer/atelier}"
+RELEASES_URL="${ATELIER_RELEASES_URL:-https://github.com/$RELEASES}"   # tests point it at a local server
+
+say() { printf '%s\n' "$*"; }
+die() { printf 'atelier: %s\n' "$*" >&2; exit 1; }
+py() { [ -x /usr/bin/python3 ] && { echo /usr/bin/python3; return; }; command -v python3 || die "python3 is needed (xcode-select --install)"; }
+has_job() { launchctl print "gui/$UID_/$1" >/dev/null 2>&1; }
+
+plist() { # label, program args...
+  local label="$1"; shift
+  local args=""; for a in "$@"; do args+="<string>$a</string>"; done
+  local jobenv=""; [ -n "${ATELIER_JOB_PREFIX:-}" ] && jobenv="<key>ATELIER_JOB_PREFIX</key><string>$ATELIER_JOB_PREFIX</string>"
+  cat > "$AGENTS/$label.plist" <<PL
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>Label</key><string>$label</string>
+  <key>ProgramArguments</key><array>$args</array>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>ThrottleInterval</key><integer>10</integer>
+  <key>StandardOutPath</key><string>$LOGS/$label.log</string>
+  <key>StandardErrorPath</key><string>$LOGS/$label.log</string>
+  <key>EnvironmentVariables</key><dict>$jobenv<key>HOME</key><string>$HOME</string><key>PATH</key><string>$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string></dict>
+</dict></plist>
+PL
+}
+
+load() { launchctl bootout "gui/$UID_/$1" 2>/dev/null || true; launchctl bootstrap "gui/$UID_" "$AGENTS/$1.plist"; }
+
+cmd_init() {
+  local url="" machine="" label="" projects="" port="" claude=""
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --url) url="$2"; shift 2 ;;
+      --machine) machine="$2"; shift 2 ;;
+      --label) label="$2"; shift 2 ;;
+      --projects) projects="$2"; shift 2 ;;
+      --port) port="$2"; shift 2 ;;
+      --claude) claude="$2"; shift 2 ;;
+      *) die "unknown option $1" ;;
+    esac
+  done
+  mkdir -p "$CONF_DIR"
+  [ -f "$CONF" ] && cp "$CONF" "$CONF.bak"
+  {
+    echo "# Atelier settings for this Mac (atelier init). Not in git."
+    echo "ATELIER_URL=${url:-http://127.0.0.1:${port:-8904}}"
+    [ -n "$port" ] && echo "ATELIER_PORT=$port"
+    [ -n "$machine" ] && echo "ATELIER_MACHINE=$machine"
+    [ -n "$label" ] && echo "ATELIER_MACHINE_LABEL=$label"
+    echo "ATELIER_PROJECTS=${projects:-$HOME/dev}"
+    echo "# The command that starts Claude Code (claude-2: a second account, an alias). Réglages on the board wins."
+    [ -n "$claude" ] && echo "ATELIER_CLAUDE=$claude" || echo "# ATELIER_CLAUDE=claude"
+    echo "# Board only (atelier install-board): who may use it. See README, Phone access."
+    echo "ATELIER_AUTH=none"
+    echo "# ALLOWED_LOGINS=you@example.com"
+  } > "$CONF"
+  chmod 600 "$CONF"
+  say "Wrote $CONF"
+}
+
+cmd_install_board() {
+  mkdir -p "$AGENTS" "$LOGS" "$ROOT/data"
+  plist "$BOARD_JOB" "$(py)" "$ROOT/server.py"
+  load "$BOARD_JOB"
+  local port; port="$( { [ -f "$CONF" ] && grep -E '^ATELIER_PORT=' "$CONF" | tail -1 | cut -d= -f2-; } || true)"
+  say "Board running: http://127.0.0.1:${port:-8904}  (log: $LOGS/$BOARD_JOB.log)"
+}
+
+# The board stays bound to 127.0.0.1; `tailscale serve` publishes it on the tailnet at https://<this Mac>/board and
+# tells it who is asking (Tailscale-User-Login), so ATELIER_AUTH=tailscale lets in only ALLOWED_LOGINS.
+ts() { local t; for t in tailscale /usr/local/bin/tailscale /opt/homebrew/bin/tailscale /Applications/Tailscale.app/Contents/MacOS/Tailscale; do
+  command -v "$t" >/dev/null 2>&1 && { "$t" "$@"; return; }; done; die "Tailscale is needed: https://tailscale.com/download (then: Tailscale > Settings > Install CLI)"; }
+conf() { { [ -f "$CONF" ] && grep -E "^$1=" "$CONF" | tail -1 | cut -d= -f2-; } || true; }
+set_conf() {  # set_conf KEY VALUE: replace or append the line in ~/.config/atelier/env
+  mkdir -p "$CONF_DIR"; touch "$CONF"
+  local tmp; tmp="$(mktemp)"; grep -v -E "^#? ?$1=" "$CONF" > "$tmp" || true
+  printf '%s=%s\n' "$1" "$2" >> "$tmp"; mv "$tmp" "$CONF"
+}
+board_url() {  # where to open this Mac's board: its tailnet address once shared, else 127.0.0.1
+  local port; port="$(conf ATELIER_PORT)"; port="${port:-8904}"
+  if [ "$(conf ATELIER_AUTH)" = tailscale ] && [ -n "$(conf ATELIER_URL)" ]; then conf ATELIER_URL; else echo "http://127.0.0.1:$port"; fi
+}
+cmd_open() { local u; u="$(board_url)/"; open -a Safari "$u" 2>/dev/null || open "$u"; say "$u"; }
+cmd_share() {
+  [ -f "$AGENTS/$BOARD_JOB.plist" ] || die "no board on this Mac (atelier install-board first)"
+  local port host login url
+  port="$(conf ATELIER_PORT)"; port="${port:-8904}"
+  host="$(ts status --self --json | "$(py)" -c 'import json,sys; print(json.load(sys.stdin)["Self"]["DNSName"].rstrip("."))')" \
+    || die "Tailscale isn't connected on this Mac"
+  login="$(ts whois --json "$(ts ip -4 | head -1)" | "$(py)" -c 'import json,sys; print(json.load(sys.stdin)["UserProfile"]["LoginName"])')" \
+    || die "could not read your Tailscale login"
+  ts serve --bg --set-path=/board "http://127.0.0.1:$port" >/dev/null
+  url="https://$host/board"
+  set_conf ATELIER_URL "$url"; set_conf ATELIER_AUTH tailscale; set_conf ALLOWED_LOGINS "$login"
+  cmd_restart >/dev/null
+  say "The board is on your tailnet: $url  (only $login gets in)"
+  say "Open it there from now on (127.0.0.1 is refused once shared). Réglages > Connecter une machine has the command for other Macs."
+}
+cmd_unshare() {
+  local port; port="$(conf ATELIER_PORT)"; port="${port:-8904}"
+  ts serve --https=443 --set-path=/board off >/dev/null 2>&1 || true
+  set_conf ATELIER_URL "http://127.0.0.1:$port"; set_conf ATELIER_AUTH none
+  cmd_restart >/dev/null
+  say "The board is back on this Mac only: http://127.0.0.1:$port (other Macs can no longer reach it)"
+}
+
+cmd_install_agent() {
+  [ -f "$CONF" ] || die "run 'atelier init --url <board url>' first"
+  command -v claude >/dev/null || [ -x "$HOME/.local/bin/claude" ] || die "Claude Code is needed: https://claude.com/claude-code"
+  command -v agtermctl >/dev/null || [ -x /opt/homebrew/bin/agtermctl ] || [ -x /usr/local/bin/agtermctl ] \
+    || command -v tmux >/dev/null || [ -x /opt/homebrew/bin/tmux ] || [ -x /usr/local/bin/tmux ] \
+    || die "agent sessions need agterm (Help > Install Command Line Tool) or tmux (brew install tmux: sessions in Terminal, iTerm or in the background)"
+  mkdir -p "$AGENTS" "$LOGS" "$HOME/.local/bin" "$HOME/.claude/skills"
+  ln -sf "$ROOT/bin/board" "$HOME/.local/bin/board"
+  ln -sf "$ROOT/bin/atelier" "$HOME/.local/bin/atelier"
+  rm -rf "$HOME/.claude/skills/board-task" && cp -R "$ROOT/skills/board-task" "$HOME/.claude/skills/board-task"
+  plist "$AGENT_JOB" "$(py)" "$ROOT/dispatcher.py"
+  load "$AGENT_JOB"
+  say "Agents running on this Mac (log: $LOGS/$AGENT_JOB.log). 'board' and 'atelier' are in ~/.local/bin."
+}
+
+latest_version() { # the latest release's x.y.z, from the redirect of /releases/latest (no API, no rate limit)
+  local url
+  url="$(curl -fsSIL -o /dev/null -w '%{url_effective}' --max-time 10 "$RELEASES_URL/releases/latest")" || return 1
+  case "$url" in */tag/v*) echo "${url##*/tag/v}" ;; *) return 1 ;; esac
+}
+
+# install release x.y.z over $ROOT: download, check SHA256SUMS, replace the code; data/ (your cards) is kept,
+# the previous code goes to $ROOT/.previous (to go back: atelier rollback)
+install_release() {
+  local v="$1" base="$RELEASES_URL/releases/download/v$1"
+  UPDATE_TMP="$(mktemp -d)"; trap 'rm -rf "${UPDATE_TMP:-}"' EXIT
+  local tmp="$UPDATE_TMP"
+  say "Downloading Atelier ${v}…"
+  curl -fsSL --max-time 120 -o "$tmp/atelier.tar.gz" "$base/atelier-$v.tar.gz" || die "could not download $base/atelier-$v.tar.gz"
+  curl -fsSL --max-time 30 -o "$tmp/SHA256SUMS" "$base/SHA256SUMS" || die "could not download $base/SHA256SUMS"
+  local want got
+  want="$(awk -v f="atelier-$v.tar.gz" '$2 == f {print $1}' "$tmp/SHA256SUMS")"
+  got="$(shasum -a 256 "$tmp/atelier.tar.gz" | awk '{print $1}')"
+  [ -n "$want" ] && [ "$want" = "$got" ] || die "checksum mismatch for atelier-$v.tar.gz: nothing changed"
+  tar -xzf "$tmp/atelier.tar.gz" -C "$tmp"
+  [ -f "$tmp/atelier-$v/VERSION" ] && [ -f "$tmp/atelier-$v/server.py" ] || die "the archive doesn't look like Atelier: nothing changed"
+  rm -rf "$ROOT/.previous" && mkdir -p "$ROOT/.previous"
+  rsync -a --exclude /data/ --exclude /.previous/ "$ROOT/" "$ROOT/.previous/"
+  rsync -a --checksum --delete --exclude /data/ --exclude /.previous/ "$tmp/atelier-$v/" "$ROOT/"
+}
+
+# A copy from a release (install.sh): the latest GitHub release, checked and installed over this one.
+# A git checkout (developers): git pull. --auto (the dispatcher, hourly): quiet when there is nothing to do, never
+# a new MAJOR (run 'atelier update' by hand), and leaves git checkouts alone.
+cmd_update() {
+  local auto="" force=""; for a in "$@"; do case "$a" in --auto) auto=1 ;; --force) force=1 ;; esac; done
+  local cur latest
+  cur="$(cat "$ROOT/VERSION")"
+  if [ -d "$ROOT/.git" ]; then
+    [ -n "$auto" ] && return 0
+    git -C "$ROOT" pull --ff-only
+  else
+    latest="$(latest_version)" || { [ -n "$auto" ] && return 0; die "could not reach $RELEASES_URL/releases/latest"; }
+    local newer
+    newer="$("$(py)" -c 'import sys; a, b = (tuple(map(int, v.split("."))) for v in sys.argv[1:]); print(int(b > a), int(b[0] != a[0]))' "$cur" "$latest")"
+    if [ "${newer% *}" != 1 ] && [ -z "$force" ]; then
+      [ -n "$auto" ] || say "Atelier $cur is the latest version."; return 0
+    fi
+    if [ "${newer#* }" = 1 ]; then
+      [ -n "$auto" ] && { say "$(date '+%H:%M:%S') update: $latest is a new major version, not installed automatically: run 'atelier update'"; return 0; }
+      say "Major version change ($cur → $latest): update every Mac connected to this board."
+    fi
+    install_release "$latest"
+  fi
+  [ -d "$HOME/.claude/skills/board-task" ] && { rm -rf "$HOME/.claude/skills/board-task"; cp -R "$ROOT/skills/board-task" "$HOME/.claude/skills/board-task"; }
+  say "$(date '+%H:%M:%S') updated $cur -> $(cat "$ROOT/VERSION")"
+  for j in "$BOARD_JOB" "$AGENT_JOB"; do has_job "$j" && launchctl kickstart -k "gui/$UID_/$j"; done
+  true
+}
+
+# Maintainers: release VERSION (on main, VERSION and its CHANGELOG.md entry committed). Pushes main
+# and publishes the GitHub release from this Mac (scripts/ship.sh, docs/releasing.md).
+cmd_release() {
+  [ -x "$ROOT/scripts/ship.sh" ] || die "releasing needs the code repository (git checkout)"
+  "$ROOT/scripts/ship.sh" "$(cat "$ROOT/VERSION")"
+}
+
+cmd_rollback() {
+  [ -f "$ROOT/.previous/VERSION" ] || die "no previous version kept in $ROOT/.previous"
+  local v; v="$(cat "$ROOT/.previous/VERSION")"
+  rsync -a --checksum --delete --exclude /data/ --exclude /.previous/ "$ROOT/.previous/" "$ROOT/"
+  rm -rf "$ROOT/.previous"
+  cmd_restart
+  say "Back to $v."
+}
+
+cmd_version() {
+  local latest
+  say "This Mac: Atelier $(cat "$ROOT/VERSION")"
+  if latest="$(latest_version)"; then say "Latest:   Atelier $latest  ($RELEASES_URL/releases/tag/v$latest)"
+  else say "Latest:   unknown ($RELEASES_URL/releases not reachable)"; fi
+}
+
+cmd_start()   { for j in "$BOARD_JOB" "$AGENT_JOB"; do [ -f "$AGENTS/$j.plist" ] && load "$j" && say "started $j"; done; true; }
+cmd_stop()    { for j in "$BOARD_JOB" "$AGENT_JOB"; do has_job "$j" && launchctl bootout "gui/$UID_/$j" && say "stopped $j"; done; true; }
+cmd_restart() { cmd_stop; cmd_start; }
+cmd_status() {
+  say "Atelier $(cat "$ROOT/VERSION")  ($ROOT)"
+  [ -f "$AGENTS/$BOARD_JOB.plist" ] && say "  board: $(board_url)/"
+  for j in "$BOARD_JOB" "$AGENT_JOB"; do
+    if has_job "$j"; then say "  $j: running"; elif [ -f "$AGENTS/$j.plist" ]; then say "  $j: stopped"; else say "  $j: not installed here"; fi
+  done
+  [ -f "$CONF" ] && grep -E '^ATELIER_(URL|MACHINE|MACHINE_LABEL|PROJECTS|CLAUDE|AUTH)=' "$CONF" | sed 's/^/  /'
+}
+cmd_logs() { tail -n 40 -f "$LOGS/$AGENT_JOB.log" "$LOGS/$BOARD_JOB.log" 2>/dev/null; }
+cmd_uninstall() {
+  cmd_stop
+  rm -f "$AGENTS/$BOARD_JOB.plist" "$AGENTS/$AGENT_JOB.plist" "$HOME/.local/bin/board" "$HOME/.local/bin/atelier"
+  rm -rf "$HOME/.claude/skills/board-task"
+  say "Removed. Your cards ($ROOT/data) and settings ($CONF) are kept."
+}
+
+c="${1:-status}"; shift || true
+case "$c" in
+  init) cmd_init "$@" ;;
+  install-board) cmd_install_board ;;
+  install-agent) cmd_install_agent ;;
+  share) cmd_share ;; unshare) cmd_unshare ;; open) cmd_open ;; url) board_url ;;
+  update) cmd_update "$@" ;;
+  rollback) cmd_rollback ;;
+  version|--version|-v) cmd_version ;;
+  release) cmd_release ;;
+  start) cmd_start ;; stop) cmd_stop ;; restart) cmd_restart ;;
+  status) cmd_status ;; logs) cmd_logs ;; uninstall) cmd_uninstall ;;
+  -h|--help|help) sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//' ;;
+  *) die "unknown command '$c' (atelier help)" ;;
+esac

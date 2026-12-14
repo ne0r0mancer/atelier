@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- a slate in its wooden frame, one chalk tick and the yellow chalk -->
+  <rect x="2" y="6" width="60" height="52" rx="6" fill="#8A6A4A"/>
+  <rect x="7" y="11" width="50" height="42" rx="2.5" fill="#1D242E"/>
+  <path d="M15 33 l7 7 l14 -16" fill="none" stroke="#ECEEF0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="40" y="40" width="13" height="6" rx="2" fill="#F2CC3D" transform="rotate(-20 46 43)"/>
+</svg>

@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototypes — Livrer les cartes Done</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Tokens copied from public/index.html */
+:root {
+  --accent: #c44b2b; --accent-ink: #a83d22; --accent-soft: rgba(196,75,43,.09);
+  --ok: #3f7d4e; --ok-soft: rgba(63,125,78,.1);
+  --warn: #b7791f; --warn-soft: rgba(183,121,31,.12);
+  --bg: #f4f1ec; --surface: #fffdf9; --surface-2: #ede8e0; --hover: #e7e1d7;
+  --text: #1a1a18; --text-2: #5c5650; --muted: #9c9590;
+  --border: #ddd8d0; --border-2: #ccc5bb;
+  --term-bg: #1c1b17; --term-fg: #e9e4da;
+  --shadow: 0 1px 2px rgba(40,30,20,.05), 0 4px 14px rgba(40,30,20,.05);
+  --shadow-lg: 0 10px 40px rgba(40,30,20,.18);
+  --serif: 'Instrument Serif', Georgia, serif;
+  --sans: 'Manrope', system-ui, sans-serif;
+  --mono: 'DM Mono', ui-monospace, monospace;
+  /* New: "livré" state, derived from --ok (same sage family), and a release-tag ink */
+  --ship: #4f6b3f; --ship-soft: rgba(79,107,63,.11);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--sans); background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; line-height: 1.45; }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
+code { font-family: var(--mono); font-size: .86em; background: var(--surface-2); padding: 1px 5px; border-radius: 5px; }
+
+.page { max-width: 1180px; margin: 0 auto; padding: 44px 22px 80px; }
+.page > header h1 { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 44px; line-height: 1.05; letter-spacing: -.01em; }
+.page > header p { max-width: 74ch; color: var(--text-2); margin-top: 12px; font-size: 15.5px; }
+.jump { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 18px; }
+.jump a { padding: 7px 13px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); color: inherit; text-decoration: none; font-size: 13px; font-weight: 600; }
+.jump a:hover { border-color: var(--border-2); }
+
+h2.sec { font-family: var(--mono); font-size: 12px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 52px 0 14px; }
+
+/* Workflow */
+.flow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+.step { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px; box-shadow: var(--shadow); position: relative; }
+.step .n { font-family: var(--mono); font-size: 11px; color: var(--accent); }
+.step h3 { font-size: 15px; margin: 4px 0 6px; }
+.step p { font-size: 13px; color: var(--text-2); }
+.step:not(:last-child)::after { content: '→'; position: absolute; right: -10px; top: 50%; transform: translate(50%, -50%); color: var(--muted); font-size: 16px; z-index: 1; }
+.rules { margin-top: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 24px; font-size: 14px; color: var(--text-2); }
+.rules li { list-style: none; padding-left: 16px; position: relative; }
+.rules li::before { content: '·'; position: absolute; left: 4px; color: var(--accent); font-weight: 700; }
+.rules b { color: var(--text); }
+.states { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; align-items: center; font-size: 13px; color: var(--text-2); }
+
+/* Prototype frames */
+.prototype { margin: 26px 0 0; border: 1px solid var(--border); border-radius: 18px; padding: 22px; background: var(--surface); box-shadow: var(--shadow); }
+.prototype > h2 { font-size: 20px; font-weight: 700; letter-spacing: -.01em; display: flex; align-items: center; gap: 10px; }
+.prototype > h2 .k { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--text); color: var(--bg); font-size: 14px; }
+.prototype .rationale { color: var(--text-2); font-family: var(--serif); font-style: italic; font-size: 17px; margin: 6px 0 4px; }
+.prototype .pc { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13px; margin: 6px 0 18px; }
+.prototype .pc span { color: var(--text-2); }
+.prototype .pc b { font-weight: 700; }
+.pc .plus b { color: var(--ok); } .pc .minus b { color: var(--accent); }
+.stage { background: var(--bg); border-radius: 14px; padding: 16px; border: 1px solid var(--border); display: flex; gap: 18px; align-items: flex-start; flex-wrap: wrap; position: relative; overflow: hidden; }
+.cap { font-family: var(--mono); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+
+/* Board pieces (from index.html) */
+.col { width: 330px; flex: none; }
+.col-head { display: flex; align-items: center; gap: 8px; padding: 6px 6px 10px; }
+.col-title { font-family: var(--mono); font-size: 12px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--text-2); }
+.col-n { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.col-act { margin-left: auto; font-size: 12px; font-weight: 600; color: var(--muted); padding: 2px 6px; border-radius: 6px; }
+.col-act:hover { background: var(--surface-2); color: var(--text); }
+.col-act.hot { color: var(--accent-ink); }
+.col-body { display: flex; flex-direction: column; gap: 10px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px 13px 11px; box-shadow: var(--shadow); position: relative; text-align: left; width: 100%; transition: border-color .15s, box-shadow .15s, opacity .2s; }
+.card-title { font-size: 14.5px; font-weight: 600; line-height: 1.35; color: var(--text-2); }
+.card-meta { display: flex; align-items: center; gap: 7px; margin-top: 8px; flex-wrap: wrap; }
+.tag { font-family: var(--mono); font-size: 11px; padding: 3px 7px; border-radius: 6px; background: var(--surface-2); color: var(--text-2); }
+.tag.proj { background: hsl(var(--h) 55% 50% / .13); color: hsl(var(--h) 45% 36%); }
+.tag.br { background: none; border: 1px dashed var(--border-2); color: var(--muted); }
+.tag.rel { background: var(--ship-soft); color: var(--ship); font-weight: 500; }
+.tag.rel::before { content: '◆ '; font-size: 9px; }
+.tag.pend { background: var(--warn-soft); color: var(--warn); }
+.pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--text-2); }
+.pill.ok { color: var(--ok); }
+.right { margin-left: auto; font-family: var(--mono); font-size: 11px; color: var(--muted); }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex: none; display: inline-block; }
+.dot.run { background: var(--accent); animation: pulse 1.6s ease-in-out infinite; }
+@keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 var(--accent-soft); } 50% { box-shadow: 0 0 0 5px var(--accent-soft); } }
+.btn { height: 34px; padding: 0 14px; border-radius: 10px; font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; transition: opacity .15s, background .15s; }
+.btn.pri { background: var(--text); color: var(--bg); }
+.btn.acc { background: var(--accent); color: #fff; }
+.btn.sec { background: var(--surface); border: 1px solid var(--border); color: var(--text-2); }
+.btn.sec:hover { border-color: var(--border-2); }
+.btn.sm { height: 28px; padding: 0 10px; font-size: 12px; border-radius: 8px; }
+.btn:disabled { opacity: .3; cursor: default; }
+.seg { display: inline-flex; padding: 3px; background: var(--surface-2); border-radius: 10px; gap: 2px; }
+.seg button { height: 28px; padding: 0 10px; border-radius: 7px; font-size: 12px; font-weight: 600; color: var(--text-2); font-family: var(--mono); }
+.seg button.on { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
+.muted { color: var(--muted); }
+.note { font-size: 12.5px; color: var(--text-2); }
+
+/* ---------- Option 1: multi-select + action bar ---------- */
+.o1 .card { padding-left: 40px; cursor: pointer; }
+.o1 .ck { position: absolute; left: 12px; top: 13px; width: 18px; height: 18px; border-radius: 6px; border: 1.5px solid var(--border-2); background: var(--surface); display: grid; place-items: center; font-size: 12px; color: #fff; }
+.o1 .card.sel { border-color: var(--text); box-shadow: 0 0 0 2px var(--surface-2), var(--shadow); }
+.o1 .card.sel .ck { background: var(--text); border-color: var(--text); }
+.o1 .card.off { opacity: .45; }
+.o1 .bar { position: absolute; left: 50%; bottom: 14px; transform: translate(-50%, 0); background: var(--text); color: var(--bg); border-radius: 16px; padding: 8px 8px 8px 16px; display: flex; align-items: center; gap: 12px; box-shadow: var(--shadow-lg); font-size: 13.5px; font-weight: 600; transition: opacity .2s, transform .2s; white-space: nowrap; }
+.o1 .bar.hide { opacity: 0; transform: translate(-50%, 20px); pointer-events: none; }
+.o1 .bar .btn.acc { height: 32px; }
+.o1 .bar .x { color: var(--muted); font-size: 18px; padding: 0 4px; }
+.o1 .stage { min-height: 470px; padding-bottom: 80px; }
+.o1 .side { flex: 1; min-width: 260px; }
+
+/* ---------- Option 2: release train lanes inside Done ---------- */
+.o2 .grp { border: 1px solid var(--border); border-radius: 16px; background: var(--surface-2); padding: 8px; margin-bottom: 12px; }
+.o2 .grp-hd { display: flex; align-items: center; gap: 8px; padding: 4px 4px 9px; }
+.o2 .grp-hd .tag.proj { font-size: 12px; }
+.o2 .grp-hd .nv { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.o2 .grp-hd .btn { margin-left: auto; }
+.o2 .card { box-shadow: none; }
+.o2 .col { width: 380px; }
+.o2 .one { font-size: 11.5px; font-weight: 700; color: var(--accent-ink); padding: 3px 8px; border-radius: 7px; background: var(--accent-soft); opacity: .35; transition: opacity .15s; }
+.o2 .card:hover .one { opacity: 1; }
+.o2 .grp.none .grp-hd .btn { display: none; }
+.o2 .shipped { margin-top: 6px; }
+.o2 .shipped summary { list-style: none; cursor: pointer; font-family: var(--mono); font-size: 11.5px; color: var(--muted); padding: 6px; }
+.o2 .shipped summary::-webkit-details-marker { display: none; }
+.o2 .vrow .tag { white-space: nowrap; }
+.o2 .vrow { display: flex; align-items: center; gap: 8px; padding: 6px 8px; font-size: 13px; color: var(--text-2); border-top: 1px dashed var(--border); }
+
+/* ---------- Option 3: 5th column "Livraison" with a release draft ---------- */
+.o3 .stage { flex-wrap: nowrap; overflow-x: auto; }
+.o3 .col { width: 290px; }
+.o3 .draft { background: var(--surface); border: 1.5px dashed var(--border-2); border-radius: 16px; padding: 12px; }
+.o3 .draft.over { border-color: var(--accent); background: var(--accent-soft); }
+.o3 .draft-hd { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+.o3 .draft-hd .v { font-family: var(--serif); font-style: italic; font-size: 24px; line-height: 1; }
+.o3 .draft-hd .tag.proj { margin-left: auto; }
+.o3 .li { display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 7px 8px; border-radius: 9px; background: var(--bg); margin-bottom: 6px; }
+.o3 .li .rm { margin-left: auto; color: var(--muted); }
+.o3 .drop { text-align: center; color: var(--muted); font-family: var(--serif); font-style: italic; font-size: 15px; padding: 14px 6px; }
+.o3 .card[draggable] { cursor: grab; }
+.o3 .lane-rel { margin-top: 12px; }
+.o3 .lane-rel .vrow { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--text-2); padding: 8px 10px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); margin-bottom: 6px; }
+
+/* ---------- Option 4: from the card sheet ---------- */
+.o4 .phone { width: 360px; flex: none; background: var(--bg); border: 1px solid var(--border-2); border-radius: 28px; padding: 14px 16px 16px; box-shadow: var(--shadow-lg); position: relative; overflow: hidden; min-height: 560px; }
+.o4 .sh-id { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.o4 .sh-title { font-family: var(--serif); font-size: 27px; line-height: 1.1; margin: 6px 0 10px; }
+.o4 .msg { padding: 12px 14px; border-radius: 14px; background: var(--ok-soft); font-size: 13.5px; margin: 10px 0; }
+.o4 .msg .who { display: block; font-family: var(--mono); font-size: 10.5px; color: var(--ok); margin-bottom: 4px; }
+.o4 .msg ul { padding-left: 18px; }
+.o4 .shipbox { border: 1px solid var(--border); border-radius: 14px; background: var(--surface); padding: 12px; margin-top: 12px; }
+.o4 .shipbox .lbl { font-family: var(--mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+.o4 .shipbox .row { display: flex; gap: 8px; }
+.o4 .shipbox .row .btn { flex: 1; justify-content: center; height: 40px; }
+.o4 .shipbox .hint { margin-top: 8px; font-size: 12px; color: var(--text-2); }
+.o4 .sheet2 { position: absolute; left: 0; right: 0; bottom: 0; background: var(--surface); border-top-left-radius: 22px; border-top-right-radius: 22px; box-shadow: var(--shadow-lg); padding: 10px 16px 18px; transform: translateY(105%); transition: transform .28s cubic-bezier(.2,.8,.2,1); }
+.o4 .sheet2.show { transform: none; }
+.o4 .grab { width: 40px; height: 4px; border-radius: 4px; background: var(--border-2); margin: 0 auto 12px; }
+.o4 .sheet2 h4 { font-size: 16px; margin-bottom: 4px; }
+.o4 .choice { display: flex; gap: 10px; padding: 11px; border: 1px solid var(--border); border-radius: 12px; margin-top: 8px; align-items: flex-start; cursor: pointer; }
+.o4 .choice.on { border-color: var(--text); background: var(--bg); }
+.o4 .choice .r { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid var(--border-2); flex: none; margin-top: 2px; }
+.o4 .choice.on .r { border: 5px solid var(--text); }
+.o4 .choice b { display: block; font-size: 14px; }
+.o4 .choice small { color: var(--text-2); font-size: 12.5px; }
+.o4 .scrim2 { position: absolute; inset: 0; background: rgba(20,15,10,.3); opacity: 0; pointer-events: none; transition: opacity .2s; }
+.o4 .scrim2.show { opacity: 1; pointer-events: auto; }
+
+/* ---------- Option 5: release = a card run by an agent ---------- */
+.o5 .relcard { width: 420px; flex: none; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px; box-shadow: var(--shadow); }
+.o5 .relcard .top { display: flex; align-items: center; gap: 8px; }
+.o5 .relcard .badge { font-family: var(--mono); font-size: 11px; padding: 3px 8px; border-radius: 6px; background: var(--text); color: var(--bg); }
+.o5 .relcard h3 { font-family: var(--serif); font-weight: 400; font-size: 28px; line-height: 1.1; margin: 10px 0 12px; }
+.o5 .incl { display: flex; flex-direction: column; gap: 6px; }
+.o5 .incl label { display: flex; align-items: center; gap: 9px; font-size: 13.5px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; cursor: pointer; background: var(--bg); }
+.o5 .incl label.off { opacity: .5; background: none; }
+.o5 .incl input { accent-color: var(--text); }
+.o5 .incl .tag { margin-left: auto; }
+.o5 .cl { margin-top: 12px; background: var(--term-bg); color: var(--term-fg); border-radius: 12px; padding: 12px 14px; font-family: var(--mono); font-size: 12px; line-height: 1.6; white-space: pre-wrap; }
+.o5 .cl b { color: #f0b49f; font-weight: 500; }
+.o5 .foot { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+.o5 .foot .btn.acc { margin-left: auto; }
+.o5 .steps { flex: 1; min-width: 280px; }
+.o5 .tl { display: flex; flex-direction: column; gap: 0; }
+.o5 .tl div { display: flex; gap: 10px; font-size: 13.5px; padding: 8px 0; border-left: 2px solid var(--border); padding-left: 14px; margin-left: 6px; position: relative; color: var(--text-2); }
+.o5 .tl div::before { content: ''; position: absolute; left: -6px; top: 12px; width: 10px; height: 10px; border-radius: 50%; background: var(--border-2); }
+.o5 .tl div.ok { color: var(--text); } .o5 .tl div.ok::before { background: var(--ok); }
+.o5 .tl div.now::before { background: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+.o5 .tl code { font-size: 11.5px; }
+
+.reco { margin-top: 46px; padding: 20px 22px; border-radius: 16px; background: var(--text); color: var(--bg); }
+.reco h3 { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 26px; margin-bottom: 8px; }
+.reco p, .reco li { font-size: 14.5px; color: #e3ddd2; }
+.reco ul { margin-top: 8px; padding-left: 18px; display: flex; flex-direction: column; gap: 5px; }
+.reco code { background: rgba(255,255,255,.12); color: #fff; }
+footer { margin-top: 30px; color: var(--text-2); font-size: 13.5px; }
+
+@media (max-width: 860px) {
+  .flow { grid-template-columns: 1fr; } .step::after { display: none; }
+  .rules { grid-template-columns: 1fr; }
+  .col, .o5 .relcard, .o4 .phone { width: 100%; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+<header>
+  <h1>Livrer les cartes Done</h1>
+  <p>Aujourd’hui une carte Done = une branche <code>atelier/&lt;id&gt;</code> committée, pas mergée. On la merge à la main, puis <code>atelier release</code>. Ici : un workflow pour livrer <b>une carte seule</b> ou <b>plusieurs en un lot</b>, et les cartes livrées gardent le <b>tag de la release</b>. Mêmes 6 cartes Done dans les 5 options.</p>
+  <nav class="jump"><a href="#flow">Workflow</a><a href="#o1">1 · Sélection + barre</a><a href="#o2">2 · Trains par projet</a><a href="#o3">3 · Colonne Livraison</a><a href="#o4">4 · Depuis la carte</a><a href="#o5">5 · Carte release</a><a href="#reco">Recommandation</a></nav>
+</header>
+
+<h2 class="sec" id="flow">Workflow proposé (commun aux 5 options)</h2>
+<div class="flow">
+  <div class="step"><span class="n">1 · Done</span><h3>Branche prête</h3><p>L’agent finit : commit sur <code>atelier/&lt;id&gt;</code>, rapport final. La carte montre « à livrer ».</p></div>
+  <div class="step"><span class="n">2 · Choisir</span><h3>Une ou plusieurs</h3><p>Tu choisis les cartes d’<b>un même projet</b>. Une seule = release patch rapide ; plusieurs = un lot.</p></div>
+  <div class="step"><span class="n">3 · Agent release</span><h3>Merge + version</h3><p>Une carte « Release atelier 0.3.9 » part au dispatcher : merge les branches dans <code>main</code>, règle les conflits, tests, <code>VERSION</code>, CHANGELOG depuis les rapports.</p></div>
+  <div class="step"><span class="n">4 · Publier</span><h3>Commande du projet</h3><p><code>atelier release</code> pour Atelier, sinon la commande du projet (Réglages), ou juste <code>git tag v0.3.9</code>. Push = seulement ici.</p></div>
+  <div class="step"><span class="n">5 · Livré</span><h3>Tag sur les cartes</h3><p>Chaque carte reçoit <span class="tag rel">v0.3.9</span>, sort de Done vers « Livré » (archives groupées par version). Worktrees et branches nettoyés.</p></div>
+</div>
+<ul class="rules">
+  <li><b>Une release = un projet.</b> Sélection mixte (atelier + smalt) → deux releases, une par projet.</li>
+  <li><b>Version proposée</b> : patch par défaut, minor si une carte porte le libellé <code>feature</code> ; modifiable.</li>
+  <li><b>Échec</b> (conflit insoluble, tests rouges) : la carte release passe « besoin de toi », les cartes restent Done.</li>
+  <li><b>Pas de branche</b> (carte d’analyse, prototype) : livrable quand même, juste tagguée, rien à merger.</li>
+  <li><b>Retour arrière</b> : retirer le tag remet la carte en Done ; rien n’est dé-publié automatiquement.</li>
+  <li><b>Un clic depuis le téléphone</b> : chaque option marche au doigt, sans drag & drop obligatoire.</li>
+</ul>
+<div class="states"><span>États d’une carte Done :</span><span class="tag br">atelier/7e02 · 2 commits</span>à livrer <span class="tag pend">⟳ release 0.3.9</span>en cours <span class="tag rel">v0.3.9</span>livrée</div>
+
+<!-- ================= OPTION 1 ================= -->
+<section class="prototype o1" id="o1">
+  <h2><span class="k">1</span>Sélection multiple + barre d’action</h2>
+  <p class="rationale">Le geste connu (cocher, puis agir) : simple à coder, mais il faut d’abord passer en mode sélection.</p>
+  <div class="pc"><span class="plus"><b>+</b> universel, marche pour archiver/supprimer aussi</span><span class="minus"><b>−</b> 2 étapes ; mélange de projets à gérer</span></div>
+  <div class="stage">
+    <div class="col">
+      <div class="col-head"><span class="col-title">Done</span><span class="col-n">6</span><button class="col-act hot" id="o1mode">Sélectionner</button></div>
+      <div class="col-body" id="o1list"></div>
+    </div>
+    <div class="side">
+      <div class="cap">Comportement</div>
+      <p class="note">« Sélectionner » (ou appui long sur mobile) affiche les cases. Dès qu’un projet est coché, les cartes des autres projets s’estompent : un lot = un projet. La barre noire propose <b>Livrer</b> et calcule la version.</p>
+      <p class="note" style="margin-top:8px">Une carte seule ? La cocher, Livrer : même chemin.</p>
+    </div>
+    <div class="bar hide" id="o1bar"><span id="o1txt">2 cartes · atelier → 0.3.9</span><button class="btn acc" id="o1go">Livrer</button><button class="x" id="o1x" aria-label="Annuler">×</button></div>
+  </div>
+</section>
+
+<!-- ================= OPTION 2 ================= -->
+<section class="prototype o2" id="o2">
+  <h2><span class="k">2</span>Done groupé par projet, un bouton « Livrer » par groupe</h2>
+  <p class="rationale">Le plus direct : la colonne Done devient des trains par projet. Un clic livre le train entier, « Seule » livre une carte.</p>
+  <div class="pc"><span class="plus"><b>+</b> 1 clic, la règle « un projet » est visible</span><span class="minus"><b>−</b> Done prend plus de place ; exclure une carte du lot = la retirer (⋯)</span></div>
+  <div class="stage">
+    <div class="col">
+      <div class="col-head"><span class="col-title">Done</span><span class="col-n">6</span><button class="col-act">Tout archiver</button></div>
+      <div class="col-body" id="o2list"></div>
+    </div>
+    <div class="side" style="flex:1;min-width:260px">
+      <div class="cap">Comportement</div>
+      <p class="note">Chaque groupe montre la prochaine version (lue dans <code>VERSION</code> du projet). <b>Livrer 0.3.9</b> lance l’agent release sur tout le groupe. Sur chaque carte, <b>Seule</b> (discret, plus net au survol) fait une release de cette carte uniquement.</p>
+      <p class="note" style="margin-top:8px">Sous le groupe, les versions déjà livrées, repliées, avec leurs cartes.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= OPTION 3 ================= -->
+<section class="prototype o3" id="o3">
+  <h2><span class="k">3</span>5ᵉ colonne « Livraison » : un brouillon de release qu’on remplit</h2>
+  <p class="rationale">Le modèle kanban jusqu’au bout : on glisse les cartes dans la release en préparation, elle part quand on veut.</p>
+  <div class="pc"><span class="plus"><b>+</b> le lot se construit sur plusieurs jours ; historique des versions visible</span><span class="minus"><b>−</b> une colonne de plus ; glisser au téléphone = moins pratique (bouton « → release » en secours)</span></div>
+  <div class="stage">
+    <div class="col">
+      <div class="col-head"><span class="col-title">Done</span><span class="col-n" id="o3n">6</span></div>
+      <div class="col-body" id="o3done"></div>
+    </div>
+    <div class="col">
+      <div class="col-head"><span class="col-title">Livraison</span></div>
+      <div class="draft" id="o3draft">
+        <div class="draft-hd"><span class="v">0.3.9</span><span class="muted note">brouillon</span><span class="tag proj" style="--h:var(--hA)">atelier</span></div>
+        <div id="o3items"></div>
+        <div class="drop" id="o3drop">Glisse une carte atelier ici</div>
+        <div style="display:flex;gap:8px;margin-top:6px"><div class="seg"><button class="on">patch</button><button>minor</button></div><button class="btn acc" id="o3go" style="margin-left:auto">Livrer</button></div>
+      </div>
+      <div class="lane-rel">
+        <div class="cap" style="margin-top:6px">Livrées</div>
+        <div class="vrow"><span class="tag rel">v0.3.8</span><span>2 cartes · 1 déc.</span></div>
+        <div class="vrow"><span class="tag rel">v0.3.7</span><span>1 carte · 1 déc.</span></div>
+        <div class="vrow"><span class="tag rel">smalt v1.4.2</span><span>3 cartes · 28 nov.</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= OPTION 4 ================= -->
+<section class="prototype o4" id="o4">
+  <h2><span class="k">4</span>Depuis la carte : « Livrer » dans la fiche, pensé téléphone</h2>
+  <p class="rationale">Tu lis le rapport final, tu décides tout de suite : seule maintenant, ou rejoindre le lot du projet.</p>
+  <div class="pc"><span class="plus"><b>+</b> au bon moment (après lecture du rapport), parfait au doigt</span><span class="minus"><b>−</b> carte par carte ; le lot se voit moins (compteur dans Done)</span></div>
+  <div class="stage" style="justify-content:center;gap:28px">
+    <div class="phone">
+      <div class="sh-id">#7e02 · Done · atelier</div>
+      <div class="sh-title">Raccourci ⌘↵ pour envoyer</div>
+      <div class="msg"><span class="who">agent · rapport final</span>⌘↵ envoie la carte depuis le composer et la réponse.<ul><li>branche <code>atelier/7e02</code>, 2 commits</li><li>testé Safari + iPhone</li></ul></div>
+      <div class="shipbox">
+        <div class="lbl">Livraison</div>
+        <div class="row"><button class="btn pri" id="o4open">Livrer…</button></div>
+        <div class="hint">2 autres cartes atelier attendent : « Glisser une capture… », « Archives… »</div>
+      </div>
+      <div class="scrim2" id="o4scrim"></div>
+      <div class="sheet2" id="o4sheet">
+        <div class="grab"></div>
+        <h4>Livrer « Raccourci ⌘↵ »</h4>
+        <div class="choice on" data-c="0"><span class="r"></span><span><b>Seule, maintenant</b><small>Release atelier 0.3.9 avec cette carte uniquement.</small></span></div>
+        <div class="choice" data-c="1"><span class="r"></span><span><b>Avec les 3 cartes atelier prêtes</b><small>0.3.9 : ⌘↵, Glisser une capture, Archives par projet.</small></span></div>
+        <div class="choice" data-c="2"><span class="r"></span><span><b>Plus tard, dans le prochain lot</b><small>Marquée « prête », partira avec la prochaine release.</small></span></div>
+        <button class="btn acc" style="width:100%;justify-content:center;height:44px;margin-top:12px" id="o4go">Lancer la release 0.3.9</button>
+      </div>
+    </div>
+    <div style="flex:1;min-width:240px;max-width:360px">
+      <div class="cap">Comportement</div>
+      <p class="note">Le bouton <b>Livrer…</b> n’existe que sur les cartes Done. La feuille propose les trois chemins. « Plus tard » ajoute un badge <span class="tag pend">prête</span> : le lot se constitue carte par carte, et un bouton « Livrer les 3 prêtes » apparaît en tête de Done.</p>
+      <p class="note" style="margin-top:8px">Touche le bouton dans le téléphone pour voir la feuille.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= OPTION 5 ================= -->
+<section class="prototype o5" id="o5">
+  <h2><span class="k">5</span>La release est une carte (que l’agent exécute)</h2>
+  <p class="rationale">« Nouvelle release » crée une carte spéciale : tu coches les cartes, relis le CHANGELOG, et un agent fait tout en racontant sur la carte.</p>
+  <div class="pc"><span class="plus"><b>+</b> transparent, réutilise tout (notes, questions, Parler) ; CHANGELOG relu avant</span><span class="minus"><b>−</b> plus lourd pour une seule carte</span></div>
+  <div class="stage">
+    <div class="relcard">
+      <div class="top"><span class="badge">RELEASE</span><span class="tag proj" style="--h:var(--hA)">atelier</span><span class="right">0.3.8 →</span><div class="seg"><button>0.3.9</button><button class="on">0.4.0</button></div></div>
+      <h3>Atelier 0.4.0</h3>
+      <div class="cap">Cartes incluses</div>
+      <div class="incl" id="o5incl"></div>
+      <div class="cap" style="margin-top:12px">CHANGELOG (écrit par l’agent depuis les rapports, modifiable)</div>
+      <div class="cl" id="o5cl"></div>
+      <div class="foot"><span class="note">Push + publication : oui</span><button class="btn acc">Lancer</button></div>
+    </div>
+    <div class="steps">
+      <div class="cap">Sur la carte, pendant que l’agent travaille</div>
+      <div class="tl">
+        <div class="ok">Merge <code>atelier/7e02</code> dans main · ok</div>
+        <div class="ok">Merge <code>atelier/a1c4</code> · 1 conflit réglé (index.html)</div>
+        <div class="ok">Merge <code>atelier/c9d3</code> · tests ok</div>
+        <div class="now">VERSION 0.4.0, CHANGELOG, <code>atelier release</code>…</div>
+        <div>Tag <span class="tag rel">v0.4.0</span> posé sur les 3 cartes, worktrees supprimés</div>
+      </div>
+      <p class="note" style="margin-top:14px">Raccourci pour une seule carte : bouton <b>Livrer</b> dans sa fiche = carte release pré-remplie avec elle seule, lancée direct (sans écran de relecture).</p>
+    </div>
+  </div>
+</section>
+
+<section class="reco" id="reco">
+  <h3>Ma recommandation : 2 + 5 (avec le bouton de 4)</h3>
+  <p>À l’écran, <b>l’option 2</b> (Done groupé par projet, « Livrer 0.3.9 » par groupe, « Seule » par carte). Derrière, <b>l’option 5</b> : chaque livraison crée une carte release que l’agent exécute, donc on voit merge, conflits et publication comme n’importe quelle carte, et il peut poser une question.</p>
+  <ul>
+    <li>Champs nouveaux sur une carte : <code>branch</code>, <code>release</code> (ex. <code>"0.3.9"</code>) ; une carte release a <code>kind: "release"</code> et <code>cards: [...]</code>.</li>
+    <li>Par projet, dans Réglages : la commande de publication (<code>atelier release</code>, <code>scripts/ship.sh</code>, ou rien = merge + tag).</li>
+    <li>CLI : <code>board release &lt;id&gt;… [--version x.y.z]</code> pour tout faire depuis un terminal ou un agent.</li>
+    <li>Nouveau skill <code>/board-release</code> pour l’agent : merge dans l’ordre, tests, VERSION, CHANGELOG, publication, tags sur les cartes.</li>
+  </ul>
+</section>
+
+<footer><strong>Comment choisir :</strong> réponds sur la carte avec le numéro (« Option 2 », « 2 + 5 »…) et ce que tu changerais ; l’implémentation suivra cette variante.</footer>
+</div>
+
+<script>
+const H = s => { let h = 0; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) % 360; return h; };
+document.documentElement.style.setProperty('--hA', H('atelier'));
+// Same 6 Done cards in every option
+const CARDS = [
+  { id: '7e02', t: 'Raccourci ⌘↵ pour envoyer', p: 'atelier', c: 2, ago: '2 h' },
+  { id: 'a1c4', t: 'Glisser une capture d’écran sur la carte', p: 'atelier', c: 3, ago: '5 h' },
+  { id: 'c9d3', t: 'Archives : filtre par projet', p: 'atelier', c: 1, ago: '1 j' },
+  { id: '4b18', t: 'Pastille : afficher le nom de session', p: 'smalt', c: 4, ago: '3 h' },
+  { id: 'e620', t: 'Couper le micro pendant voice_speak', p: 'smalt', c: 2, ago: '1 j' },
+  { id: '19af', t: 'Analyse : coût des voix ElevenLabs', p: 'smalt', c: 0, ago: '2 j' },
+];
+const NEXT = { atelier: '0.3.9', smalt: '1.4.3' };
+const proj = p => `<span class="tag proj" style="--h:${H(p)}">${p}</span>`;
+const br = c => c.c ? `<span class="tag br">atelier/${c.id} · ${c.c} commit${c.c > 1 ? 's' : ''}</span>` : `<span class="tag br">pas de branche</span>`;
+const meta = (c, extra = '') => `<div class="card-meta">${proj(c.p)}${br(c)}${extra}<span class="right">${c.ago}</span></div>`;
+
+// Option 1
+let o1sel = new Set(), o1on = false;
+function o1() {
+  const lockP = o1sel.size ? CARDS.find(c => o1sel.has(c.id)).p : null;
+  document.getElementById('o1list').innerHTML = CARDS.map(c => `<div class="card ${o1sel.has(c.id) ? 'sel' : ''} ${lockP && c.p !== lockP ? 'off' : ''}" data-id="${c.id}" style="${o1on ? '' : 'padding-left:13px'}">${o1on ? `<span class="ck">${o1sel.has(c.id) ? '✓' : ''}</span>` : ''}<div class="card-title">${c.t}</div>${meta(c, '<span class="pill ok">✓ fait</span>')}</div>`).join('');
+  const bar = document.getElementById('o1bar');
+  bar.classList.toggle('hide', !o1sel.size);
+  if (o1sel.size) document.getElementById('o1txt').textContent = `${o1sel.size} carte${o1sel.size > 1 ? 's' : ''} · ${lockP} → ${NEXT[lockP]}`;
+  document.getElementById('o1mode').textContent = o1on ? 'Terminé' : 'Sélectionner';
+}
+document.getElementById('o1mode').onclick = () => { o1on = !o1on; if (!o1on) o1sel.clear(); o1(); };
+document.getElementById('o1list').onclick = e => {
+  const el = e.target.closest('.card'); if (!el) return;
+  if (!o1on) { o1on = true; }
+  const c = CARDS.find(x => x.id === el.dataset.id), lockP = o1sel.size ? CARDS.find(x => o1sel.has(x.id)).p : null;
+  if (lockP && c.p !== lockP) return;
+  o1sel.has(c.id) ? o1sel.delete(c.id) : o1sel.add(c.id); o1();
+};
+document.getElementById('o1x').onclick = () => { o1sel.clear(); o1on = false; o1(); };
+document.getElementById('o1go').onclick = () => { document.getElementById('o1txt').textContent = 'Carte « Release ' + NEXT[CARDS.find(x => o1sel.has(x.id)).p] + ' » créée, agent lancé'; };
+o1sel = new Set(['7e02', 'a1c4']); o1on = true; o1();
+
+// Option 2
+function o2() {
+  const groups = ['atelier', 'smalt'].map(p => {
+    const list = CARDS.filter(c => c.p === p);
+    return `<div class="grp"><div class="grp-hd">${proj(p)}<span class="nv">${list.length} à livrer → ${NEXT[p]}</span><button class="btn acc sm">Livrer ${NEXT[p]}</button></div>
+      <div class="col-body">${list.map(c => `<div class="card"><div class="card-title">${c.t}</div>${meta(c, '<button class="one">Seule</button>')}</div>`).join('')}</div></div>`;
+  }).join('');
+  document.getElementById('o2list').innerHTML = groups + `<details class="shipped" open><summary>▸ Livrées récemment</summary>
+    <div class="vrow"><span class="tag rel">v0.3.8</span>Bannière de mise à jour · Nom de session<span class="right">1 déc.</span></div>
+    <div class="vrow"><span class="tag rel">v0.3.7</span>Un seul bouton Parler<span class="right">1 déc.</span></div></details>`;
+}
+o2();
+
+// Option 3
+let o3in = ['c9d3'];
+function o3() {
+  const done = CARDS.filter(c => !o3in.includes(c.id));
+  document.getElementById('o3n').textContent = done.length;
+  document.getElementById('o3done').innerHTML = done.map(c => `<div class="card" draggable="true" data-id="${c.id}"><div class="card-title">${c.t}</div>${meta(c, c.p === 'atelier' ? `<button class="btn sec sm" data-add="${c.id}">→ release</button>` : '')}</div>`).join('');
+  document.getElementById('o3items').innerHTML = o3in.map(id => { const c = CARDS.find(x => x.id === id); return `<div class="li"><span class="tag br">${c.id}</span>${c.t}<button class="rm" data-rm="${id}">×</button></div>`; }).join('');
+}
+const o3d = document.getElementById('o3draft');
+document.getElementById('o3done').addEventListener('dragstart', e => e.dataTransfer.setData('text', e.target.dataset.id));
+o3d.addEventListener('dragover', e => { e.preventDefault(); o3d.classList.add('over'); });
+o3d.addEventListener('dragleave', () => o3d.classList.remove('over'));
+o3d.addEventListener('drop', e => { e.preventDefault(); o3d.classList.remove('over'); const id = e.dataTransfer.getData('text'); const c = CARDS.find(x => x.id === id); if (c && c.p === 'atelier' && !o3in.includes(id)) { o3in.push(id); o3(); } });
+document.getElementById('o3done').addEventListener('click', e => { const b = e.target.closest('[data-add]'); if (b) { o3in.push(b.dataset.add); o3(); } });
+document.getElementById('o3items').addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (b) { o3in = o3in.filter(x => x !== b.dataset.rm); o3(); } });
+o3();
+
+// Option 4
+const sh = document.getElementById('o4sheet'), sc = document.getElementById('o4scrim');
+document.getElementById('o4open').onclick = () => { sh.classList.add('show'); sc.classList.add('show'); };
+sc.onclick = () => { sh.classList.remove('show'); sc.classList.remove('show'); };
+sh.addEventListener('click', e => {
+  const ch = e.target.closest('.choice'); if (!ch) return;
+  sh.querySelectorAll('.choice').forEach(x => x.classList.toggle('on', x === ch));
+  document.getElementById('o4go').textContent = ['Lancer la release 0.3.9', 'Lancer la release 0.3.9 (3 cartes)', 'Marquer prête'][ch.dataset.c];
+});
+document.getElementById('o4go').onclick = () => sc.onclick();
+
+// Option 5
+let o5sel = new Set(['7e02', 'a1c4', 'c9d3']);
+const LINES = { '7e02': 'Raccourci ⌘↵ : envoie depuis le composer et la réponse.', 'a1c4': 'Glisser une capture : déposer une image sur une carte l’ajoute en pièce jointe.', 'c9d3': 'Archives par projet : les archives se filtrent comme le board.' };
+function o5() {
+  document.getElementById('o5incl').innerHTML = CARDS.filter(c => c.p === 'atelier').map(c => `<label class="${o5sel.has(c.id) ? '' : 'off'}"><input type="checkbox" data-id="${c.id}" ${o5sel.has(c.id) ? 'checked' : ''}>${c.t}<span class="tag br">${c.id}</span></label>`).join('');
+  document.getElementById('o5cl').innerHTML = '<b>## 0.4.0 — 2026-12-02</b>\n\n' + [...o5sel].map(id => '- ' + LINES[id]).join('\n');
+}
+document.getElementById('o5incl').addEventListener('change', e => { const id = e.target.dataset.id; e.target.checked ? o5sel.add(id) : o5sel.delete(id); o5(); });
+o5();
+</script>
+</body>
+</html>

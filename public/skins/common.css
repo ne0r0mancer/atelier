@@ -1,0 +1,52 @@
+/* Shared by every skin (loaded before the skin's own file). Same page, same layout, same behaviour:
+   only type, colour and surfaces change. A skin sets the tokens; these rules make the old
+   serif-italic accents and all-caps eyebrows follow them. */
+:root[data-skin] { --display: var(--sans); --on-accent: #fff; --radius: 14px; --radius-s: 6px; }
+
+/* Wordmark and the few display titles */
+:root[data-skin] .logo { font-family: var(--display); font-style: normal; font-size: 22px; font-weight: 700; letter-spacing: -.02em; }
+:root[data-skin] .tagline { font-family: var(--sans); font-style: normal; font-size: 13px; color: var(--muted); }
+:root[data-skin] .title-input { font-family: var(--display); font-size: 25px; font-weight: 650; line-height: 1.2; letter-spacing: -.015em; }
+:root[data-skin] .archives h2, :root[data-skin] .pj-head h2, :root[data-skin] .dv-doc h1,
+:root[data-skin] .news-v h3, :root[data-skin] #settings .sheet-head h2, :root[data-skin] .sheet-head h2 { font-family: var(--display) !important; font-weight: 650 !important; letter-spacing: -.015em; }
+:root[data-skin] .scope .nm { font-family: var(--display); font-weight: 650; font-size: 19px; }
+
+/* Column heads: sentence case, the column's word in plain text */
+:root[data-skin] .col-title { font-family: var(--sans); font-size: 14px; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--text); }
+:root[data-skin] .col-hint { font-family: var(--sans); font-style: normal; font-size: 12.5px; }
+:root[data-skin] .label { font-family: var(--sans); font-size: 12.5px; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--text-2); }
+:root[data-skin] .news-v h3 .here { font-family: var(--sans); letter-spacing: 0; text-transform: none; }
+
+/* Quiet text: no more italic serif */
+:root[data-skin] .empty, :root[data-skin] .term-empty, :root[data-skin] .nomsg, :root[data-skin] .pj-empty, :root[data-skin] .pj-top .nm.none {
+  font-family: var(--sans); font-style: normal; font-size: 13.5px; }
+
+/* Labels: neutral chips with a small colour square, so the board stops looking like confetti */
+:root[data-skin] .tag { border-radius: var(--radius-s); }
+:root[data-skin] .tag.lab { background: transparent; color: var(--text-2); box-shadow: inset 0 0 0 1px var(--border); display: inline-flex; align-items: center; gap: 5px; }
+:root[data-skin] .tag.lab::before { content: ""; width: 6px; height: 6px; border-radius: 1px; background: hsl(var(--h) 45% 52%); flex: none; }
+:root[data-skin] .tag.proj { background: var(--surface-2); color: var(--text); }
+:root[data-skin] .fchip .sw, :root[data-skin] .tagpop .opt .sw, :root[data-skin] .scope .nm .sw, :root[data-skin] .pj-top .sw { background: hsl(var(--h) 45% 52%); }
+
+/* Radii follow the skin */
+:root[data-skin] .card { border-radius: var(--radius); }
+:root[data-skin] .composer { border-radius: calc(var(--radius) + 4px); }
+:root[data-skin] .empty, :root[data-skin] .col-body { border-radius: var(--radius); }
+
+/* Text on the accent colour */
+:root[data-skin] .chip.on, :root[data-skin] .danger.armed, :root[data-skin] .prompt button:first-child, :root[data-skin] .dv-msg a,
+:root[data-skin] .att .rm.armed, :root[data-skin] .sel-go { color: var(--on-accent); }
+:root[data-skin] .tagpop .del-arm { color: var(--on-accent) !important; }
+
+/* One colour means « à toi ». A card that is only working gets a quiet colour of its own. */
+:root[data-skin] { --run: var(--text-2); --run-soft: var(--surface-2); }
+:root[data-skin] .dot.run { background: var(--run); animation-name: skin-pulse; }
+@keyframes skin-pulse { 0%,100% { box-shadow: 0 0 0 0 transparent; } 50% { box-shadow: 0 0 0 4px var(--run-soft); } }
+:root[data-skin] .now { background: var(--run-soft); border-left-color: var(--run); }
+:root[data-skin] .now .busy, :root[data-skin] .now a { color: var(--text-2); }
+:root[data-skin] .card.needs .now { background: var(--accent-soft); border-left-color: var(--accent); }
+:root[data-skin] .card.needs .dot.run, :root[data-skin] .pill.needs .dot { background: var(--accent); animation-name: pulse; }
+:root[data-skin] .card-meta .right { gap: 8px; }
+:root[data-skin] .tag { padding: 3px 6px; }
+:root[data-skin] .archive-btn { border-radius: var(--radius); }
+:root[data-skin] .alert { border-radius: min(var(--radius), 12px); }

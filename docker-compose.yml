@@ -1,0 +1,32 @@
+# Atelier board in Docker (optional: `atelier install-board` runs it with launchd instead, no Docker).
+# Listens on 127.0.0.1 only. To use it from your phone, put it behind `tailscale serve` and set
+# ATELIER_AUTH=tailscale, ALLOWED_LOGINS and ATELIER_URL in a .env file next to this one (see README).
+services:
+  web:
+    image: nginx:alpine
+    container_name: atelier-web
+    ports:
+      - "127.0.0.1:${ATELIER_PORT:-8904}:80"
+    volumes:
+      - ./deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./public:/usr/share/nginx/html:ro
+    depends_on: [api]
+    restart: unless-stopped
+  api:
+    image: python:3.12-alpine
+    container_name: atelier-api
+    command: ["python", "-u", "/app/server.py"]
+    environment:
+      DATA: /data/board.db
+      ATELIER_BACKUP_DIR: /backups
+      ATELIER_BIND: 0.0.0.0
+      ATELIER_PORT: "8000"
+      ATELIER_AUTH: ${ATELIER_AUTH:-tailscale}
+      ALLOWED_LOGINS: ${ALLOWED_LOGINS:-}
+      ATELIER_URL: ${ATELIER_URL:-}
+    volumes:
+      - ./server.py:/app/server.py:ro
+      - ./CHANGELOG.md:/app/CHANGELOG.md:ro
+      - ./data:/data
+      - ${ATELIER_BACKUPS:-./backups}:/backups
+    restart: unless-stopped

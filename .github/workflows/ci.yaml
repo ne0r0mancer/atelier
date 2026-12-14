@@ -1,0 +1,22 @@
+# Every push and pull request: quick checks only (syntax and unit tests), no app build, so it takes seconds.
+# Releases: scripts/ship.sh, run on your Mac.
+name: CI
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: macos-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Syntax
+        run: python3 -m py_compile server.py dispatcher.py bin/board && bash -n bin/atelier install.sh scripts/*.sh
+      - name: Tests
+        run: python3 -m unittest discover -s tests

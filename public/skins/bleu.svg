@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- the chest pocket of a work jacket, a pencil in it -->
+  <rect x="40" y="2" width="7" height="26" rx="1.5" fill="#F2C230" transform="rotate(12 43 15)"/>
+  <path d="M8 18 H56 V50 Q56 60 46 60 H18 Q8 60 8 50 Z" fill="#2443B8"/>
+  <path d="M13 24 H51 V49 Q51 55 45 55 H19 Q13 55 13 49 Z" fill="none" stroke="#E8ECF2" stroke-width="2.4" stroke-dasharray="4 3.2"/>
+  <rect x="8" y="16" width="48" height="6" fill="#1C3596"/>
+</svg>

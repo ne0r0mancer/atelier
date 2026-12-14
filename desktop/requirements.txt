@@ -1,0 +1,8 @@
+# Atelier.app build (desktop/setup.sh installs these into desktop/.venv)
+pywebview==6.2.1
+pyinstaller==6.22.3
+pyobjc-core==13.1
+pyobjc-framework-cocoa==13.1
+pyobjc-framework-quartz==13.1
+pyobjc-framework-security==13.1
+pyobjc-framework-webkit==13.1

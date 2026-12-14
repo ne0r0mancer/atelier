@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atelier, brand book et prototypes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Recursive:slnt,wght,CASL,CRSV,MONO@-15..0,300..1000,0..1,0..1,0..1&family=Familjen+Grotesk:wght@400..700&family=Doto:wght@500..900&display=swap" rel="stylesheet">
+<style>
+/* ================= page chrome: quiet, system font ================= */
+*{box-sizing:border-box}
+body{margin:0;background:#e6e6e3;color:#1d1d1b;font:15px/1.55 -apple-system,system-ui,sans-serif}
+a{color:inherit}
+.hd{max-width:1100px;margin:0 auto;padding:44px 24px 10px}
+.hd h1{font-size:30px;margin:0 0 10px;letter-spacing:-.01em;line-height:1.15}
+.hd p{max-width:72ch;margin:0 0 10px;color:#45453f}
+.jump{position:sticky;top:0;z-index:9;background:rgba(230,230,227,.95);border-bottom:1px solid #d2d2cc}
+.jump div{max-width:1400px;margin:0 auto;padding:8px 24px;display:flex;gap:6px;flex-wrap:wrap}
+.jump a{padding:5px 11px;border-radius:99px;background:#fff;border:1px solid #cfcfc8;text-decoration:none;font-size:13px;font-weight:600}
+.part{max-width:1400px;margin:0 auto;padding:40px 24px 0}
+.part>h2{font-size:24px;margin:0 0 6px;letter-spacing:-.01em}
+.part>p{max-width:78ch;margin:0 0 12px;color:#45453f}
+.lessons{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:14px}
+.lessons div{background:#fff;border-radius:10px;padding:16px 20px}
+.lessons h3{margin:0 0 8px;font-size:16px}
+.lessons ol{margin:0;padding-left:20px;font-size:14px}
+.lessons li{margin-bottom:6px}
+.lessons q{color:#5c5c56;font-style:italic}
+.lessons cite{font-style:normal;color:#8a8a83;font-size:12.5px}
+.now{display:flex;gap:18px;align-items:center;background:#fff;border-radius:10px;padding:14px 18px;margin-top:14px;font-size:14px}
+.now .sw{display:flex;gap:4px}.now .sw i{width:26px;height:26px;border-radius:5px;display:block}
+.opt{max-width:1400px;margin:0 auto;padding:34px 24px 0}
+.opt h3{font-size:20px;margin:0 0 4px}
+.opt .idea{margin:0 0 2px;max-width:90ch}
+.opt .src{margin:0 0 2px;color:#6a6a65;font-size:13.5px}
+.opt .trade{margin:0 0 14px;color:#45453f;font-size:14px;max-width:90ch}
+.row{display:flex;gap:18px;align-items:flex-start}
+.frame{overflow:hidden;border-radius:12px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.08),0 8px 30px rgba(0,0,0,.10);flex:1 1 auto;min-width:0}
+.frame.ph{flex:0 0 auto;border-radius:28px}
+.stage{transform-origin:0 0;overflow:hidden;position:relative}
+.desk>.stage{width:1280px;height:760px}
+.ph>.stage{width:390px;height:780px}
+.ft{max-width:1100px;margin:40px auto 80px;padding:0 24px;color:#55554f;font-size:14px}
+body.solo{background:#fff}
+body.solo .frame{border-radius:0;box-shadow:none}
+.sheet{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;padding:20px}
+.sheet h3{font-size:14px;margin:0 0 6px}
+@media (max-width:800px){.lessons{grid-template-columns:1fr}.row{flex-direction:column}.frame.ph{align-self:center}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+
+/* ======================================================================
+   DIRECTION A — Le bon de travail
+   ====================================================================== */
+.A{--paper:#E9EDF0;--ticket:#FFFFFF;--ink:#1E2A5A;--ink2:#5A6488;--rule:#C5CDD8;--violet:#5B2DC8;
+   font-family:'Archivo',sans-serif;font-variation-settings:'wdth' 100;color:var(--ink);background:var(--paper)}
+.A .cond{font-variation-settings:'wdth' 62}
+.A .semi{font-variation-settings:'wdth' 78}
+.A .tk{display:flex;background:var(--ticket);border-radius:6px;position:relative;min-width:0;overflow:hidden}
+.A .tk .stub{flex:none;width:68px;padding:12px 0 12px 12px;border-right:2px dashed var(--rule);position:relative;display:flex;flex-direction:column;gap:2px}
+.A .tk .stub::before,.A .tk .stub::after{content:'';position:absolute;right:-9px;width:16px;height:16px;border-radius:50%;background:var(--paper)}
+.A .tk .stub::before{top:-8px}.A .tk .stub::after{bottom:-8px}
+.A .num{font-variation-settings:'wdth' 62;font-weight:800;font-size:23px;line-height:1;letter-spacing:.01em;font-feature-settings:'tnum'}
+.A .stub small{font-size:11.5px;color:var(--ink2)}
+.A .tk .body{flex:1;padding:12px 14px;min-width:0}
+.A .tk h4{margin:0 0 4px;font-size:15.5px;font-weight:600;line-height:1.3}
+.A .tk p{margin:0;font-size:13.5px;color:var(--ink2);line-height:1.4}
+.A .tk.run .stub{box-shadow:inset 4px 0 0 var(--ink)}
+.A .tk.queue{background:transparent;outline:1.5px dashed var(--rule);outline-offset:-1.5px}
+.A .tk.queue .stub::before,.A .tk.queue .stub::after{display:none}
+.A .tk.idea{background:rgba(255,255,255,.55)}
+.A .tk.done .body{opacity:.8}
+.A .stamp{display:inline-block;border:2px solid var(--violet);color:var(--violet);border-radius:5px;padding:0 8px;font-weight:700;font-size:13px;line-height:20px;transform:rotate(-3deg);animation:stamp .5s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes stamp{0%{transform:rotate(-3deg) scale(1.6);opacity:0}100%{transform:rotate(-3deg) scale(1);opacity:1}}
+.A .punch{display:flex;gap:5px;align-items:center;margin-top:4px}
+.A .punch i{width:9px;height:9px;border-radius:50%;background:var(--paper);box-shadow:inset 0 1px 1.5px rgba(30,42,90,.35)}
+.A .punch span{font-size:11.5px;color:var(--ink2);margin-left:4px}
+.A .ans{display:flex;gap:8px;flex-wrap:wrap}
+.A .ans b{height:40px;padding:0 16px;border:1.5px solid var(--ink);border-radius:6px;display:inline-flex;align-items:center;font-weight:600;font-size:14.5px}
+.A .btn{height:40px;padding:0 18px;border-radius:6px;background:var(--ink);color:#fff;display:inline-flex;align-items:center;font-weight:600;font-size:14.5px}
+.A .log{font-family:'Recursive',monospace;font-variation-settings:'MONO' 1;font-size:12.5px;line-height:1.7;color:var(--ink)}
+.A .log time{color:var(--ink2);margin-right:10px}
+.A .mark path{fill:var(--ink)}
+
+/* ======================================================================
+   DIRECTION B — Le fil
+   ====================================================================== */
+.B{--indigo:#1C2B52;--doublure:#243566;--craie:#EEF0F2;--craie2:#AEB8CF;--fil:#9DB8E6;--jaune:#F0C93A;
+   font-family:'Recursive',sans-serif;font-variation-settings:'CASL' 0,'MONO' 0;color:var(--craie);background:var(--indigo)}
+.B .voice{font-variation-settings:'CASL' 1,'MONO' 0,'CRSV' 1,'slnt' -9}
+.B .mono{font-variation-settings:'MONO' 1,'CASL' 0}
+.B .sc{background:var(--doublure);border-radius:10px;padding:12px 14px 12px 30px;position:relative}
+.B .sc::before{content:'';position:absolute;left:13px;top:14px;bottom:14px;width:2px;background:repeating-linear-gradient(to bottom,var(--fil) 0 7px,transparent 7px 12px);background-size:2px 12px}
+.B .sc.run::before{animation:sew 1.2s linear infinite}
+@keyframes sew{to{background-position:0 12px}}
+.B .sc.need::before{background:repeating-linear-gradient(to bottom,var(--jaune) 0 7px,transparent 7px 12px)}
+.B .sc.need::after{content:'';position:absolute;left:8px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--jaune);box-shadow:0 0 0 2px var(--doublure)}
+.B .sc.done::before{background:var(--fil);opacity:.6}
+.B .sc.done::after{content:'';position:absolute;left:10px;bottom:9px;width:8px;height:8px;border-radius:50%;background:var(--fil)}
+.B .sc.queue{background:transparent;box-shadow:inset 0 0 0 1px rgba(174,184,207,.3)}
+.B .sc.queue::before{opacity:.3}
+.B .sc h4{margin:0 0 3px;font-size:15px;font-weight:600;line-height:1.3}
+.B .sc p{margin:0;font-size:13.5px;color:var(--craie2);line-height:1.4}
+.B .ans{display:flex;gap:8px;flex-wrap:wrap}
+.B .ans b{height:40px;padding:0 16px;border:1.5px solid var(--craie);border-radius:20px;display:inline-flex;align-items:center;font-weight:600;font-size:14.5px}
+.B .btn{height:40px;padding:0 18px;border-radius:20px;background:var(--jaune);color:var(--indigo);display:inline-flex;align-items:center;font-weight:700;font-size:14.5px}
+.B .mark path{stroke:var(--craie)}
+
+/* ======================================================================
+   DIRECTION C — La pointeuse
+   ====================================================================== */
+.C{--blanc:#FFFFFF;--noir:#000000;--bleu:#233E8B;--jaune:#FFC300;--gris:#E3E5E8;--gris2:#6B7078;
+   font-family:'Familjen Grotesk',sans-serif;color:var(--noir);background:var(--blanc)}
+.C .dot{font-family:'Doto',monospace;font-weight:800;letter-spacing:.02em}
+.C .strip{display:flex;gap:0}
+.C .slot{width:64px;display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+.C .slot i{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--gris2);display:block}
+.C .slot.p i{background:var(--noir);border-color:var(--noir)}
+.C .slot.w i{background:#fff;border:4px solid var(--noir)}
+.C .slot span{font-family:'Doto',monospace;font-weight:800;font-size:12px;line-height:1}
+.C .slot small{font-size:11px;color:var(--gris2);line-height:1}
+.C .hl{background:var(--jaune)}
+.C .btn{height:42px;padding:0 18px;background:var(--bleu);color:#fff;display:inline-flex;align-items:center;font-weight:600;font-size:15px;border-radius:3px}
+.C .ans{display:flex;gap:8px;flex-wrap:wrap}
+.C .ans b{height:42px;padding:0 16px;border:2px solid var(--noir);display:inline-flex;align-items:center;font-weight:600;font-size:15px;border-radius:3px;background:#fff}
+.C .mark path,.C .mark rect{fill:var(--noir)}
+
+/* ================= brand book layout ================= */
+.bb{border-radius:16px;overflow:hidden;margin-top:18px}
+.bb .in{display:grid;grid-template-columns:1.05fr 1fr;gap:40px;padding:40px 44px}
+.bb h3{font-size:34px;margin:0 0 8px;line-height:1.1}
+.bb .lead{font-size:17px;line-height:1.5;margin:0 0 6px;max-width:46ch}
+.bb .why{font-size:14.5px;line-height:1.55;margin:0 0 22px;max-width:52ch;opacity:.8}
+.bb h5{font-size:14px;margin:22px 0 10px;font-weight:700}
+.bb .marks{display:flex;align-items:flex-end;gap:24px}
+.bb .pal{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.bb .pal div{border-radius:8px;padding:44px 10px 8px;font-size:12.5px;line-height:1.35}
+.bb .pal b{display:block;font-size:13.5px}
+.bb .voice-l p{margin:0 0 8px;font-size:14.5px;line-height:1.45}
+.bb .voice-l small{display:block;opacity:.6;font-size:12px}
+.bb .states{display:flex;flex-direction:column;gap:12px}
+.bb ul{margin:0;padding-left:18px;font-size:14px;line-height:1.55}
+.bb .motion{font-size:14px;line-height:1.5;margin:0}
+.A.bb .pal div,.C.bb .pal div{border:1px solid rgba(0,0,0,.08)}
+.B.bb .pal div{border:1px solid rgba(255,255,255,.18)}
+.common{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}
+.common div{background:#fff;border-radius:10px;padding:14px 18px;font-size:14px}
+.common b{display:block;margin-bottom:4px}
+
+/* ================= prototypes ================= */
+/* 1 — A, le guichet */
+.p1{display:grid;grid-template-columns:400px 1fr;height:100%}
+.p1 .top{grid-column:1/-1;height:58px;display:flex;align-items:center;gap:14px;padding:0 24px;border-bottom:1px solid var(--rule)}
+.p1 .wm{display:flex;align-items:center;gap:8px;font-weight:700;font-size:20px;font-variation-settings:'wdth' 78}
+.p1 .top .r{margin-left:auto;display:flex;gap:16px;align-items:center;font-size:14px;color:var(--ink2)}
+.p1 .list{padding:14px 16px 14px 24px;display:flex;flex-direction:column;gap:9px;overflow:hidden;border-right:1px solid var(--rule)}
+.p1 .gh{font-size:13px;font-weight:600;color:var(--ink2);margin:6px 0 -2px}
+.p1 .list .tk .stub{width:70px}
+.p1 .list .tk h4{font-size:14.5px;margin:0}
+.p1 .list .tk.sel{box-shadow:inset 0 0 0 2px var(--ink)}
+.p1 .det{padding:22px 32px;position:relative;overflow:hidden;display:flex;flex-direction:column;gap:14px}
+.p1 .big{display:flex;background:var(--ticket);border-radius:8px;position:relative;overflow:hidden}
+.p1 .big .stub{width:150px;border-right:2px dashed var(--rule);padding:18px 0 18px 18px;position:relative}
+.p1 .big .stub::before,.p1 .big .stub::after{content:'';position:absolute;right:-10px;width:18px;height:18px;border-radius:50%;background:var(--paper)}
+.p1 .big .stub::before{top:-9px}.p1 .big .stub::after{bottom:-9px}
+.p1 .big .num{font-size:40px}
+.p1 .big .stub dl{margin:14px 0 0;font-size:12.5px;line-height:1.35}
+.p1 .big .stub dt{color:var(--ink2)}.p1 .big .stub dd{margin:0 0 8px;font-weight:600}
+.p1 .big .body{padding:18px 22px;flex:1;min-width:0}
+.p1 .big h2{font-size:25px;margin:6px 0 10px;line-height:1.2;font-variation-settings:'wdth' 85;font-weight:700}
+.p1 .q{font-size:17px;line-height:1.45;margin:0 0 14px}
+.p1 .fold{border-top:1px solid var(--rule);padding-top:12px;margin-top:16px}
+.p1 .fold h6{margin:0 0 6px;font-size:13px;font-weight:600;color:var(--ink2)}
+.p1 .reply{margin-top:auto;display:flex;gap:10px;align-items:center;background:var(--ticket);border-radius:8px;padding:8px 8px 8px 16px;color:var(--ink2)}
+.p1 .reply .btn{margin-left:auto}
+.p1m{display:flex;flex-direction:column;height:100%;padding:0 16px}
+.p1m .sb,.p2m .sb,.p3m .sb,.p4m .sb,.p5m .sb,.p6m .sb{height:44px;display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:600;padding:0 6px;flex:none}
+.p1m .wm{display:flex;align-items:center;gap:8px;font-weight:700;font-size:19px;font-variation-settings:'wdth' 78;margin:4px 0 14px}
+.p1m h1{font-size:30px;line-height:1.05;margin:0 0 16px;font-variation-settings:'wdth' 70;font-weight:800}
+.p1m .stack{display:flex;flex-direction:column;gap:9px}
+.p1m .gh{font-size:13px;font-weight:600;color:var(--ink2);margin:8px 0 -2px}
+.p1m .add{margin-top:auto;margin-bottom:22px;height:50px;border-radius:8px;background:var(--ticket);display:flex;align-items:center;padding:0 16px;color:var(--ink2);font-size:15px}
+
+/* 2 — A, une à la fois */
+.p2{display:grid;grid-template-columns:300px 1fr 300px;height:100%}
+.p2 .side{padding:22px;display:flex;flex-direction:column;gap:9px;overflow:hidden}
+.p2 .side h5{margin:0 0 2px;font-size:14px;font-weight:700}
+.p2 .side .tk .stub{width:68px}.p2 .side .num{font-size:19px}
+.p2 .side .tk h4{font-size:14px}
+.p2 .mid{padding:34px 40px;display:flex;flex-direction:column;align-items:center;border-left:1px solid var(--rule);border-right:1px solid var(--rule)}
+.p2 .count{font-size:14px;color:var(--ink2);margin-bottom:12px;align-self:stretch;display:flex;justify-content:space-between}
+.p2 .hero{width:100%;flex:1;display:flex;flex-direction:column;background:var(--ticket);border-radius:10px;position:relative;overflow:hidden}
+.p2 .hero .stubtop{display:flex;align-items:center;gap:16px;padding:18px 24px;border-bottom:2px dashed var(--rule);position:relative}
+.p2 .hero .stubtop::before,.p2 .hero .stubtop::after{content:'';position:absolute;bottom:-9px;width:18px;height:18px;border-radius:50%;background:var(--paper)}
+.p2 .hero .stubtop::before{left:-9px}.p2 .hero .stubtop::after{right:-9px}
+.p2 .hero .num{font-size:44px}
+.p2 .hero .stubtop div{font-size:13.5px;color:var(--ink2);line-height:1.4}
+.p2 .hero .stamp{margin-left:auto;font-size:16px;padding:2px 12px}
+.p2 .hero .b{padding:22px 28px;flex:1;display:flex;flex-direction:column}
+.p2 .hero h2{font-size:30px;margin:0 0 14px;line-height:1.1;font-variation-settings:'wdth' 72;font-weight:800}
+.p2 .hero .q{font-size:19px;line-height:1.45;margin:0 0 6px}
+.p2 .hero .ctx{font-size:14px;color:var(--ink2);margin:0 0 auto}
+.p2 .hero .ans{margin-top:20px}
+.p2 .hero .ans b{height:52px;font-size:17px;padding:0 22px}
+.p2 .keys{margin-top:12px;font-size:13px;color:var(--ink2)}
+.p2 .keys kbd{font:600 12px 'Archivo';border:1.5px solid var(--rule);border-radius:4px;padding:0 5px;margin:0 2px}
+.p2m{display:flex;flex-direction:column;height:100%;padding:0 16px 22px}
+.p2m .count{font-size:13.5px;color:var(--ink2);margin:8px 0 10px;display:flex;justify-content:space-between}
+.p2m .hero{flex:1;background:var(--ticket);border-radius:10px;display:flex;flex-direction:column;position:relative}
+.p2m .stubtop{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:2px dashed var(--rule);position:relative}
+.p2m .stubtop::before,.p2m .stubtop::after{content:'';position:absolute;bottom:-9px;width:18px;height:18px;border-radius:50%;background:var(--paper)}
+.p2m .stubtop::before{left:-9px}.p2m .stubtop::after{right:-9px}
+.p2m .num{font-size:34px}
+.p2m .stubtop small{font-size:12.5px;color:var(--ink2);line-height:1.35}
+.p2m .stamp{margin-left:auto}
+.p2m .b{padding:18px;flex:1;display:flex;flex-direction:column}
+.p2m h2{font-size:26px;line-height:1.08;margin:0 0 12px;font-variation-settings:'wdth' 72;font-weight:800}
+.p2m .q{font-size:17px;line-height:1.45;margin:0}
+.p2m .ans{margin-top:auto;flex-direction:column}
+.p2m .ans b{height:52px;font-size:17px;justify-content:center}
+.p2m .else{margin-top:12px;font-size:14px;color:var(--ink2);text-align:center}
+
+/* 3 — B, le fil de la conversation */
+.p3{display:grid;grid-template-columns:330px 1fr;height:100%}
+.p3 .list{padding:18px 16px 18px 20px;display:flex;flex-direction:column;gap:8px;border-right:1px solid rgba(174,184,207,.18);overflow:hidden}
+.p3 .wm{display:flex;align-items:center;gap:8px;font-weight:700;font-size:19px;margin:0 0 12px}
+.p3 .gh{font-size:13px;color:var(--craie2);margin:6px 0 -2px}
+.p3 .list .sc h4{font-size:14px;margin:0}
+.p3 .list .sc p{font-size:12.5px}
+.p3 .list .sc.sel{box-shadow:inset 0 0 0 1.5px var(--fil)}
+.p3 .th{padding:22px 44px 0;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.p3 .th header{display:flex;align-items:baseline;gap:14px;margin-bottom:4px}
+.p3 .th header h2{font-size:24px;margin:0;font-weight:700}
+.p3 .th header span{font-size:13px;color:var(--craie2)}
+.p3 .meta{font-size:13px;color:var(--craie2);margin-bottom:18px}
+.p3 .seam{position:relative;padding-left:34px;display:flex;flex-direction:column;gap:16px}
+.p3 .seam::before{content:'';position:absolute;left:9px;top:6px;bottom:0;width:2px;background:repeating-linear-gradient(to bottom,var(--fil) 0 7px,transparent 7px 12px)}
+.p3 .m{position:relative;max-width:640px}
+.p3 .m::before{content:'';position:absolute;left:-30px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--indigo);border:2px solid var(--fil)}
+.p3 .m.you::before{background:var(--craie);border-color:var(--craie)}
+.p3 .m.ask::before{background:var(--jaune);border-color:var(--jaune);width:14px;height:14px;left:-32px}
+.p3 .m small{display:block;font-size:12px;color:var(--craie2);margin-bottom:2px}
+.p3 .m p{margin:0;font-size:15.5px;line-height:1.5}
+.p3 .m.agent p{font-variation-settings:'CASL' 1,'CRSV' 1,'slnt' -9}
+.p3 .tools{font-size:12.5px;color:var(--craie2);background:rgba(0,0,0,.18);border-radius:8px;padding:8px 12px;line-height:1.65;font-variation-settings:'MONO' 1}
+.p3 .m.ask .box{background:var(--doublure);border-radius:12px;padding:14px 16px;box-shadow:inset 0 0 0 1.5px var(--jaune)}
+.p3 .m.ask p{font-size:17px;font-variation-settings:'CASL' 1,'CRSV' 1,'slnt' -9;margin-bottom:12px}
+.p3 .reply{position:absolute;left:44px;right:44px;bottom:20px;height:50px;border-radius:25px;background:var(--doublure);display:flex;align-items:center;padding:0 6px 0 20px;color:var(--craie2);font-size:14.5px}
+.p3 .reply .btn{margin-left:auto}
+.p3m{display:flex;flex-direction:column;height:100%;padding:0 16px}
+.p3m .back{font-size:14px;color:var(--craie2);margin:4px 0 6px}
+.p3m h2{font-size:22px;line-height:1.2;margin:0 0 4px}
+.p3m .meta{font-size:12.5px;color:var(--craie2);margin-bottom:16px}
+.p3m .seam{position:relative;padding-left:28px;display:flex;flex-direction:column;gap:14px}
+.p3m .seam::before{content:'';position:absolute;left:7px;top:6px;bottom:0;width:2px;background:repeating-linear-gradient(to bottom,var(--fil) 0 7px,transparent 7px 12px)}
+.p3m .m{position:relative}
+.p3m .m::before{content:'';position:absolute;left:-26px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--indigo);border:2px solid var(--fil)}
+.p3m .m.ask::before{background:var(--jaune);border-color:var(--jaune);width:14px;height:14px;left:-28px}
+.p3m .m small{display:block;font-size:11.5px;color:var(--craie2);margin-bottom:2px}
+.p3m .m p{margin:0;font-size:15px;line-height:1.45;font-variation-settings:'CASL' 1,'CRSV' 1,'slnt' -9}
+.p3m .tools{font-size:12px;color:var(--craie2);background:rgba(0,0,0,.18);border-radius:8px;padding:7px 10px;font-variation-settings:'MONO' 1}
+.p3m .ansv{margin-top:auto;margin-bottom:22px;display:flex;flex-direction:column;gap:8px}
+.p3m .ansv b{height:48px;border:1.5px solid var(--craie);border-radius:24px;display:flex;align-items:center;justify-content:center;font-size:16px}
+
+/* 4 — B, l'établi */
+.p4{display:flex;flex-direction:column;height:100%}
+.p4 .top{height:58px;display:flex;align-items:center;gap:14px;padding:0 26px;flex:none}
+.p4 .wm{display:flex;align-items:center;gap:8px;font-weight:700;font-size:19px}
+.p4 .top .r{margin-left:auto;font-size:14px;color:var(--craie2)}
+.p4 .benches{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:0 26px}
+.p4 .bench{background:var(--doublure);border-radius:14px;padding:16px 18px;position:relative;overflow:hidden}
+.p4 .bench header{display:flex;justify-content:space-between;font-size:13px;color:var(--craie2);margin-bottom:6px}
+.p4 .bench h3{margin:0 0 10px;font-size:18px;line-height:1.25;font-weight:700}
+.p4 .bench .log{font-variation-settings:'MONO' 1;font-size:12px;line-height:1.7;color:var(--craie2);background:rgba(0,0,0,.2);border-radius:8px;padding:8px 12px;height:104px;overflow:hidden}
+.p4 .bench .log b{color:var(--fil);font-weight:500}
+.p4 .bench .nowl{margin-top:10px;font-size:14.5px;font-variation-settings:'CASL' 1,'CRSV' 1,'slnt' -9}
+.p4 .bench.need{box-shadow:inset 0 0 0 1.5px var(--jaune)}
+.p4 .bench .ans{margin-top:10px}
+.p4 .bench .seamH{position:absolute;left:18px;right:18px;top:0;height:2px;background:repeating-linear-gradient(to right,var(--fil) 0 7px,transparent 7px 12px);animation:sewH 1.2s linear infinite}
+.p4 .bench.need .seamH{background:repeating-linear-gradient(to right,var(--jaune) 0 7px,transparent 7px 12px);animation:none}
+@keyframes sewH{to{background-position:12px 0}}
+.p4 .shelf{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:18px 26px;flex:1;min-height:0}
+.p4 .shelf h5{margin:0 0 8px;font-size:14px;font-weight:700}
+.p4 .shelf .sc{margin-bottom:8px}
+.p4 .shelf .sc h4{font-size:14px}
+.p4 .shelf .add{height:44px;border-radius:10px;border:1.5px dashed rgba(174,184,207,.4);display:flex;align-items:center;padding:0 14px;color:var(--craie2);font-size:14px}
+.p4m{display:flex;flex-direction:column;height:100%;padding:0 16px}
+.p4m h1{font-size:24px;line-height:1.2;margin:6px 0 14px;font-variation-settings:'CASL' 1;font-weight:700}
+.p4m .bench{background:var(--doublure);border-radius:14px;padding:14px 16px;position:relative;margin-bottom:10px}
+.p4m .bench header{display:flex;justify-content:space-between;font-size:12.5px;color:var(--craie2);margin-bottom:4px}
+.p4m .bench h3{margin:0 0 6px;font-size:16px;line-height:1.25}
+.p4m .bench .nowl{font-size:14px;font-variation-settings:'CASL' 1,'CRSV' 1,'slnt' -9;color:var(--craie)}
+.p4m .bench.need{box-shadow:inset 0 0 0 1.5px var(--jaune)}
+.p4m .bench .seamH{position:absolute;left:16px;right:16px;top:0;height:2px;background:repeating-linear-gradient(to right,var(--fil) 0 7px,transparent 7px 12px);animation:sewH 1.2s linear infinite}
+.p4m .bench.need .seamH{background:repeating-linear-gradient(to right,var(--jaune) 0 7px,transparent 7px 12px);animation:none}
+.p4m .ans{margin-top:10px}.p4m .ans b{height:40px;font-size:14px;padding:0 13px}
+.p4m .rest{font-size:14px;color:var(--craie2);margin-top:6px;line-height:1.8}
+.p4m .rest b{color:var(--craie);font-weight:600}
+
+/* 5 — C, le registre du jour */
+.p5{display:grid;grid-template-columns:1fr 330px;height:100%}
+.p5 .main{display:flex;flex-direction:column;overflow:hidden}
+.p5 .top{height:62px;display:flex;align-items:center;gap:14px;padding:0 28px;border-bottom:2px solid var(--noir);flex:none}
+.p5 .wm{display:flex;align-items:center;gap:8px;font-weight:700;font-size:20px}
+.p5 .top .r{margin-left:auto;display:flex;gap:14px;align-items:center;font-size:14px}
+.p5 .ledger{padding:8px 28px;overflow:hidden}
+.p5 .e{display:grid;grid-template-columns:86px 1fr auto;gap:16px;padding:12px 0;border-bottom:1px solid var(--gris);align-items:start}
+.p5 .e .t{font-family:'Doto',monospace;font-weight:800;font-size:19px;line-height:1.2}
+.p5 .e h4{margin:0;font-size:16px;font-weight:600;line-height:1.3}
+.p5 .e p{margin:2px 0 0;font-size:14px;color:var(--gris2)}
+.p5 .e .st{font-size:13px;font-weight:600;white-space:nowrap;padding-top:2px}
+.p5 .e.open{background:var(--jaune);margin:0 -28px;padding:14px 28px;border:0}
+.p5 .e.open p{color:var(--noir)}
+.p5 .e.open .ans{margin-top:12px}
+.p5 .e.x{padding-bottom:14px}
+.p5 .e.x .strip{margin-top:10px}
+.p5 .e.x .log{margin-top:10px;font-family:'Recursive',monospace;font-variation-settings:'MONO' 1;font-size:12px;line-height:1.65;color:#333}
+.p5 .side{border-left:2px solid var(--noir);padding:22px;display:flex;flex-direction:column;gap:18px}
+.p5 .clock{font-family:'Doto',monospace;font-weight:900;font-size:64px;line-height:1}
+.p5 .side small{font-size:13px;color:var(--gris2)}
+.p5 .side h5{margin:0 0 6px;font-size:14px}
+.p5 .side .q{font-size:14px;line-height:1.5}
+.p5 .side .q div{padding:6px 0;border-bottom:1px solid var(--gris)}
+.p5 .side .add{margin-top:auto;height:44px;border:2px solid var(--noir);display:flex;align-items:center;padding:0 14px;color:var(--gris2);border-radius:3px}
+.p5m{display:flex;flex-direction:column;height:100%}
+.p5m .hdr{padding:4px 18px 12px;border-bottom:2px solid var(--noir);display:flex;align-items:flex-end;justify-content:space-between}
+.p5m .clock{font-family:'Doto',monospace;font-weight:900;font-size:44px;line-height:1}
+.p5m .hdr small{font-size:13px;color:var(--gris2);text-align:right;line-height:1.35}
+.p5m .e{display:grid;grid-template-columns:62px 1fr;gap:12px;padding:11px 18px;border-bottom:1px solid var(--gris)}
+.p5m .e .t{font-family:'Doto',monospace;font-weight:800;font-size:15px;line-height:1.3}
+.p5m .e h4{margin:0;font-size:15px;font-weight:600;line-height:1.3}
+.p5m .e p{margin:2px 0 0;font-size:13px;color:var(--gris2)}
+.p5m .e.open{background:var(--jaune)}
+.p5m .e.open p{color:var(--noir)}
+.p5m .e.open .ans{margin-top:10px}.p5m .e.open .ans b{height:40px;padding:0 12px;font-size:14px}
+
+/* 6 — C, la carte de pointage */
+.p6{display:grid;grid-template-columns:470px 1fr;height:100%}
+.p6 .list{border-right:2px solid var(--noir);display:flex;flex-direction:column;overflow:hidden}
+.p6 .top{height:62px;display:flex;align-items:center;gap:10px;padding:0 22px;border-bottom:2px solid var(--noir);flex:none}
+.p6 .wm{display:flex;align-items:center;gap:8px;font-weight:700;font-size:20px}
+.p6 .top .r{margin-left:auto;font-size:14px}
+.p6 .r1{padding:11px 22px;border-bottom:1px solid var(--gris)}
+.p6 .r1 h4{margin:0 0 8px;font-size:15px;font-weight:600;line-height:1.3;display:flex;justify-content:space-between;gap:10px}
+.p6 .r1 h4 em{font-style:normal;font-size:12.5px;font-weight:600;white-space:nowrap}
+.p6 .r1.sel{box-shadow:inset 5px 0 0 var(--bleu);background:#F4F6FB}
+.p6 .r1.need h4 em{background:var(--jaune);padding:0 6px}
+.p6 .det{padding:26px 34px;display:flex;flex-direction:column;gap:18px;overflow:hidden}
+.p6 .card{border:2px solid var(--noir);border-radius:4px;position:relative;padding:20px 22px 18px}
+.p6 .card::before{display:none;content:'';position:absolute;top:-2px;right:-2px;width:34px;height:34px;background:linear-gradient(225deg,var(--blanc) 50%,transparent 50%);border-left:2px solid var(--noir);border-bottom:2px solid var(--noir);transform-origin:center;clip-path:polygon(0 0,100% 100%,0 100%)}
+.p6 .card .id{font-family:'Doto',monospace;font-weight:900;font-size:26px}
+.p6 .card h2{font-size:25px;margin:4px 0 16px;line-height:1.2}
+.p6 .card .strip .slot{width:120px}
+.p6 .card .strip .slot span{font-size:16px}
+.p6 .card .strip .slot i{width:20px;height:20px}
+.p6 .dur{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:4px 36px;font-size:13px}
+.p6 .dur b{display:block;font-family:'Doto',monospace;font-weight:900;font-size:24px}
+.p6 .dur small{color:var(--gris2)}
+.p6 .log{font-family:'Recursive',monospace;font-variation-settings:'MONO' 1;font-size:12.5px;line-height:1.75;border-left:3px solid var(--gris);padding-left:14px}
+.p6 .log time{color:var(--gris2);margin-right:10px}
+.p6 .reply{margin-top:auto;display:flex;align-items:center;gap:10px;border:2px solid var(--noir);border-radius:3px;height:52px;padding:0 5px 0 16px;color:var(--gris2)}
+.p6 .reply .btn{margin-left:auto}
+.p6m{display:flex;flex-direction:column;height:100%}
+.p6m .top{padding:4px 18px 12px;border-bottom:2px solid var(--noir);display:flex;justify-content:space-between;align-items:center}
+.p6m .wm{display:flex;align-items:center;gap:8px;font-weight:700;font-size:19px}
+.p6m .r1{padding:12px 18px;border-bottom:1px solid var(--gris)}
+.p6m .r1 h4{margin:0 0 8px;font-size:15px;font-weight:600;line-height:1.3}
+.p6m .r1.need{background:var(--jaune)}
+.p6m .r1 .slot{width:72px}
+.p6m .add{margin:auto 18px 22px;height:48px;border:2px solid var(--noir);border-radius:3px;display:flex;align-items:center;padding:0 14px;color:var(--gris2)}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+/* ---------- the same content everywhere ---------- */
+const Q = 'J’attends ta réponse sur le format du flux : RSS 2.0, Atom, ou les deux ?';
+const OPTS = ['RSS 2.0','Atom','Les deux'];
+const NOTE4 = 'C’est trouvé : la remise reste en cache après le retrait du code. Correction sur la branche atelier/00000004.';
+const LOG4 = [['11:05','Session ouverte sur le MacBook Pro'],['11:16','Note : la remise reste en cache'],['11:28','Update src/checkout/cart.ts, 3 lignes'],['11:29','npm test -- cart : 42 passent'],['11:29','Je relance tous les tests du panier']];
+const esc = s => s;
+
+/* ---------- marks ---------- */
+const MARK = {
+  A: (s=26) => `<svg class="mark" width="${s}" height="${s*1.2}" viewBox="0 0 40 48"><path d="M6 4H34V18A4 4 0 0 0 34 26V44H6V26A4 4 0 0 0 6 18Z"/><path d="M11 22H29" stroke="#fff" stroke-width="2" stroke-dasharray="2.5 2.5"/></svg>`,
+  B: (s=26) => `<svg class="mark" width="${s}" height="${s}" viewBox="0 0 48 48" fill="none" stroke-width="3.2" stroke-linecap="round"><path d="M4 34H44" stroke-dasharray="6 5"/><path d="M12 42L38 6"/><path d="M34.5 11.5l3-4.2" stroke-width="1.6"/><path d="M12 42c-3 3-8 2-8-2" stroke-width="2"/></svg>`,
+  C: (s=26) => `<svg class="mark" width="${s}" height="${s*1.15}" viewBox="0 0 40 46"><path d="M12 2H38V44H2V12Z"/><rect x="9" y="20" width="5" height="5" rx="2.5" fill="#fff" style="fill:#fff"/><rect x="17.5" y="20" width="5" height="5" rx="2.5" style="fill:#fff"/><rect x="26" y="20" width="5" height="5" rx="2.5" style="fill:#fff"/><rect x="9" y="30" width="5" height="5" rx="2.5" style="fill:#fff"/></svg>`,
+};
+
+/* ---------- direction A components ---------- */
+const A = {
+  need: (o={}) => `<div class="tk ${o.cls||''}"><div class="stub"><span class="num">0005</span><small>blog</small></div><div class="body"><h4>Ajouter un flux RSS au blog</h4>${o.short?'':`<p style="margin-bottom:8px">${Q}</p>`}<span class="stamp">à toi</span></div></div>`,
+  run: (o={}) => `<div class="tk run ${o.cls||''}"><div class="stub"><span class="num">0004</span><small>webshop</small></div><div class="body"><h4>Corriger le total du panier quand on retire un code promo</h4>${o.short?'':'<p>Je relance les tests du panier, depuis 25 min sur le MacBook Pro</p>'}</div></div>`,
+  queue: (o={}) => `<div class="tk queue ${o.cls||''}"><div class="stub"><span class="num">0003</span><small>webshop</small></div><div class="body"><h4>Écrire les notes de version 2.4</h4>${o.short?'':'<p>En file, part au prochain agent libre</p>'}</div></div>`,
+  idea1: (o={}) => `<div class="tk idea ${o.cls||''}"><div class="stub"><span class="num">0001</span><small>webshop</small></div><div class="body"><h4>Mode sombre pour la page réglages</h4></div></div>`,
+  idea2: (o={}) => `<div class="tk idea ${o.cls||''}"><div class="stub"><span class="num">0002</span><small>blog</small></div><div class="body"><h4>Tester un hébergement moins cher pour le blog</h4></div></div>`,
+  done6: (o={}) => `<div class="tk done ${o.cls||''}"><div class="stub"><span class="num">0006</span><small>webshop</small></div><div class="body"><h4>Compresser les photos produits</h4>${o.short?'':'<p>Photos 68 % plus légères, branche atelier/00000006</p>'}<div class="punch"><i></i><i></i><i></i><span>composté à 10:30</span></div></div></div>`,
+  done7: (o={}) => `<div class="tk done ${o.cls||''}"><div class="stub"><span class="num">0007</span><small>api</small></div><div class="body"><h4>Mettre à jour le lanceur de tests</h4>${o.short?'':'<p>Les 311 tests passent</p>'}<div class="punch"><i></i><i></i><i></i><span>composté à 09:30</span></div></div></div>`,
+};
+/* ---------- direction B components ---------- */
+const B = {
+  need: (o={}) => `<div class="sc need ${o.cls||''}"><h4>Ajouter un flux RSS au blog</h4><p class="${o.short?'':'voice'}">${o.short?'Attend ta réponse depuis 1 min':Q}</p></div>`,
+  run: (o={}) => `<div class="sc run ${o.cls||''}"><h4>Corriger le total du panier quand on retire un code promo</h4><p>${o.short?'Au travail depuis 25 min':'Je relance les tests du panier, depuis 25 min sur le MacBook Pro'}</p></div>`,
+  queue: () => `<div class="sc queue"><h4>Écrire les notes de version 2.4</h4><p>En file depuis 5 min</p></div>`,
+  idea1: () => `<div class="sc queue"><h4>Mode sombre pour la page réglages</h4><p>Idée, webshop</p></div>`,
+  idea2: () => `<div class="sc queue"><h4>Tester un hébergement moins cher pour le blog</h4><p>Idée, blog</p></div>`,
+  done6: () => `<div class="sc done"><h4>Compresser les photos produits</h4><p>Photos 68 % plus légères, il y a 1 h</p></div>`,
+  done7: () => `<div class="sc done"><h4>Mettre à jour le lanceur de tests</h4><p>Les 311 tests passent, il y a 2 h</p></div>`,
+};
+/* ---------- direction C components ---------- */
+const slot = (cls, t, l) => `<div class="slot ${cls}"><i></i><span>${t}</span><small>${l}</small></div>`;
+const STRIP = {
+  '5': slot('p','10:50','créée')+slot('p','11:15','en file')+slot('p','11:17','au travail')+slot('w','11:29','à toi'),
+  '4': slot('p','10:05','créée')+slot('p','10:35','en file')+slot('p','11:05','au travail')+slot('','--:--','finie'),
+  '3': slot('p','11:25','créée')+slot('p','11:25','en file')+slot('','--:--','au travail')+slot('','--:--','finie'),
+  '6': slot('p','09:40','créée')+slot('p','09:58','en file')+slot('p','10:00','au travail')+slot('p','10:30','finie'),
+};
+const strip = k => `<div class="strip">${STRIP[k]}</div>`;
+const ans = () => `<div class="ans">${OPTS.map(o=>`<b>${o}</b>`).join('')}</div>`;
+
+/* ---------- brand book ---------- */
+const BOOK = [
+ {k:'A', name:'Le bon de travail', idea:'Chaque carte est un bon de travail numéroté, avec son talon détachable.',
+  why:'Les cartes ont déjà un numéro (#00000004) : on en fait le cœur de l’identité, imprimé en étroit comme sur un ticket. Le tampon violet rappelle l’encre violette des écoles et des administrations françaises : il ne sert qu’à dire « à toi ».',
+  sign:'Le talon perforé avec le numéro, et le tampon « à toi » posé de travers. Une carte finie est compostée : trois trous et l’heure.',
+  pal:[['Papier','#E9EDF0','le fond, un gris de papier froid'],['Bon','#FFFFFF','les cartes'],['Encre carbone','#1E2A5A','tout le texte, comme un double au carbone'],['Encre pâle','#5A6488','le texte secondaire'],['Perforation','#C5CDD8','pointillés, filets'],['Encre violette','#5B2DC8','seulement « à toi »']],
+  type:`<div style="font-variation-settings:'wdth' 62;font-weight:800;font-size:56px;line-height:1">0004</div><div style="font-variation-settings:'wdth' 78;font-weight:700;font-size:26px;margin:6px 0 4px">Une question t’attend.</div><div style="font-size:15px">Archivo, une seule famille : étroite et grasse pour les numéros et les titres, normale pour le texte. Chiffres tabulaires. Échelle 12.5, 14.5, 17, 25, 40.</div>`,
+  voice:[['Vide','Rien à valider. Les agents travaillent seuls, je te préviens s’ils ont besoin de toi.'],['Question','Le flux du blog : RSS 2.0, Atom, ou les deux ?'],['Erreur','La session du Mac mini s’est arrêtée à 11:02. Relancer reprend au même endroit.'],['Fini','Photos 68 % plus légères. Branche atelier/00000006, 42 fichiers.']],
+  states:()=>A.need()+A.run()+A.queue()+A.done6(),
+  motion:'Un seul mouvement : le tampon « à toi » qui se pose quand l’agent pose une question. Le reste est immobile, y compris les cartes en cours : on affiche l’étape réelle et le temps écoulé, jamais un faux pourcentage.',
+  dos:['Le numéro est toujours le plus grand élément de la carte.','Le tampon est le seul élément penché, et le violet n’existe que là.','Pas d’ombre : le papier se distingue par sa couleur, pas par une ombre.','Les mots de l’utilisateur : à toi, en cours, en file, idée, fini.']},
+ {k:'B', name:'Le fil', idea:'Un atelier de couture : le travail de l’agent est une couture qui avance.',
+  why:'Ce qu’on veut voir sur le téléphone, c’est que « ça avance ». Une couture qui progresse le dit sans pourcentage ; une épingle jaune dit qu’il faut toi ; un nœud dit que c’est fini. Le fond est une toile indigo, pas un noir.',
+  sign:'La couture en pointillés le long de chaque carte : elle avance quand l’agent travaille, s’arrête sur une épingle quand il attend, se ferme d’un nœud quand c’est fini.',
+  pal:[['Toile indigo','#1C2B52','le fond'],['Doublure','#243566','les cartes'],['Craie','#EEF0F2','le texte'],['Craie pâle','#AEB8CF','le texte secondaire'],['Fil','#9DB8E6','la couture, le travail en cours'],['Craie jaune','#F0C93A','seulement « à toi »']],
+  type:`<div style="font-variation-settings:'CASL' 0;font-weight:700;font-size:26px">Corriger le total du panier</div><div class="voice" style="font-size:20px;margin:6px 0">C’est trouvé : la remise reste en cache.</div><div class="mono" style="font-size:14px;color:var(--craie2)">11:29 npm test -- cart : 42 passent</div><div style="font-size:15px;margin-top:8px">Recursive, une famille, trois voix : droite pour l’interface et pour toi, manuscrite (axe Casual) pour ce que dit l’agent, mono pour le log. On sait qui parle sans lire le nom.</div>`,
+  voice:[['Vide','Rien sur l’établi. Une idée ? Écris-la, un agent s’en occupe.'],['Question','Le flux du blog : RSS 2.0, Atom, ou les deux ?'],['Erreur','Le fil a cassé sur le Mac mini à 11:02. Relancer reprend la même couture.'],['Fini','Fini : photos 68 % plus légères, sur atelier/00000006.']],
+  states:()=>B.need()+B.run()+B.queue()+B.done6(),
+  motion:'La couture avance tant que l’agent travaille (lentement, une maille par seconde) et s’arrête net quand il attend. C’est la seule chose qui bouge à l’écran.',
+  dos:['La voix de l’agent est toujours en Casual, la tienne jamais.','Le jaune ne sert qu’aux épingles : une seule couleur pour « à toi ».','Pas de noir : le plus sombre est l’indigo de la toile.','Pas de spinner : la couture remplace tous les indicateurs de chargement.']},
+ {k:'C', name:'La pointeuse', idea:'Une pointeuse d’usine : chaque carte a sa carte de pointage, chaque passage y est poinçonné à l’heure près.',
+  why:'Quand on suit des agents depuis son téléphone, la vraie question est « depuis quand ? » : depuis quand ça tourne, depuis quand ça m’attend. La pointeuse met le temps au premier plan, en chiffres matriciels comme ceux qu’imprime une vraie pointeuse.',
+  sign:'La bande de pointage : quatre trous (créée, en file, au travail, finie), poinçonnés avec l’heure en points. L’horloge en gros dans le coin.',
+  pal:[['Blanc','#FFFFFF','le fond'],['Noir','#000000','texte, filets, trous poinçonnés'],['Bleu de travail','#233E8B','l’action principale, la sélection'],['Jaune sécurité','#FFC300','seulement « à toi », comme un surligneur'],['Gris','#E3E5E8','filets fins, trous vides'],['Gris texte','#6B7078','le texte secondaire']],
+  type:`<div class="dot" style="font-size:58px;line-height:1">11:30</div><div style="font-weight:700;font-size:26px;margin:8px 0 4px">Une question t’attend depuis 1 min</div><div style="font-size:15px">Familjen Grotesk pour tout le texte, droite et un peu dure comme une étiquette d’atelier. Doto, une police matricielle, seulement pour les heures et les numéros poinçonnés.</div>`,
+  voice:[['Vide','Personne n’a pointé depuis 10:30. Ajoute une tâche, un agent la prend.'],['Question','Le flux du blog : RSS 2.0, Atom, ou les deux ?'],['Erreur','Le Mac mini a dépointé à 11:02. Relancer reprend la session.'],['Fini','Pointé à 10:30 : photos 68 % plus légères.']],
+  states:()=>`<div class="hl" style="padding:12px 14px"><b>Ajouter un flux RSS au blog</b><div style="margin-top:8px">${strip('5')}</div></div><div style="padding:12px 14px;border:1px solid var(--gris)"><b>Corriger le total du panier quand on retire un code promo</b><div style="margin-top:8px">${strip('4')}</div></div><div style="padding:12px 14px;border:1px solid var(--gris)"><b>Compresser les photos produits</b><div style="margin-top:8px">${strip('6')}</div></div>`,
+  motion:'Le poinçon : quand une carte change d’état, le trou se remplit d’un coup avec l’heure. Rien d’autre ne bouge, sauf les minutes de l’horloge.',
+  dos:['Les heures toujours en Doto, rien d’autre en Doto.','Le jaune surligne une ligne entière, jamais un mot.','Filets noirs francs de 2 px pour structurer, pas de cartes flottantes.','Une seule action bleue par écran.']},
+];
+
+/* ---------- the 6 prototypes ---------- */
+const P = [
+ {dir:'A', name:'Le guichet', idea:'La 9 en bon de travail : la pile de tickets à gauche, triée par urgence, le ticket ouvert à droite avec son talon, la question, les réponses en un tap et le log replié.',
+  src:'Idée de la 9 (boîte + détail) ; cartes comme objets papier (Mem0) ; métadonnées en marge du talon (Firecrawl).',
+  trade:'Le plus proche de ce que tu as choisi, et le plus facile à porter dans l’app actuelle. Moins spectaculaire que les autres.',
+  desk:()=>`<div class="top"><span class="wm">${MARK.A(22)}atelier</span><div class="r"><span>2 agents sur 10</span><span class="btn" style="height:34px">Nouvelle carte</span></div></div>
+   <div class="list"><div class="gh">À toi</div>${A.need({short:1})}<div class="gh">En cours</div>${A.run({short:1,cls:'sel'})}<div class="gh">En file</div>${A.queue({short:1})}<div class="gh">Idées</div>${A.idea1()}${A.idea2()}<div class="gh">Fini aujourd’hui</div>${A.done6({short:1})}</div>
+   <div class="det"><div class="big"><div class="stub"><span class="num">0004</span><dl><dt>Projet</dt><dd>webshop</dd><dt>Machine</dt><dd>MacBook Pro</dd><dt>Au travail</dt><dd>25 min</dd><dt>Branche</dt><dd>atelier/00000004</dd></dl></div>
+     <div class="body"><p style="margin:0;color:var(--ink2);font-size:13.5px">En cours, depuis 11:05</p><h2>Corriger le total du panier quand on retire un code promo</h2>
+     <p class="q">Je relance les tests du panier après la correction.</p>
+     <div class="fold"><h6>Dernière note de l’agent, il y a 11 min</h6><p style="margin:0;font-size:15px;line-height:1.5">${NOTE4}</p></div>
+     <div class="fold"><h6>Log</h6><div class="log">${LOG4.map(([t,l])=>`<div><time>${t}</time>${l}</div>`).join('')}</div></div></div></div>
+     <div class="reply">Ton retour, tapé dans la session de l’agent<span class="btn">Envoyer</span></div></div>`,
+  phone:()=>`<div class="sb"><span>9:41</span><span>●●● ▮</span></div><div class="wm">${MARK.A(20)}atelier</div><h1>Une question t’attend.</h1>
+   <div class="stack">${A.need()}<div class="gh">En cours</div>${A.run()}<div class="gh">En file</div>${A.queue({short:1})}<div class="gh">Fini aujourd’hui</div>${A.done6({short:1})}</div><div class="add">Une idée, une tâche…</div>`},
+
+ {dir:'A', name:'Une à la fois', idea:'Ce qui t’attend passe en grand, seul, au centre, comme un ticket posé sur le comptoir. Une question, trois réponses, toujours au même endroit. Le reste se range sur les côtés.',
+  src:'La file de la 9 vue comme un tri ; réponses changeantes, touches fixes (design review YC « AI Interfaces of the Future ») ; retenue radicale (Ollama, Front).',
+  trade:'Imbattable pour répondre vite, au pouce ou au clavier. Quand rien ne t’attend, l’écran central est vide : il faut un bel état vide.',
+  desk:()=>`<div class="side"><h5>En cours</h5>${A.run()}<h5 style="margin-top:10px">En file</h5>${A.queue({short:1})}<h5 style="margin-top:10px">Idées</h5>${A.idea1()}${A.idea2()}</div>
+   <div class="mid"><div class="count"><span>${MARK.A(16)} &nbsp;1 question sur 1</span><span>2 agents sur 10</span></div>
+    <div class="hero"><div class="stubtop"><span class="num">0005</span><div>blog, fonction<br>Mac mini, au travail depuis 12 min</div><span class="stamp">à toi</span></div>
+     <div class="b"><h2>Ajouter un flux RSS au blog</h2><p class="q">${Q}</p><p class="ctx">48 articles dans blog/posts, aucun flux aujourd’hui.</p>${ans()}<div class="keys"><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> pour répondre, <kbd>R</kbd> pour écrire autre chose</div></div></div></div>
+   <div class="side"><h5>Fini aujourd’hui</h5>${A.done6()}${A.done7()}</div>`,
+  phone:()=>`<div class="sb"><span>9:41</span><span>●●● ▮</span></div><div class="count"><span>1 question sur 1</span><span>2 agents au travail</span></div>
+   <div class="hero"><div class="stubtop"><span class="num">0005</span><small>blog<br>Mac mini, 12 min</small><span class="stamp">à toi</span></div><div class="b"><h2>Ajouter un flux RSS au blog</h2><p class="q">${Q}</p>${ans()}</div></div>
+   <div class="else">Écrire une autre réponse</div>`},
+
+ {dir:'B', name:'Le fil de la conversation', idea:'Le détail de la 9 devient une conversation cousue : la couture relie les notes de l’agent (en écriture manuscrite), ses actions (en mono, repliées) et ta réponse. La question est épinglée en jaune.',
+  src:'Boîte + détail de la 9 ; la police dit qui parle (Reducto) ; montrer les actions sans mur de texte (Ryo Lu, Cursor).',
+  trade:'On lit l’histoire d’une carte d’un coup d’œil, très naturel sur téléphone. Le fond sombre est moins confortable en plein soleil.',
+  desk:()=>`<div class="list"><div class="wm">${MARK.B(22)}atelier</div><div class="gh">À toi</div>${B.need({short:1,cls:'sel'})}<div class="gh">En cours</div>${B.run({short:1})}<div class="gh">En file</div>${B.queue()}<div class="gh">Fini aujourd’hui</div>${B.done6()}${B.done7()}</div>
+   <div class="th"><header><h2>Ajouter un flux RSS au blog</h2><span>#00000005</span></header><div class="meta">blog, fonction. Mac mini, au travail depuis 11:17.</div>
+    <div class="seam">
+     <div class="m you"><small>Toi, 10:50</small><p>Ajouter un flux RSS au blog, pour que les articles sortent dans les lecteurs.</p></div>
+     <div class="m agent"><small>Agent, 11:18</small><p>Je regarde comment les articles sont rangés.</p></div>
+     <div class="m"><div class="tools">Read blog/feed.ts<br>Glob blog/**/*.md : 48 fichiers<br>Read blog/layout.tsx</div></div>
+     <div class="m agent"><small>Agent, 11:27</small><p>Les 48 articles ont une date et un résumé, le flux peut se générer au build.</p></div>
+     <div class="m ask"><small>Agent, 11:29, attend ta réponse</small><div class="box"><p>${Q}</p>${ans()}</div></div>
+    </div><div class="reply">Ou écris ta réponse…<span class="btn">Envoyer</span></div></div>`,
+  phone:()=>`<div class="sb"><span>9:41</span><span>●●● ▮</span></div><div class="back">‹ Boîte</div><h2>Ajouter un flux RSS au blog</h2><div class="meta">Mac mini, au travail depuis 11:17</div>
+   <div class="seam"><div class="m agent"><small>Agent, 11:18</small><p>Je regarde comment les articles sont rangés.</p></div><div class="m"><div class="tools">3 actions, 48 fichiers lus</div></div><div class="m agent"><small>Agent, 11:27</small><p>Le flux peut se générer au build.</p></div><div class="m ask"><small>Agent, 11:29</small><p>${Q}</p></div></div>
+   <div class="ansv">${OPTS.map(o=>`<b>${o}</b>`).join('')}</div>`},
+
+ {dir:'B', name:'L’établi', idea:'En haut, un établi par machine : ce que chaque agent coud en ce moment, son log, sa couture qui avance ou son épingle. En bas, les étagères : en file, idées, fini.',
+  src:'Une seule métaphore tenue jusqu’au bout (PostHog) ; le relais Mac, carte, téléphone (Rootly) ; un seul chiffre vivant plutôt qu’un tableau de bord (Stripe).',
+  trade:'On voit les agents et les machines, utile avec plusieurs Mac. Avec 8 agents en même temps, les établis doivent se replier.',
+  desk:()=>`<div class="top"><span class="wm">${MARK.B(22)}atelier</span><span class="voice" style="margin-left:10px;color:var(--craie2)">Deux agents cousent, un t’attend.</span><div class="r"><span class="btn" style="height:34px">Nouvelle carte</span></div></div>
+   <div class="benches">
+    <div class="bench"><span class="seamH"></span><header><span>MacBook Pro, webshop</span><span>25 min</span></header><h3>Corriger le total du panier quand on retire un code promo</h3><div class="log">${LOG4.map(([t,l])=>`<div>${t} ${l.includes('42')?`<b>${l}</b>`:l}</div>`).join('')}</div><div class="nowl">Je relance les tests du panier après la correction.</div></div>
+    <div class="bench need"><span class="seamH"></span><header><span>Mac mini, blog</span><span>attend depuis 1 min</span></header><h3>Ajouter un flux RSS au blog</h3><div class="log"><div>11:18 Read blog/feed.ts</div><div>11:19 Glob blog/**/*.md : 48 fichiers</div><div>11:27 Note : le flux peut se générer au build</div><div>11:29 Question posée</div></div><div class="nowl">${Q}</div>${ans()}</div>
+   </div>
+   <div class="shelf"><div><h5>En file</h5>${B.queue()}<div class="add">Une idée, une tâche…</div></div><div><h5>Idées</h5>${B.idea1()}${B.idea2()}</div><div><h5>Fini aujourd’hui</h5>${B.done6()}${B.done7()}</div></div>`,
+  phone:()=>`<div class="sb"><span>9:41</span><span>●●● ▮</span></div><h1>Deux agents cousent, un t’attend.</h1>
+   <div class="bench need"><span class="seamH"></span><header><span>Mac mini</span><span>1 min</span></header><h3>Ajouter un flux RSS au blog</h3><div class="nowl">${Q}</div>${ans()}</div>
+   <div class="bench"><span class="seamH"></span><header><span>MacBook Pro</span><span>25 min</span></header><h3>Corriger le total du panier quand on retire un code promo</h3><div class="nowl">Je relance les tests du panier.</div></div>
+   <div class="rest"><b>1</b> en file, <b>2</b> idées, <b>2</b> finies aujourd’hui</div>`},
+
+ {dir:'C', name:'Le registre du jour', idea:'Une seule colonne, dans l’ordre du temps, comme le registre d’une pointeuse : l’heure en marge, la ligne qui t’attend surlignée en jaune avec ses réponses. On déplie une ligne pour voir sa bande de pointage et son log.',
+  src:'La liste de la 9 sans le panneau de droite ; un journal horodaté comme héros (Infisical) ; un seul chiffre vivant, l’heure (Stripe, Mintlify).',
+  trade:'La même vue sur ordi et téléphone, rien à apprendre deux fois. On perd la vue par statut : il faut un filtre.',
+  desk:()=>`<div class="main"><div class="top"><span class="wm">${MARK.C(22)}atelier</span><div class="r"><span>Aujourd’hui</span><span style="color:var(--gris2)">Par statut</span></div></div>
+    <div class="ledger">
+     <div class="e open"><span class="t">11:29</span><div><h4>Ajouter un flux RSS au blog</h4><p>${Q}</p>${ans()}</div><span class="st">à toi, 1 min</span></div>
+     <div class="e x"><span class="t">11:29</span><div><h4>Corriger le total du panier quand on retire un code promo</h4><p>Je relance les tests du panier après la correction. MacBook Pro.</p>${strip('4')}<div class="log">${LOG4.slice(2).map(([t,l])=>`<div>${t}  ${l}</div>`).join('')}</div></div><span class="st">au travail, 25 min</span></div>
+     <div class="e"><span class="t">11:25</span><div><h4>Écrire les notes de version 2.4</h4><p>En file, part au prochain agent libre</p></div><span class="st">en file</span></div>
+     <div class="e"><span class="t">10:30</span><div><h4>Compresser les photos produits</h4><p>Photos 68 % plus légères, branche atelier/00000006</p></div><span class="st">finie</span></div>
+     <div class="e"><span class="t">09:30</span><div><h4>Mettre à jour le lanceur de tests</h4><p>Les 311 tests passent</p></div><span class="st">finie</span></div>
+    </div></div>
+   <div class="side"><div><div class="clock">11:30</div><small>2 agents au travail sur 10</small></div><div><h5>Idées</h5><div class="q"><div>Mode sombre pour la page réglages</div><div>Tester un hébergement moins cher pour le blog</div></div></div><div class="add">Une idée, une tâche…</div><span class="btn" style="justify-content:center">Ajouter la carte</span></div>`,
+  phone:()=>`<div class="sb"><span>9:41</span><span>●●● ▮</span></div><div class="hdr"><div class="clock">11:30</div><small>2 agents au travail<br>1 question</small></div>
+   <div class="e open"><span class="t">11:29</span><div><h4>Ajouter un flux RSS au blog</h4><p>${Q}</p>${ans()}</div></div>
+   <div class="e"><span class="t">11:29</span><div><h4>Corriger le total du panier quand on retire un code promo</h4><p>Tests en cours, 25 min</p></div></div>
+   <div class="e"><span class="t">11:25</span><div><h4>Écrire les notes de version 2.4</h4><p>En file</p></div></div>
+   <div class="e"><span class="t">10:30</span><div><h4>Compresser les photos produits</h4><p>Finie, photos 68 % plus légères</p></div></div>
+   <div class="e"><span class="t">09:30</span><div><h4>Mettre à jour le lanceur de tests</h4><p>Finie, 311 tests passent</p></div></div>`},
+
+ {dir:'C', name:'La carte de pointage', idea:'La 9 avec le temps comme information principale : chaque ligne de la liste porte sa bande de pointage, et la carte ouverte montre ses trois durées (en file, au travail, à t’attendre), sa bande en grand et son log.',
+  src:'Boîte + détail de la 9 ; une pointeuse d’usine ; durées plutôt que pourcentages (design review YC sur les interfaces d’agents).',
+  trade:'On repère tout de suite ce qui traîne. Les bandes rendent la liste plus haute : environ 8 cartes visibles au lieu de 12.',
+  desk:()=>`<div class="list"><div class="top"><span class="wm">${MARK.C(22)}atelier</span><span class="r">2 agents sur 10</span></div>
+    <div class="r1 need"><h4>Ajouter un flux RSS au blog<em>à toi, 1 min</em></h4>${strip('5')}</div>
+    <div class="r1 sel"><h4>Corriger le total du panier quand on retire un code promo<em>25 min</em></h4>${strip('4')}</div>
+    <div class="r1"><h4>Écrire les notes de version 2.4<em>en file</em></h4>${strip('3')}</div>
+    <div class="r1"><h4>Compresser les photos produits<em>finie</em></h4>${strip('6')}</div></div>
+   <div class="det"><div class="card"><span class="id">0004</span><h2>Corriger le total du panier quand on retire un code promo</h2>${strip('4')}</div>
+    <div class="dur"><div><small>En file</small><b>30 min</b></div><div><small>Au travail</small><b>25 min</b></div><div><small>À t’attendre</small><b>0 min</b></div></div>
+    <div class="log">${LOG4.map(([t,l])=>`<div><time>${t}</time>${l}</div>`).join('')}</div>
+    <div class="reply">Ton retour, tapé dans la session de l’agent<span class="btn">Envoyer</span></div></div>`,
+  phone:()=>`<div class="sb"><span>9:41</span><span>●●● ▮</span></div><div class="top"><span class="wm">${MARK.C(20)}atelier</span><span class="dot" style="font-size:22px">11:30</span></div>
+   <div class="r1 need"><h4>Ajouter un flux RSS au blog</h4>${strip('5')}<div class="ans" style="margin-top:10px">${OPTS.map(o=>`<b style="height:38px;padding:0 11px;font-size:14px">${o}</b>`).join('')}</div></div>
+   <div class="r1"><h4>Corriger le total du panier quand on retire un code promo</h4>${strip('4')}</div>
+   <div class="r1"><h4>Écrire les notes de version 2.4</h4>${strip('3')}</div>
+   <div class="add">Une idée, une tâche…</div>`},
+];
+
+/* ---------- page ---------- */
+const q = new URLSearchParams(location.search), root = document.getElementById('root');
+const frame = (p, i, kind) => `<div class="frame ${kind}"><div class="stage ${p.dir} p${i+1}${kind==='ph'?'m':''}">${kind==='ph'?p.phone():p.desk()}</div></div>`;
+const bookHTML = d => `<div class="bb ${d.k}" id="dir${d.k}"><div class="in">
+  <div><h3 class="${d.k==='A'?'semi':''}" style="${d.k==='A'?"font-variation-settings:'wdth' 72;font-weight:800":'font-weight:700'}">${d.name}</h3><p class="lead">${d.idea}</p><p class="why">${d.why}</p>
+   <h5>Ce qu’on retient</h5><p class="motion">${d.sign}</p>
+   <h5>Marque</h5><div class="marks">${MARK[d.k](64)}<span style="font-size:40px;font-weight:700;${d.k==='A'?"font-variation-settings:'wdth' 78;":''}line-height:1">atelier</span>${MARK[d.k](16)}</div>
+   <h5>Couleurs</h5><div class="pal">${d.pal.map(([n,h,r])=>`<div style="background:${h};color:${['#FFFFFF','#E9EDF0','#EEF0F2','#C5CDD8','#AEB8CF','#9DB8E6','#F0C93A','#FFC300','#E3E5E8'].includes(h)?'#1d1d1b':'#fff'}"><b>${n}</b>${h}<br>${r}</div>`).join('')}</div>
+   <h5>Typographie</h5>${d.type}</div>
+  <div><h5 style="margin-top:0">États d’une carte</h5><div class="states">${d.states()}</div>
+   <h5>Voix</h5><div class="voice-l">${d.voice.map(([k,v])=>`<p><small>${k}</small>${v}</p>`).join('')}</div>
+   <h5>Mouvement</h5><p class="motion">${d.motion}</p>
+   <h5>À faire, à éviter</h5><ul>${d.dos.map(x=>`<li>${x}</li>`).join('')}</ul></div></div></div>`;
+
+if (q.has('v')) { const i=+q.get('v')-1; document.body.className='solo'; root.innerHTML=frame(P[i],i,q.has('m')?'ph':'desk'); }
+else if (q.has('book')) { document.body.className='solo'; const d=BOOK.find(b=>b.k===q.get('book')); root.innerHTML=`<div style="padding:0 0 0">${bookHTML(d)}</div>`; }
+else if (q.has('sheet')) { root.innerHTML=`<div class="sheet">${P.map((p,i)=>`<div style="min-width:0"><h3>${i+1}. ${p.name}</h3>${frame(p,i,'desk')}</div>`).join('')}</div>`; }
+else {
+  root.innerHTML = `<header class="hd"><h1>Atelier, une identité à soi</h1>
+   <p>Pas de copie cette fois. On part de ce qu’est Atelier (un atelier où des agents travaillent sur des cartes numérotées, qu’on suit depuis son téléphone) et on en tire trois directions, chacune avec son brand book. Puis six prototypes qui reprennent l’idée de l’option 9 (la boîte + le détail), deux par direction, sur ordi et sur téléphone, tous avec les mêmes cartes.</p>
+   <p>Pour répondre : une direction (A, B ou C) et un prototype (1 à 6), ou un mélange.</p></header>
+  <nav class="jump"><div><a href="#apprendre">Ce qu’on a appris</a><a href="#dirA">A. Le bon de travail</a><a href="#dirB">B. Le fil</a><a href="#dirC">C. La pointeuse</a><a href="#regles">Règles communes</a>${P.map((p,i)=>`<a href="#p${i+1}">${i+1}. ${p.name}</a>`).join('')}</div></nav>
+  <section class="part" id="apprendre"><h2>Ce qu’on a appris</h2>
+   <p>Sept design reviews de YC (transcriptions lues) et 39 sites de boîtes YC regardés un par un. Les sites ont servi à repérer ce qui est devenu générique et à trouver des idées à transposer, pas des looks à reprendre.</p>
+   <div class="now"><div class="sw"><i style="background:#f4f1ec"></i><i style="background:#c44b2b"></i><i style="background:#1a1a18"></i></div><div><b>L’Atelier actuel tombe dans le piège n° 1.</b> Fond crème, Instrument Serif, accent terre cuite : c’est exactement le style par défaut des pages générées par IA. Une des vidéos le dit mot pour mot : « Claude Code loves Instrument Serif ». Les trois directions ci-dessous en sortent.</div></div>
+   <div class="lessons"><div><h3>Ce qu’ils reprochent</h3><ol>
+    <li>Les polices par défaut des IA. <q>Claude Code loves Instrument Serif</q> <cite>How To Stand Out In A World Of AI Designs</cite></li>
+    <li>Les dégradés violets, les lueurs et les grosses ombres. <q>so ubiquitous everywhere that they kind of lose all meaning</q> <cite>Common Mistakes With Vibe Coded Websites</cite></li>
+    <li>Les petites capitales au-dessus des titres et les styles de libellés mélangés. <q>classic vibe coding smell… this small all caps</q></li>
+    <li>Les fonctions cachées au survol : <q>there isn't a concept of hover on mobile</q></li>
+    <li>Les spinners partout plutôt que l’état réel. <q>I don't want these like random empty states with spinners everywhere</q> <cite>Ryo Lu, Cursor</cite></li>
+    <li>Le jargon inventé, deux boutons principaux, les effets ajoutés parce qu’ils étaient faciles.</li></ol></div>
+   <div><h3>Ce qu’ils conseillent</h3><ol>
+    <li>Écrire un brand book tôt. <q>That's one thing that I regret that we didn't do earlier</q></li>
+    <li>Partir de sa marque, pas de ce que l’IA produit, puis être l’éditeur.</li>
+    <li>Pour un agent : montrer chaque état et un vrai log, sans mur de texte. <cite>AI Interfaces Of The Future</cite></li>
+    <li>Les réponses proposées en boutons d’un tap ; les réponses changent, les touches restent les mêmes.</li>
+    <li>Une seule action principale par écran, dans les mots de l’utilisateur.</li>
+    <li>Une animation seulement si elle dit quelque chose.</li></ol></div></div>
+  </section>
+  <section class="part"><h2>Trois directions</h2><p>Chacune vient d’un objet réel de l’atelier. Les noms des états restent les tiens : à toi, en cours, en file, idée, fini.</p>${BOOK.map(bookHTML).join('')}</section>
+  <section class="part" id="regles"><h2>Règles communes, quelle que soit la direction</h2><div class="common">
+   <div><b>Une couleur pour « à toi »</b>Elle ne sert à rien d’autre, nulle part.</div>
+   <div><b>Le temps réel, pas de faux progrès</b>On affiche l’étape en cours et depuis quand, jamais un pourcentage inventé.</div>
+   <div><b>Réponses en un tap</b>Les options de l’agent deviennent des boutons, toujours au même endroit ; le texte libre reste possible.</div>
+   <div><b>Un vrai log</b>Replié par défaut, en mono, avec l’heure. Pas de spinner.</div>
+   <div><b>Rien au survol</b>Tout ce qui compte se voit et se touche sur téléphone.</div>
+   <div><b>Une action principale par écran</b>Et les mots de l’utilisateur.</div></div></section>
+  <section class="part"><h2>Six prototypes</h2><p>Tous reprennent l’idée de la 9. Mêmes cartes partout ; à gauche l’ordi, à droite le téléphone.</p></section>
+  ${P.map((p,i)=>`<section class="opt" id="p${i+1}"><h3>${i+1}. ${p.name} <span style="font-weight:500;color:#6a6a65;font-size:15px">direction ${p.dir}</span></h3><p class="idea">${p.idea}</p><p class="src">Inspiré par : ${p.src}</p><p class="trade">${p.trade}</p><div class="row">${frame(p,i,'desk')}${frame(p,i,'ph')}</div></section>`).join('')}
+  <footer class="ft">Maquettes statiques, rien n’est branché. Vue seule : <code>?v=3</code> (ordi) ou <code>?v=3&amp;m</code> (téléphone) ; une direction : <code>?book=B</code> ; planche : <code>?sheet</code>.</footer>`;
+}
+function fit(){
+  if (document.body.classList.contains('solo')) return;
+  [...document.querySelectorAll('.frame.ph'),...document.querySelectorAll('.frame.desk')].forEach(f=>{
+    const st=f.firstElementChild, ph=f.classList.contains('ph'), W=ph?390:1280, H=ph?780:760;
+    if (ph) { const row=f.parentElement, wide=innerWidth>800, s=Math.min(1,(wide?row.clientWidth*.24:Math.min(row.clientWidth,390))/W); f.style.width=W*s+'px'; f.style.height=H*s+'px'; st.style.transform=`scale(${s})`; return; }
+    const s=Math.min(1,f.clientWidth/W); f.style.height=H*s+'px'; st.style.transform=`scale(${s})`;
+  });
+}
+addEventListener('resize',fit); fit(); document.fonts&&document.fonts.ready.then(fit);
+</script>
+</body>
+</html>

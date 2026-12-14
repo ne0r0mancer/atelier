@@ -1,0 +1,46 @@
+#!/bin/zsh -l
+# Started by the dispatcher in a new agterm session: one Claude session for one card.
+# usage: run-card CARD_ID DIR NAME CLAUDE_SESSION_ID [MESSAGE_FILE [FORK_FROM]]   (NAME: the title's words joined by "_")
+#   without MESSAGE_FILE: new conversation with that fixed id, on /board-task CARD_ID
+#   with MESSAGE_FILE:    resume that conversation and send it the file's text (user feedback)
+#   with FORK_FROM:       a forked card: a new conversation with that fixed id, a copy of the FORK_FROM one (the
+#                         original card's), sent the file's text (/board-task CARD_ID)
+#        run-card --auth   `<claude> auth status` (JSON) with the very command the sessions run (the dispatcher's login check)
+export PATH="$HOME/.local/bin:/usr/local/bin:/opt/homebrew/bin:$PATH"
+claude="${ATELIER_CLAUDE:-claude}"   # e.g. claude-2: set in the settings (ATELIER_CLAUDE)
+run_claude() {  # a command on PATH, an alias/function from ~/.zshrc, or one from the login shell (fish, bash)
+  if whence -p "$claude" >/dev/null; then "$claude" "$@"; return; fi
+  source ~/.zshrc 2>/dev/null
+  if whence "$claude" >/dev/null; then eval "$claude ${(j: :)${(q)@}}"; return; fi
+  local sh; sh="$(dscl . -read ~ UserShell 2>/dev/null | awk '{print $2}')"; sh="${sh:-$SHELL}"
+  case "${sh:t}" in  # interactive (-i): that's where aliases usually live; the arguments travel as arguments
+    fish) "$sh" -l -i -c "$claude \$argv" -- "$@"; return ;;
+    bash) "$sh" -l -i -c "$claude \"\$@\"" atelier "$@"; return ;;
+  esac
+  print -u2 "Atelier : la commande « $claude » est introuvable (ni dans le PATH, ni dans ~/.zshrc, ni dans ${sh:t})."
+  print -u2 "Vérifie le nom dans Réglages › Claude, ou rends-la disponible dans ~/.zshrc."
+  return 127
+}
+if [[ "$1" == --auth ]]; then
+  run_claude auth status --json </dev/null
+  exit
+fi
+id="$1"; dir="$2"; name="#${1:0:4} ${3//_/ }"; cid="$4"; msg="$5"; from="$6"   # NAME comes with "_" for spaces
+cd "$dir" || cd ~/dev
+# The card's attachments land here (board show downloads them). No --add-dir: a folder Claude hasn't seen makes it
+# ask « Adding a new directory… » before it starts, and in auto mode Claude reads this folder without it anyway.
+mkdir -p "$HOME/.cache/atelier/files/$id"
+# The card's model (or the board's default), set by the dispatcher; none: Claude Code's own default.
+model=(); [[ "$ATELIER_MODEL" =~ '^[A-Za-z0-9._-]+$' ]] && model=(--model "$ATELIER_MODEL")
+# Remote Control: follow or answer the session from the Claude app on the phone.
+if [[ -n "$msg" && -f "$msg" && -n "$from" ]]; then
+  text="$(cat "$msg")"; rm -f "$msg"
+  run_claude --permission-mode auto "${model[@]}" -n "$name" --remote-control "Atelier $name" --resume "$from" --fork-session --session-id "$cid" "$text"
+elif [[ -n "$msg" && -f "$msg" ]]; then
+  text="$(cat "$msg")"; rm -f "$msg"
+  run_claude --permission-mode auto "${model[@]}" -n "$name" --remote-control "Atelier $name" --resume "$cid" "$text"
+else
+  run_claude --permission-mode auto "${model[@]}" -n "$name" --remote-control "Atelier $name" --session-id "$cid" "/board-task $id"
+fi
+# Keep the tab usable once Claude exits.
+exec zsh -l

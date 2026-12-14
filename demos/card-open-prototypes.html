@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototypes — ouvrir une carte</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Tokens copied verbatim from public/index.html */
+:root {
+  --accent: #c44b2b; --accent-ink: #a83d22; --accent-soft: rgba(196,75,43,.09);
+  --ok: #3f7d4e; --ok-soft: rgba(63,125,78,.1);
+  --warn: #b7791f; --warn-soft: rgba(183,121,31,.12);
+  --bg: #f4f1ec; --surface: #fffdf9; --surface-2: #ede8e0; --hover: #e7e1d7;
+  --text: #1a1a18; --text-2: #5c5650; --muted: #9c9590;
+  --border: #ddd8d0; --border-2: #ccc5bb;
+  --term-bg: #1c1b17; --term-fg: #e9e4da;
+  --shadow: 0 1px 2px rgba(40,30,20,.05), 0 4px 14px rgba(40,30,20,.05);
+  --shadow-lg: 0 10px 40px rgba(40,30,20,.18);
+  --serif: 'Instrument Serif', Georgia, serif;
+  --sans: 'Manrope', system-ui, sans-serif;
+  --mono: 'DM Mono', ui-monospace, monospace;
+  color-scheme: light;
+  /* prototype only */
+  --slow: 1;
+  --spring: cubic-bezier(.32,.72,0,1);
+  --page: #e9e4dc;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --accent: #e0694a; --accent-ink: #f08a6e; --accent-soft: rgba(224,105,74,.14);
+    --ok: #6fbf84; --ok-soft: rgba(111,191,132,.14);
+    --warn: #e2a648; --warn-soft: rgba(226,166,72,.15);
+    --bg: #16150f; --surface: #201f19; --surface-2: #2a2821; --hover: #312f27;
+    --text: #f1ece3; --text-2: #b9b2a6; --muted: #7d776d;
+    --border: #34322a; --border-2: #45423a;
+    --term-bg: #0f0e0b; --term-fg: #e9e4da;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 4px 14px rgba(0,0,0,.2);
+    --shadow-lg: 0 10px 40px rgba(0,0,0,.5);
+    --page: #0f0e0a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+    --accent: #e0694a; --accent-ink: #f08a6e; --accent-soft: rgba(224,105,74,.14);
+    --ok: #6fbf84; --ok-soft: rgba(111,191,132,.14);
+    --warn: #e2a648; --warn-soft: rgba(226,166,72,.15);
+    --bg: #16150f; --surface: #201f19; --surface-2: #2a2821; --hover: #312f27;
+    --text: #f1ece3; --text-2: #b9b2a6; --muted: #7d776d;
+    --border: #34322a; --border-2: #45423a;
+    --term-bg: #0f0e0b; --term-fg: #e9e4da;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 4px 14px rgba(0,0,0,.2);
+    --shadow-lg: 0 10px 40px rgba(0,0,0,.5);
+    --page: #0f0e0a;
+    color-scheme: dark;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
+body { font-family: var(--sans); background: var(--page); color: var(--text); -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
+
+/* ---------- page ---------- */
+.page { max-width: 1180px; margin: 0 auto; padding: 36px 20px 60px; }
+.page > header h1 { font-family: var(--serif); font-weight: 400; font-size: 44px; line-height: 1.05; letter-spacing: -.01em; }
+.page > header h1 em { color: var(--accent); }
+.page > header p { color: var(--text-2); margin-top: 10px; max-width: 640px; line-height: 1.5; font-size: 15px; }
+.speed { position: sticky; top: 10px; z-index: 50; margin: 18px 0 8px; display: inline-flex; gap: 2px; padding: 4px; background: var(--surface-2); border-radius: 12px; box-shadow: var(--shadow); align-items: center; }
+.speed span { font-family: var(--mono); font-size: 11px; color: var(--muted); padding: 0 8px; text-transform: uppercase; letter-spacing: .06em; }
+.speed button { height: 30px; padding: 0 12px; border-radius: 9px; font-size: 12.5px; font-weight: 600; color: var(--text-2); }
+.speed button.on { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 34px 26px; margin-top: 18px; }
+.proto h2 { font-size: 17px; font-weight: 700; letter-spacing: -.01em; display: flex; gap: 8px; align-items: baseline; }
+.proto h2 .num { font-family: var(--mono); font-size: 12px; color: var(--accent); font-weight: 500; }
+.proto.base h2 .num { color: var(--muted); }
+.proto .rationale { font-family: var(--serif); font-style: italic; font-size: 16.5px; color: var(--text-2); margin: 4px 0 14px; line-height: 1.3; min-height: 42px; }
+.proto .pc { list-style: none; font-size: 13px; line-height: 1.45; color: var(--text-2); margin-top: 14px; display: grid; gap: 4px; }
+.proto .pc li::before { content: "+ "; color: var(--ok); font-weight: 700; font-family: var(--mono); }
+.proto .pc li.con::before { content: "− "; color: var(--accent); }
+.proto .demo { font-family: var(--mono); font-size: 11.5px; color: var(--accent-ink); margin-left: auto; padding: 3px 8px; border-radius: 7px; background: var(--accent-soft); }
+footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--border); color: var(--text-2); font-size: 14px; line-height: 1.6; max-width: 700px; }
+footer code { font-family: var(--mono); font-size: 12.5px; background: var(--surface-2); padding: 1px 6px; border-radius: 5px; }
+
+/* ---------- phone ---------- */
+.phone { width: 340px; max-width: 100%; height: 640px; border-radius: 42px; padding: 9px; background: #1a1916; box-shadow: 0 20px 50px rgba(30,20,10,.22); margin: 0 auto; }
+.screen { position: relative; width: 100%; height: 100%; border-radius: 34px; overflow: hidden; background: var(--bg); isolation: isolate; }
+.board { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--bg); transform-origin: 50% 0;
+  transition: transform calc(.42s * var(--slow)) var(--spring), border-radius calc(.42s * var(--slow)) var(--spring), filter calc(.42s * var(--slow)); }
+.b-head { padding: 34px 16px 8px; display: flex; align-items: center; gap: 9px; }
+.b-head .mark { width: 24px; height: 24px; border-radius: 7px; background: var(--accent); color: #fff; font-family: var(--serif); font-style: italic; font-size: 17px; display: grid; place-items: center; }
+.b-head .logo { font-family: var(--serif); font-style: italic; font-size: 25px; line-height: 1; }
+.b-head .st { margin-left: auto; height: 26px; padding: 0 10px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); font-family: var(--mono); font-size: 10.5px; color: var(--text-2); display: inline-flex; align-items: center; gap: 6px; }
+.tabs { margin: 2px 12px 10px; padding: 3px; background: var(--surface-2); border-radius: 11px; display: flex; gap: 2px; }
+.tab { flex: 1; height: 30px; border-radius: 8px; font-size: 11.5px; font-weight: 600; color: var(--text-2); display: flex; align-items: center; justify-content: center; gap: 4px; }
+.tab .n { font-family: var(--mono); font-size: 10px; color: var(--muted); }
+.tab.active { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
+.tab.active .n { color: var(--accent); }
+.list { flex: 1; overflow-y: auto; padding: 2px 12px 90px; display: flex; flex-direction: column; gap: 10px; scrollbar-width: none; }
+.fake-composer { position: absolute; left: 12px; right: 12px; bottom: 14px; height: 46px; border-radius: 17px; background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow-lg); display: flex; align-items: center; padding: 0 6px 0 14px; color: var(--muted); font-size: 14px; }
+.fake-composer .send, .rrow .send { margin-left: auto; width: 34px; height: 34px; border-radius: 11px; background: var(--text); color: var(--bg); display: grid; place-items: center; opacity: .3; }
+
+/* card — from public/index.html */
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 13px 14px 12px;
+  box-shadow: var(--shadow); cursor: pointer; text-align: left; width: 100%; position: relative;
+  transition: transform .12s ease, border-color .15s, box-shadow .15s; }
+.card:active { transform: scale(.985); }
+.card.needs { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow); }
+.card-title { font-size: 15px; font-weight: 600; line-height: 1.35; letter-spacing: -.005em; }
+.card-meta { display: flex; align-items: center; gap: 8px; margin-top: 9px; flex-wrap: wrap; }
+.tag { font-family: var(--mono); font-size: 11px; padding: 3px 7px; border-radius: 6px; background: var(--surface-2); color: var(--text-2); }
+.tag.proj { background: hsl(var(--h) 55% 50% / .13); color: hsl(var(--h) 45% 36%); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tag.proj { color: hsl(var(--h) 60% 72%); } }
+:root[data-theme="dark"] .tag.proj { color: hsl(var(--h) 60% 72%); }
+.pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--text-2); }
+.pill.needs { color: var(--accent); }
+.card-meta .right { margin-left: auto; font-family: var(--mono); font-size: 11px; color: var(--muted); display: inline-flex; gap: 8px; }
+.snippet { margin-top: 9px; font-size: 13px; line-height: 1.45; color: var(--text-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; padding-left: 10px; border-left: 2px solid var(--border); }
+.card.needs .snippet { border-left-color: var(--accent); color: var(--text); }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex: none; }
+.dot.on { background: var(--ok); box-shadow: 0 0 0 3px var(--ok-soft); }
+.dot.run { background: var(--accent); animation: pulse 1.6s ease-in-out infinite; }
+@keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 var(--accent-soft); } 50% { box-shadow: 0 0 0 5px var(--accent-soft); } }
+
+/* ---------- card detail (shared by every option) ---------- */
+.detail { display: flex; flex-direction: column; height: 100%; background: var(--bg); }
+.d-head { padding: 10px 12px 4px 16px; display: flex; align-items: center; gap: 8px; flex: none; }
+.d-head .id { font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+.d-head .sp { margin-left: auto; }
+.d-head .x { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; color: var(--text-2); }
+.d-head .x:hover { background: var(--surface-2); }
+.d-head .back { display: none; align-items: center; gap: 2px; color: var(--accent-ink); font-weight: 600; font-size: 14px; margin-left: -6px; padding: 6px; }
+.d-body { flex: 1; overflow-y: auto; padding: 2px 16px 16px; scrollbar-width: none; }
+.d-title { font-family: var(--serif); font-weight: 400; font-size: 26px; line-height: 1.12; letter-spacing: -.01em; padding: 2px 0 8px; }
+.d-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 2px 0 12px; }
+.seg { display: flex; padding: 3px; background: var(--surface-2); border-radius: 11px; gap: 2px; }
+.seg span { flex: 1; height: 30px; border-radius: 8px; font-size: 11.5px; font-weight: 600; color: var(--text-2); display: grid; place-items: center; }
+.seg span.active { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
+.label { font-family: var(--mono); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 16px 0 7px; }
+.details { border: 1px solid var(--border); border-radius: 12px; background: var(--surface); padding: 10px 12px; font-size: 14px; line-height: 1.5; }
+.timeline { display: flex; flex-direction: column; gap: 9px; }
+.msg { max-width: 90%; padding: 9px 12px; border-radius: 14px; font-size: 13.5px; line-height: 1.45; }
+.msg .who { display: block; font-family: var(--mono); font-size: 10px; color: var(--muted); margin-bottom: 2px; }
+.msg.agent { background: var(--surface); border: 1px solid var(--border); align-self: flex-start; border-bottom-left-radius: 5px; }
+.msg.agent.question { border-color: var(--accent); background: var(--accent-soft); }
+.msg.me { background: var(--text); color: var(--bg); align-self: flex-end; border-bottom-right-radius: 5px; }
+.msg.me .who { color: inherit; opacity: .55; }
+.reply { padding: 8px 10px 14px; border-top: 1px solid var(--border); background: var(--bg); flex: none; }
+.rrow { display: flex; align-items: center; background: var(--surface); border: 1px solid var(--border); border-radius: 15px; padding: 4px 4px 4px 13px; color: var(--muted); font-size: 14px; }
+.grab { width: 38px; height: 5px; border-radius: 3px; background: var(--border-2); margin: 8px auto 2px; flex: none; }
+
+.scrim { position: absolute; inset: 0; background: rgba(20,15,10,.35); opacity: 0; pointer-events: none; transition: opacity calc(.25s * var(--slow)); z-index: 5; }
+.scrim.show { opacity: 1; pointer-events: auto; }
+
+/* ---------- 0 · current bottom sheet ---------- */
+.v0-sheet { position: absolute; left: 0; right: 0; bottom: 0; height: 92%; z-index: 6; border-radius: 22px 22px 0 0; overflow: hidden; border-top: 1px solid var(--border); box-shadow: var(--shadow-lg);
+  transform: translateY(104%); transition: transform calc(.28s * var(--slow)) cubic-bezier(.2,.8,.2,1); }
+.v0-sheet.show { transform: none; }
+.v0-sheet .detail { height: calc(100% - 15px); }
+
+/* ---------- 1 · 3D flip ---------- */
+.flip { position: absolute; z-index: 6; transform-style: preserve-3d; will-change: transform, top, left, width, height; }
+.flip .face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.flip .front .card { height: 100%; box-shadow: var(--shadow-lg); }
+.flip .back { transform: rotateY(180deg); border-radius: 22px; overflow: hidden; border: 1px solid var(--border); box-shadow: var(--shadow-lg); }
+.flip .back .detail { height: 100%; }
+
+/* ---------- 2 · morph ---------- */
+.morph { position: absolute; z-index: 6; overflow: hidden; background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow-lg); }
+.morph .m-front { position: absolute; top: 0; left: 0; }
+.morph .m-front .card { border: 0; box-shadow: none; background: transparent; }
+.morph .m-back { position: absolute; top: 0; left: 0; opacity: 0; }
+.morph .m-back .detail { padding-top: 26px; }
+
+/* ---------- 3 · draggable sheet ---------- */
+.v3-sheet { position: absolute; left: 0; right: 0; bottom: 0; height: 93%; z-index: 6; border-radius: 22px 22px 0 0; overflow: hidden; border-top: 1px solid var(--border); box-shadow: 0 -10px 40px rgba(40,30,20,.18); background: var(--bg);
+  transform: translateY(105%); transition: transform calc(.46s * var(--slow)) var(--spring); display: flex; flex-direction: column; }
+.v3-sheet.drag { transition: none; }
+.v3-sheet .grip { touch-action: none; cursor: grab; flex: none; }
+.v3-sheet .detail { flex: 1; min-height: 0; }
+.v3-sheet .hint { text-align: center; font-family: var(--mono); font-size: 10px; color: var(--muted); letter-spacing: .05em; text-transform: uppercase; padding-bottom: 2px; transition: opacity .2s; }
+.v3-sheet.full .hint { opacity: 0; }
+.peek-q { margin: 2px 0 10px; }
+.peek-q .msg { max-width: 100%; }
+.quick { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.quick span { height: 30px; padding: 0 11px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); font-size: 12.5px; font-weight: 600; color: var(--text-2); display: inline-flex; align-items: center; }
+.quick span.pri { background: var(--accent); border-color: var(--accent); color: #fff; }
+.screen.recede .board { transform: scale(.92) translateY(14px); border-radius: 26px; filter: brightness(.92); }
+
+/* ---------- 4 · inline expand ---------- */
+.v4 .card { transition: transform .12s ease, border-color .2s, box-shadow .3s; }
+.v4 .card.open { border-color: var(--border-2); box-shadow: var(--shadow-lg); cursor: default; }
+.v4 .card.open:active { transform: none; }
+.acc { display: grid; grid-template-rows: 0fr; transition: grid-template-rows calc(.38s * var(--slow)) var(--spring); }
+.card.open .acc { grid-template-rows: 1fr; }
+.acc-in { min-height: 0; overflow: hidden; opacity: 0; transition: opacity calc(.2s * var(--slow)); }
+.card.open .acc-in { opacity: 1; transition-delay: calc(.08s * var(--slow)); }
+.acc-in .timeline { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border); }
+.acc-in .rrow { margin-top: 10px; font-size: 13.5px; }
+.acc-in .more { display: flex; gap: 6px; margin-top: 9px; }
+.acc-in .more span { font-size: 12px; font-weight: 600; color: var(--text-2); padding: 5px 9px; border-radius: 8px; background: var(--surface-2); }
+.acc-in .more span.full { margin-left: auto; color: var(--accent-ink); background: var(--accent-soft); cursor: pointer; }
+.v4 .card.dim { opacity: .55; }
+
+/* ---------- 5 · push navigation ---------- */
+.push { position: absolute; inset: 0; z-index: 6; background: var(--bg); transform: translateX(102%); box-shadow: -12px 0 30px rgba(40,30,20,.16);
+  transition: transform calc(.42s * var(--slow)) var(--spring); touch-action: pan-y; }
+.push.show { transform: none; }
+.push.drag, .v5.drag .board { transition: none !important; }
+.push .detail { padding-top: 26px; }
+.push .d-head .back { display: inline-flex; }
+.push .d-head .x { display: none; }
+.v5 .board::after { content: ""; position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity calc(.42s * var(--slow)); }
+.v5.pushed .board { transform: translateX(-28%); }
+.v5.pushed .board::after { opacity: .08; }
+.edge-hint { position: absolute; left: 0; top: 50%; width: 4px; height: 60px; margin-top: -30px; border-radius: 0 3px 3px 0; background: var(--border-2); opacity: .7; }
+
+@media (prefers-reduced-motion: reduce) { .dot.run { animation: none; } }
+@media (max-width: 420px) { .page { padding: 24px 12px 40px; } .page > header h1 { font-size: 36px; } .phone { width: 100%; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <h1>Ouvrir une carte, <em>autrement</em></h1>
+    <p>Aujourd'hui, toucher une carte fait monter un panneau du bas (option 0). Voici 5 autres façons d'ouvrir la même carte, avec le même contenu et les vraies couleurs du board. Touche une carte dans chaque téléphone ; la vitesse ralentie aide à voir le mouvement.</p>
+  </header>
+  <div class="speed" id="speed"><span>Vitesse</span><button class="on" data-s="1">1×</button><button data-s="2.5">Ralenti</button><button data-s="6">Très lent</button></div>
+
+  <div class="grid">
+    <section class="proto base">
+      <h2><span class="num">0</span> Panneau du bas (actuel) <button class="demo" data-demo="v0">▶ démo</button></h2>
+      <p class="rationale">La référence : sobre et rapide, mais rien ne relie le panneau à la carte touchée.</p>
+      <div class="phone"><div class="screen v0" data-v="v0"></div></div>
+      <ul class="pc"><li>Connu, rapide, une seule façon de fermer</li><li class="con">Le panneau sort de nulle part : on perd le lien avec la carte</li></ul>
+    </section>
+
+    <section class="proto">
+      <h2><span class="num">1</span> Retournement 3D <button class="demo" data-demo="v1">▶ démo</button></h2>
+      <p class="rationale">La carte se soulève, se retourne et grandit : son dos, c'est le détail. Le plus ludique.</p>
+      <div class="phone"><div class="screen v1" data-v="v1"></div></div>
+      <ul class="pc"><li>Métaphore claire : « l'envers de la carte »</li><li>Mémorable, donne du caractère au board</li><li class="con">Plus lent (~0,6 s) ; peut lasser à force d'ouvrir des cartes</li></ul>
+    </section>
+
+    <section class="proto">
+      <h2><span class="num">2</span> La carte s'agrandit <button class="demo" data-demo="v2">▶ démo</button></h2>
+      <p class="rationale">La carte touchée devient la page (transition « élément partagé », comme l'App Store).</p>
+      <div class="phone"><div class="screen v2" data-v="v2"></div></div>
+      <ul class="pc"><li>On voit d'où vient la page et où elle retourne</li><li>Rapide et fluide, vocabulaire iOS familier</li><li class="con">Plein écran : on ne voit plus le board derrière</li></ul>
+    </section>
+
+    <section class="proto">
+      <h2><span class="num">3</span> Tiroir à deux crans <button class="demo" data-demo="v3">▶ démo</button></h2>
+      <p class="rationale">Un tiroir s'arrête à mi-hauteur avec la question et des réponses rapides ; on le tire pour tout voir.</p>
+      <div class="phone"><div class="screen v3" data-v="v3"></div></div>
+      <ul class="pc"><li>Répondre « vite fait » sans quitter le board</li><li>Geste naturel au pouce (tirer, lâcher, rebond)</li><li class="con">Un cran de plus à comprendre ; le contenu doit être pensé pour la mi-hauteur</li></ul>
+    </section>
+
+    <section class="proto">
+      <h2><span class="num">4</span> Dépli sur place <button class="demo" data-demo="v4">▶ démo</button></h2>
+      <p class="rationale">La carte s'ouvre dans la liste, comme un accordéon : derniers messages et réponse, sans quitter la colonne.</p>
+      <div class="phone"><div class="screen v4" data-v="v4"></div></div>
+      <ul class="pc"><li>Le plus léger : idéal pour suivre plusieurs cartes</li><li>Aucun changement d'écran</li><li class="con">Le détail complet reste dans le panneau (lien « Tout ouvrir »)</li></ul>
+    </section>
+
+    <section class="proto">
+      <h2><span class="num">5</span> Navigation latérale <button class="demo" data-demo="v5">▶ démo</button></h2>
+      <p class="rationale">La carte pousse le board vers la gauche, comme dans Réglages ou Mail ; on revient d'un glissé depuis le bord.</p>
+      <div class="phone"><div class="screen v5" data-v="v5"></div></div>
+      <ul class="pc"><li>Le geste « retour » d'iPhone, déjà dans les doigts</li><li>Toute la hauteur pour le fil et le terminal</li><li class="con">Le moins original ; on quitte le board</li></ul>
+    </section>
+  </div>
+
+  <footer>
+    <strong>Comment choisir :</strong> réponds sur la carte avec un numéro (« Option 2 »), ou un mélange (« 2, avec les crans de 3 »).
+    Le fichier est dans <code>demos/card-open-prototypes.html</code> sur la branche <code>atelier/513d1485</code> ; rien n'est encore changé dans le board.
+  </footer>
+</div>
+
+<script>
+const SLOW = { v: 1 };
+const D = ms => ms * SLOW.v;
+const X_ICON = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+const UP_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
+
+const CARDS = [
+  { id: '3f2a91c0', title: "Réparer l'export PDF des factures", proj: 'facturo', h: 28, state: 'needs', ago: '4 min', files: 1,
+    snippet: 'Deux options : garder wkhtmltopdf avec un chemin absolu, ou passer à WeasyPrint. Laquelle ?',
+    details: 'Les PDF de factures sortent sans le logo depuis la mise à jour de lundi. Vérifier sur la facture F-2026-118.',
+    quick: ['wkhtmltopdf', 'WeasyPrint'],
+    msgs: [
+      ['agent', '10:02', "Compris : le logo manque dans les PDF. Je regarde le gabarit."],
+      ['agent', '10:09', "Trouvé : le chemin du logo est relatif et wkhtmltopdf ne le résout plus."],
+      ['me', '10:11', 'Ok, tu peux corriger ?'],
+      ['agent q', '10:14', 'Deux options : garder wkhtmltopdf avec un chemin absolu, ou passer à WeasyPrint. Laquelle ?'] ] },
+  { id: '513d1485', title: 'Meilleure ouverture des cartes', proj: 'atelier', h: 200, state: 'run', ago: '2 min',
+    snippet: 'Écrit les 5 prototypes animés avec les couleurs du board…',
+    details: "Quand on touche une carte, le panneau glisse. Essayer d'autres ouvertures : retournement, agrandissement, tiroir…",
+    quick: ['Voir le fichier', 'Continuer'],
+    msgs: [
+      ['agent', '11:20', "Compris : 5 prototypes d'ouverture de carte, à comparer sur le téléphone."],
+      ['agent', '11:31', 'Écrit les 5 prototypes animés avec les couleurs du board…'] ] },
+  { id: '8c41e7b2', title: 'Traduire la page de réglages en anglais', proj: 'smalt', h: 140, state: 'start', ago: '20 s',
+    snippet: 'Démarre dans un worktree atelier/8c41e7b2.',
+    details: 'Toutes les chaînes de Réglages, en gardant le tutoiement côté FR.',
+    quick: ['Ok'],
+    msgs: [['agent', '11:40', 'Démarre dans un worktree atelier/8c41e7b2.']] },
+];
+const byId = id => CARDS.find(c => c.id === id);
+const pill = c => c.state === 'needs' ? '<span class="pill needs"><span class="dot run"></span>besoin de toi</span>'
+  : `<span class="pill"><span class="dot run"></span>${c.state === 'start' ? 'démarre' : 'travaille'} · ${c.ago}</span>`;
+const tag = c => `<span class="tag proj" style="--h:${c.h}">${c.proj}</span>`;
+const msgHTML = ([w, t, x]) => `<div class="msg ${w === 'me' ? 'me' : 'agent'} ${w.includes('q') ? 'question' : ''}"><span class="who">${w === 'me' ? 'toi' : 'agent'} · ${t}</span>${x}</div>`;
+const cardInner = c => `<div class="card-title">${c.title}</div><div class="snippet">${c.snippet}</div>
+  <div class="card-meta">${tag(c)}${pill(c)}<span class="right">${c.files ? '<span>📎 1</span>' : ''}<span>💬 ${c.msgs.length}</span></span></div>`;
+const cardHTML = c => `<div class="card ${c.state === 'needs' ? 'needs' : ''}" data-id="${c.id}">${cardInner(c)}</div>`;
+
+function detailHTML(c, { peek = false } = {}) {
+  const last = c.msgs[c.msgs.length - 1];
+  return `<div class="detail">
+    <div class="d-head"><button class="back">‹ En cours</button><span class="id">#${c.id}</span><span class="sp"></span><button class="x" aria-label="Fermer">${X_ICON}</button></div>
+    <div class="d-body">
+      <div class="d-title">${c.title}</div>
+      <div class="d-row">${tag(c)}${pill(c)}</div>
+      ${peek ? `<div class="peek-q">${msgHTML(last)}<div class="quick">${c.quick.map((q, i) => `<span class="${i ? '' : 'pri'}">${q}</span>`).join('')}</div></div>` : ''}
+      <div class="seg"><span>Idées</span><span>À faire</span><span class="active">En cours</span><span>Fait</span></div>
+      <div class="label">Détails</div><div class="details">${c.details}</div>
+      <div class="label">Fil</div><div class="timeline">${c.msgs.map(msgHTML).join('')}</div>
+    </div>
+    <div class="reply"><div class="rrow">Ton retour…<span class="send">${UP_ICON}</span></div></div>
+  </div>`;
+}
+function boardHTML(extra = c => '') {
+  return `<div class="board">
+    <div class="b-head"><span class="mark">a</span><span class="logo">Atelier</span><span class="st"><span class="dot on"></span>2 agents</span></div>
+    <div class="tabs"><span class="tab">Idées<span class="n">2</span></span><span class="tab">À faire<span class="n">1</span></span><span class="tab active">En cours<span class="n">3</span></span><span class="tab">Fait<span class="n">5</span></span></div>
+    <div class="list">${CARDS.map(c => cardHTML(c).replace(/<\/div>$/, extra(c) + '</div>')).join('')}</div>
+    <div class="fake-composer">Une nouvelle tâche…<span class="send">${UP_ICON}</span></div>
+  </div><div class="scrim"></div>`;
+}
+const rel = (el, scr) => { const a = el.getBoundingClientRect(), b = scr.getBoundingClientRect(); return { top: a.top - b.top, left: a.left - b.left, width: a.width, height: a.height }; };
+const px = r => ({ top: r.top + 'px', left: r.left + 'px', width: r.width + 'px', height: r.height + 'px' });
+const mk = (cls, html) => { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; return d; };
+
+/* ---------------- variants ---------------- */
+const V = {};
+
+// 0 · current bottom sheet
+V.v0 = {
+  init(s) {
+    s.innerHTML = boardHTML();
+    s.sheet = mk('v0-sheet', ''); s.append(s.sheet);
+  },
+  open(s, card) {
+    s.sheet.innerHTML = '<div class="grab"></div>' + detailHTML(byId(card.dataset.id));
+    requestAnimationFrame(() => { s.sheet.classList.add('show'); s.querySelector('.scrim').classList.add('show'); });
+    s.isOpen = true;
+  },
+  close(s) { s.sheet.classList.remove('show'); s.querySelector('.scrim').classList.remove('show'); s.isOpen = false; },
+};
+
+// 1 · 3D flip
+V.v1 = {
+  init(s) { s.innerHTML = boardHTML(); },
+  frames(s, card) {
+    const r = rel(card, s), W = s.clientWidth, H = s.clientHeight;
+    return [
+      { ...px(r), transform: 'perspective(1100px) rotateY(0deg) scale(1)', offset: 0, easing: 'cubic-bezier(.45,0,.7,.5)' },
+      { ...px({ ...r, top: r.top - 10 }), transform: 'perspective(1100px) rotateY(90deg) scale(1.07)', offset: .42, easing: 'cubic-bezier(.2,.75,.25,1)' },
+      { ...px({ top: 12, left: 8, width: W - 16, height: H - 20 }), transform: 'perspective(1100px) rotateY(180deg) scale(1)', offset: 1 },
+    ];
+  },
+  open(s, card) {
+    const c = byId(card.dataset.id);
+    const f = mk('flip', `<div class="face front">${cardHTML(c)}</div><div class="face back">${detailHTML(c)}</div>`);
+    s.append(f); s.flip = f; s.card = card; card.style.visibility = 'hidden';
+    s.querySelector('.scrim').classList.add('show');
+    f.animate(this.frames(s, card), { duration: D(680), fill: 'forwards' });
+    s.isOpen = true;
+  },
+  close(s) {
+    const f = s.flip, card = s.card; s.isOpen = false;
+    s.querySelector('.scrim').classList.remove('show');
+    f.animate(this.frames(s, card), { duration: D(560), fill: 'forwards', direction: 'reverse' })
+      .finished.then(() => { f.remove(); card.style.visibility = ''; });
+  },
+};
+
+// 2 · morph (shared element)
+V.v2 = {
+  init(s) { s.innerHTML = boardHTML(); },
+  open(s, card) {
+    const c = byId(card.dataset.id), r = rel(card, s), W = s.clientWidth, H = s.clientHeight;
+    const m = mk('morph', `<div class="m-front" style="width:${r.width}px">${cardHTML(c)}</div><div class="m-back" style="width:${W}px;height:${H}px">${detailHTML(c)}</div>`);
+    m.querySelector('.m-front .card').classList.remove('needs');
+    s.append(m); s.morph = m; s.card = card; s.r = r; card.style.visibility = 'hidden';
+    this.play(s, false);
+    s.isOpen = true;
+  },
+  play(s, back) {
+    const { morph: m, r } = s, W = s.clientWidth, H = s.clientHeight, dur = D(back ? 420 : 520);
+    const o = { duration: dur, fill: 'forwards', easing: 'cubic-bezier(.32,.72,0,1)', direction: back ? 'reverse' : 'normal' };
+    const a = m.animate([{ ...px(r), borderRadius: '14px' }, { ...px({ top: 0, left: 0, width: W, height: H }), borderRadius: '34px' }], o);
+    m.querySelector('.m-front').animate([{ opacity: 1 }, { opacity: 0, offset: .3 }, { opacity: 0 }], { ...o, easing: 'linear' });
+    m.querySelector('.m-back').animate([{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 0, transform: 'translateY(-6px)', offset: .22 }, { opacity: 1, transform: 'none' }], { ...o, easing: 'ease-out' });
+    s.querySelector('.board').animate([{ transform: 'scale(1)', filter: 'brightness(1)' }, { transform: 'scale(.94)', filter: 'brightness(.9)' }], o);
+    return a.finished;
+  },
+  close(s) {
+    s.isOpen = false;
+    this.play(s, true).then(() => { s.morph.remove(); s.card.style.visibility = ''; });
+  },
+};
+
+// 3 · two-detent draggable sheet
+V.v3 = {
+  init(s) {
+    s.innerHTML = boardHTML();
+    const sh = s.sheet = mk('v3-sheet', '');
+    s.append(sh);
+    let y0, t0, start, dragging = false, lastY, lastT, vel = 0;
+    const H = () => sh.offsetHeight;
+    const stops = () => ({ full: 0, half: Math.round(H() * .5), closed: H() + 20 });
+    sh.addEventListener('pointerdown', e => {
+      if (!e.target.closest('.grip, .d-head, .d-title, .d-row')) return;
+      if (e.target.closest('.x')) return;
+      dragging = true; y0 = e.clientY; start = s.y; lastY = e.clientY; lastT = performance.now(); vel = 0;
+      sh.classList.add('drag'); sh.setPointerCapture(e.pointerId);
+    });
+    sh.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      const now = performance.now(); vel = (e.clientY - lastY) / Math.max(1, now - lastT); lastY = e.clientY; lastT = now;
+      let y = start + e.clientY - y0;
+      if (y < 0) y = y / 4; // rubber band past the top
+      this.set(s, y);
+    });
+    const up = e => {
+      if (!dragging) return; dragging = false; sh.classList.remove('drag');
+      const moved = Math.abs(e.clientY - y0);
+      const st = stops();
+      if (moved < 5) return this.set(s, s.y > st.full + 5 ? st.full : st.half); // tap on the grip toggles
+      const proj = s.y + vel * 180;
+      const pick = Object.entries(st).sort((a, b) => Math.abs(a[1] - proj) - Math.abs(b[1] - proj))[0][0];
+      if (pick === 'closed') this.close(s); else this.set(s, st[pick]);
+    };
+    sh.addEventListener('pointerup', up); sh.addEventListener('pointercancel', up);
+  },
+  set(s, y) {
+    const sh = s.sheet, h = sh.offsetHeight;
+    s.y = y; sh.style.transform = `translateY(${y}px)`;
+    sh.classList.toggle('full', y < 4);
+    s.classList.toggle('recede', y < h * .25);
+    const sc = s.querySelector('.scrim'); sc.classList.add('show');
+    sc.style.opacity = Math.max(0, Math.min(1, 1 - y / h));
+  },
+  open(s, card) {
+    const c = byId(card.dataset.id);
+    s.sheet.innerHTML = '<div class="grip"><div class="grab"></div><div class="hint">tire pour tout voir</div></div>' + detailHTML(c, { peek: true });
+    s.sheet.style.transform = ''; s.sheet.offsetHeight;
+    requestAnimationFrame(() => this.set(s, Math.round(s.sheet.offsetHeight * .5)));
+    s.isOpen = true;
+  },
+  close(s) {
+    s.isOpen = false; s.y = undefined;
+    s.sheet.style.transform = 'translateY(105%)'; s.sheet.classList.remove('full'); s.classList.remove('recede');
+    const sc = s.querySelector('.scrim'); sc.style.opacity = ''; sc.classList.remove('show');
+  },
+};
+
+// 4 · inline expand
+V.v4 = {
+  init(s) {
+    s.innerHTML = boardHTML(c => `<div class="acc"><div class="acc-in">
+      <div class="timeline">${c.msgs.slice(-2).map(msgHTML).join('')}</div>
+      <div class="rrow">Ton retour…<span class="send">${UP_ICON}</span></div>
+      <div class="more"><span>Déplacer ▸</span><span>📎 Joindre</span><span class="full">Tout ouvrir ↗</span></div>
+    </div></div>`);
+    s.sheet = mk('v0-sheet', ''); s.append(s.sheet);
+  },
+  open(s, card) {
+    if (card.classList.contains('open')) return;
+    s.querySelectorAll('.card').forEach(k => { k.classList.remove('open'); k.classList.toggle('dim', k !== card); });
+    card.classList.add('open');
+    setTimeout(() => card.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), D(380));
+    s.isOpen = true; s.card = card;
+  },
+  close(s) {
+    if (s.sheet.classList.contains('show')) return V.v0.close(s), s.isOpen = true;
+    s.querySelectorAll('.card').forEach(k => k.classList.remove('open', 'dim')); s.isOpen = false;
+  },
+  click(s, e) {
+    const full = e.target.closest('.full');
+    if (full) { V.v0.open(s, full.closest('.card')); return true; }
+    if (e.target.closest('.acc-in')) return true;
+    const card = e.target.closest('.card');
+    if (card && card.classList.contains('open')) { this.close(s); return true; }
+    if (card) { this.open(s, card); return true; }
+    if (!card && s.isOpen && !e.target.closest('.v0-sheet')) { this.close(s); return true; }
+  },
+};
+
+// 5 · push navigation with edge swipe back
+V.v5 = {
+  init(s) {
+    s.innerHTML = boardHTML();
+    const p = s.push = mk('push', ''); s.append(p);
+    const board = s.querySelector('.board');
+    let x0, y0, dx = 0, mode = null, lastX, lastT, vel = 0;
+    p.addEventListener('pointerdown', e => { x0 = e.clientX; y0 = e.clientY; mode = null; dx = 0; lastX = x0; lastT = performance.now(); });
+    p.addEventListener('pointermove', e => {
+      if (x0 == null || !s.isOpen) return;
+      const ddx = e.clientX - x0, ddy = e.clientY - y0;
+      if (!mode) { if (Math.abs(ddx) > 8 && Math.abs(ddx) > Math.abs(ddy) && ddx > 0) { mode = 'h'; p.setPointerCapture(e.pointerId); s.classList.add('drag'); p.classList.add('drag'); } else if (Math.abs(ddy) > 8) mode = 'v'; }
+      if (mode !== 'h') return;
+      const now = performance.now(); vel = (e.clientX - lastX) / Math.max(1, now - lastT); lastX = e.clientX; lastT = now;
+      dx = Math.max(0, ddx); const W = s.clientWidth;
+      p.style.transform = `translateX(${dx}px)`;
+      board.style.transform = `translateX(${-28 + 28 * dx / W}%)`;
+    });
+    const up = () => {
+      if (mode === 'h') {
+        s.classList.remove('drag'); p.classList.remove('drag'); p.style.transform = ''; board.style.transform = '';
+        if (dx > s.clientWidth * .35 || vel > .45) this.close(s);
+      }
+      x0 = null; mode = null;
+    };
+    p.addEventListener('pointerup', up); p.addEventListener('pointercancel', up);
+  },
+  open(s, card) {
+    s.push.innerHTML = '<div class="edge-hint"></div>' + detailHTML(byId(card.dataset.id));
+    requestAnimationFrame(() => { s.push.classList.add('show'); s.classList.add('pushed'); });
+    s.isOpen = true;
+  },
+  close(s) { s.push.classList.remove('show'); s.classList.remove('pushed'); s.isOpen = false; },
+};
+
+/* ---------------- wiring ---------------- */
+document.querySelectorAll('.screen').forEach(s => {
+  const v = V[s.dataset.v]; v.init(s);
+  s.addEventListener('click', e => {
+    if (v.click && v.click(s, e)) return;
+    if (e.target.closest('.x, .back')) return v.close(s);
+    if (e.target.closest('.scrim')) return v.close(s);
+    const card = e.target.closest('.board .card');
+    if (card && !s.isOpen) v.open(s, card);
+  });
+});
+document.querySelectorAll('[data-demo]').forEach(b => b.addEventListener('click', () => {
+  const s = document.querySelector(`.screen[data-v="${b.dataset.demo}"]`), v = V[b.dataset.demo];
+  if (s.isOpen) v.close(s);
+  setTimeout(() => {
+    v.open(s, s.querySelector('.board .card'));
+    if (b.dataset.demo === 'v3') setTimeout(() => v.set(s, 0), D(1300));
+    setTimeout(() => v.close(s), D(b.dataset.demo === 'v3' ? 2600 : 1800));
+  }, s.isOpen ? D(600) : 0);
+}));
+document.getElementById('speed').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  SLOW.v = +b.dataset.s; document.documentElement.style.setProperty('--slow', SLOW.v);
+  document.querySelectorAll('#speed button').forEach(x => x.classList.toggle('on', x === b));
+});
+</script>
+</body>
+</html>

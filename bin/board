@@ -1,0 +1,290 @@
+#!/usr/bin/python3
+"""board — the Atelier board from the command line (for agents and for you).
+
+  board show ID                 print the card, its details and its comments; downloads its
+                                attachments to ~/.cache/atelier/files/ID/ and prints their paths
+  board attach ID FILE…         attach files or folders to the card (a screenshot of the result…)
+  board note ID "text"          progress note (shows on the card)
+  board ask ID "question"       question for the user: the card turns "besoin de toi"
+  board done ID "summary"       final report, card moves to Done
+  board project ID NAME         set the card's project label (the ~/dev folder you work in)
+  board name ID "short name"    the card's short name on the board (2 to 6 words; "" removes it)
+  board release ID… [--bump patch|minor|major | --version x.y.z]
+                                ship Done cards: one release card per project goes to To do
+  board released RID vX.Y.Z     (release agent) tag the cards of release card RID with vX.Y.Z, once
+                                the git tag vX.Y.Z is on origin (checked)
+  board norelease ID [off]      the card has nothing to ship (research, an answer): not offered for release
+  board tag ID vX.Y.Z           put a release tag on a card by hand ("" removes it)
+  board retro [--dry]           tag Done cards (archives included) shipped before releases existed: the first
+                                vX.Y.Z tag of ~/dev/<project> that holds the card's branch or its merge commit
+  board add "title" [-p project] [-d details] [--todo]
+  board list [column]
+"""
+import io, json, os, re, subprocess, sys, urllib.error, urllib.parse, urllib.request, zipfile
+
+
+def session_name(card, limit=32):  # the same as dispatcher.py's: agterm tab, Claude session, Smalt pill
+    words, out = re.sub(r"[^\w\-]", " ", card.get("title") or "").replace("_", " ").split(), ""
+    for w in words:
+        if len(out) + len(w) + 1 > limit:
+            break
+        out = f"{out} {w}".strip()
+    return f"#{card['id'][:4]} {out or (words[0][:limit] if words else card['id'][:8])}"
+
+def _env(path=os.environ.get("ATELIER_ENV_FILE") or os.path.expanduser("~/.config/atelier/env")):
+    try:
+        for line in open(path):
+            line = line.strip()
+            if line and not line.startswith("#") and "=" in line:
+                k, v = line.split("=", 1)
+                os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
+    except OSError:
+        pass
+
+
+_env()
+BASE = (os.environ.get("ATELIER_URL") or os.environ.get("BOARD_URL") or "http://127.0.0.1:8904").rstrip("/")
+
+
+def call(method, path, body=None):
+    data = json.dumps(body).encode() if body is not None else None
+    req = urllib.request.Request(BASE + path, data=data, method=method,
+                                 headers={"Content-Type": "application/json", "X-Atelier": "1"})
+    with urllib.request.urlopen(req, timeout=15) as r:
+        raw = r.read()
+        return json.loads(raw) if raw else None
+
+
+FILES = os.path.expanduser("~/.cache/atelier/files")
+
+
+def download(c):
+    """The card's attachments, copied into FILES/<id>/ (only what is new or changed). Returns the folder."""
+    dest = os.path.join(FILES, c["id"])
+    os.makedirs(dest, exist_ok=True)
+    for f in c.get("files") or []:
+        name = os.path.basename(f["name"])
+        target = os.path.join(dest, name)
+        stamp = os.path.join(dest, f".{name}.got")
+        sig = f"{f.get('size')}:{f.get('at')}:{f.get('count', '')}"
+        if os.path.exists(target) and os.path.exists(stamp) and open(stamp).read() == sig:
+            continue
+        url = BASE + f"/api/cards/{c['id']}/files/" + urllib.parse.quote(name)
+        req = urllib.request.Request(url, headers={"X-Atelier": "1"})
+        with urllib.request.urlopen(req, timeout=120) as r:
+            data = r.read()
+        if f.get("dir"):
+            zipfile.ZipFile(io.BytesIO(data)).extractall(dest)  # entries are "<name>/…"; extractall drops ../ and /
+        else:
+            with open(target, "wb") as out:
+                out.write(data)
+        with open(stamp, "w") as out:
+            out.write(sig)
+    return dest
+
+
+def upload(cid, path, rel):
+    with open(path, "rb") as f:
+        data = f.read()
+    req = urllib.request.Request(BASE + f"/api/cards/{cid}/files?" + urllib.parse.urlencode({"path": rel, "who": "agent"}),
+                                 data=data, method="POST",
+                                 headers={"Content-Type": "application/octet-stream", "X-Atelier": "1"})
+    with urllib.request.urlopen(req, timeout=300) as r:
+        r.read()
+
+
+def card(cid, st=None):
+    for c in (st or call("GET", "/api/state"))["cards"]:
+        if c["id"].startswith(cid):
+            return c
+    sys.exit(f"no card {cid}")
+
+
+def comment(cid, text, kind):
+    c = card(cid)
+    call("POST", f"/api/cards/{c['id']}/comments", {"text": text, "who": "agent", "kind": kind})
+    return c
+
+
+def git(repo, *args):
+    r = subprocess.run(["git", "-C", repo, *args], capture_output=True, text=True)
+    return r.stdout.strip() if r.returncode == 0 else ""
+
+
+def tag_missing(project, tag):
+    """Why tag can't go on the cards yet, or "": a release is its git tag, pushed to origin (git is the source of
+    truth for a project's version). Looks in the repo of the current folder, else ~/dev/<project>."""
+    if not re.fullmatch(r"v\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.+-]+)?", tag):
+        return f"{tag}: expected a tag like v1.2.3"
+    dev = os.path.expanduser(os.environ.get("ATELIER_DEV") or "~/dev")
+    repo = next((x for x in (os.getcwd(), os.path.join(dev, project)) if git(x, "rev-parse", "--git-dir")), "")
+    if not repo:
+        return f"no git repo here nor in {os.path.join(dev, project)}: run this in the project's repo"
+    if not git(repo, "remote", "get-url", "origin"):  # no origin: the local tag is all there is
+        return "" if git(repo, "rev-parse", "-q", "--verify", f"refs/tags/{tag}") else f"tag {tag} not found in {repo}"
+    r = subprocess.run(["git", "-C", repo, "ls-remote", "--tags", "origin", f"refs/tags/{tag}"], capture_output=True,
+                       text=True, timeout=30, env={**os.environ, "GIT_TERMINAL_PROMPT": "0"})
+    if r.returncode != 0:
+        return f"could not reach origin to check {tag}: {r.stderr.strip()[:200]}"
+    return "" if r.stdout.strip() else (f"tag {tag} is not on origin: create it on the released main commit and "
+                                        f"push it (git tag -a {tag} -m … && git push origin refs/tags/{tag}), then run this again")
+
+
+def shipped_in(repo, cid):
+    """The first vX.Y.Z tag that holds card cid's work: its merge commit, or its branch when it has commits of
+    its own (the branch's reflog starts below its head). (tag, tag time) or None."""
+    shas = git(repo, "log", "--all", "--format=%H", "-F", "--grep", f"atelier/{cid}").split()
+    head, log = git(repo, "rev-parse", "-q", "--verify", f"refs/heads/atelier/{cid}"), git(repo, "reflog", "show", "--format=%H", f"atelier/{cid}").split()
+    if head and log and log[-1] != head:
+        shas.append(head)
+    best = None
+    for sha in shas:
+        tags = [t for t in git(repo, "tag", "--contains", sha, "--sort=v:refname", "-l", "v[0-9]*").split()
+                if re.fullmatch(r"v\d+\.\d+\.\d+", t)]  # releases only, no -rc
+        if tags and (not best or version(tags[0]) < version(best)):
+            best = tags[0]
+    return (best, int(git(repo, "log", "-1", "--format=%ct", best) or 0)) if best else None
+
+
+def version(tag):
+    return tuple(int(x) if x.isdigit() else 0 for x in tag.lstrip("v").split("."))
+
+
+def retro(dry):
+    dev = os.path.expanduser(os.environ.get("ATELIER_DEV") or "~/dev")
+    for c in call("GET", "/api/state")["cards"]:
+        if c["column"] != "done" or c.get("release") or c.get("norelease") or c.get("kind") == "release" or not c.get("project"):
+            continue
+        repo = os.path.join(dev, c["project"])
+        if not git(repo, "rev-parse", "--git-dir"):
+            continue
+        hit = shipped_in(repo, c["id"])
+        if hit:
+            print(f"{c['id']}  {hit[0]:8} {c['project']:12} {c['title'][:60]}")
+            if not dry:
+                call("PATCH", f"/api/cards/{c['id']}", {"release": hit[0], "released": hit[1]})
+
+
+def main(a):
+    if not a or a[0] in ("-h", "--help"):
+        print(__doc__)
+        return
+    cmd = a[0]
+    if cmd == "show":
+        st = call("GET", "/api/state")
+        c = card(a[1], st)
+        smalt = bool((st["settings"].get("integrations") or {}).get("smalt"))
+        print(f"#{c['id']} [{c['column']}] {c['title']}")
+        print(f"voice (Smalt integration): {'on, on demand only: no voice_start until the user clicks Parler' if smalt else 'off: do not use Smalt voice tools'}")
+        print(f"session name: {session_name(c)}   (use it as is for voice_start's name)")
+        print(f"project: {c.get('project') or '-'}")
+        print(f"name: {c['name']}" if c.get("name") else "name: - (none yet: give it one with `board name`)")
+        if c.get("kind") == "release":
+            print(f"release card: version {c.get('version') or '(next, ' + (c.get('bump') or 'patch') + ')'}, cards {' '.join(c.get('cards') or [])}"
+                  " (follow « Carte release » in the board-task skill)")
+        if c.get("release"):
+            print(f"released in: {c['release']}")
+        if c.get("fork"):
+            f = c["fork"]
+            print(f"forked from: #{f.get('from')} « {f.get('title') or ''} » (branch atelier/{f.get('from')}; its thread is"
+                  " copied below; follow « Forked card » in the board-task skill)")
+        if c.get("forks"):
+            print(f"forked into: {' '.join('#' + x for x in c['forks'])}")
+        if c.get("details"):
+            print("\n" + c["details"])
+        for m in c.get("comments", []):
+            print(f"\n— {m['who']} ({m['kind']}{', on #' + m['forked'] if m.get('forked') else ''}): {m['text']}" + (f"\n  📎 {', '.join(m['files'])}" if m.get("files") else ""))
+        if c.get("files"):
+            try:
+                dest = download(c)
+                print(f"\nattachments (downloaded to {dest}):")
+                for f in c["files"]:
+                    kind = f"folder, {f.get('count', 0)} files" if f.get("dir") else f"{f['size'] // 1024 + 1} KB"
+                    print(f"  {os.path.join(dest, f['name'])}{'/' if f.get('dir') else ''}  ({kind}, from {f.get('who') or '?'})")
+            except Exception as e:
+                print(f"\nattachments: {', '.join(f['name'] for f in c['files'])} (download failed: {e})")
+    elif cmd == "note":
+        comment(a[1], " ".join(a[2:]), "note")
+    elif cmd == "ask":
+        comment(a[1], " ".join(a[2:]), "question")
+    elif cmd == "done":
+        c = comment(a[1], " ".join(a[2:]), "done")
+        call("PATCH", f"/api/cards/{c['id']}", {"column": "done", "needs_you": False,
+                                                "session": {"status": "finished"}})
+    elif cmd == "attach":
+        c = card(a[1])
+        for path in a[2:]:
+            path = os.path.abspath(os.path.expanduser(path))
+            if os.path.isdir(path):
+                top = os.path.basename(path.rstrip("/"))
+                for r, dirs, fs in os.walk(path):
+                    dirs[:] = [x for x in dirs if not x.startswith(".")]
+                    for f in fs:
+                        if not f.startswith("."):
+                            full = os.path.join(r, f)
+                            upload(c["id"], full, top + "/" + os.path.relpath(full, path))
+            elif os.path.isfile(path):
+                upload(c["id"], path, os.path.basename(path))
+            else:
+                sys.exit(f"no such file: {path}")
+            print("attached", path)
+    elif cmd == "project":
+        c = card(a[1])
+        call("PATCH", f"/api/cards/{c['id']}", {"project": a[2]})
+    elif cmd == "name":
+        c = card(a[1])
+        call("PATCH", f"/api/cards/{c['id']}", {"name": " ".join(a[2:])})
+    elif cmd == "release":
+        st, ids, body, rest = call("GET", "/api/state"), [], {"bump": "patch"}, a[1:]
+        while rest:
+            if rest[0] in ("--bump", "--version") and len(rest) > 1:
+                body[rest[0][2:]], rest = rest[1], rest[2:]
+            else:
+                ids.append(card(rest[0], st)["id"]); rest = rest[1:]
+        try:
+            for r in call("POST", "/api/releases", {"cards": ids, **body}):
+                print(r["id"], r["title"])
+        except urllib.error.HTTPError as e:
+            sys.exit(json.loads(e.read() or b"{}").get("error") or str(e))
+    elif cmd == "released":
+        r, tag = card(a[1]), a[2]
+        if r.get("kind") != "release":
+            sys.exit(f"{r['id']} is not a release card")
+        missing = tag_missing(r.get("project") or "", tag)
+        if missing:
+            sys.exit(missing)
+        for cid in r.get("cards") or []:
+            call("PATCH", f"/api/cards/{cid}", {"release": tag})
+            print(cid, tag)
+    elif cmd == "norelease":
+        c = card(a[1])
+        call("PATCH", f"/api/cards/{c['id']}", {"norelease": a[2:3] != ["off"]})
+    elif cmd == "tag":
+        c = card(a[1])
+        call("PATCH", f"/api/cards/{c['id']}", {"release": a[2]})
+    elif cmd == "retro":
+        retro("--dry" in a)
+    elif cmd == "add":
+        title, project, details, col, rest = None, "", "", "backlog", a[1:]
+        i = 0
+        while i < len(rest):
+            if rest[i] in ("-p", "--project"):
+                project = rest[i + 1]; i += 2
+            elif rest[i] in ("-d", "--details"):
+                details = rest[i + 1]; i += 2
+            elif rest[i] == "--todo":
+                col = "todo"; i += 1
+            else:
+                title = rest[i] if title is None else title + " " + rest[i]; i += 1
+        c = call("POST", "/api/cards", {"title": title, "project": project, "details": details, "column": col})
+        print(c["id"])
+    elif cmd == "list":
+        for c in call("GET", "/api/state")["cards"]:
+            if len(a) < 2 or c["column"] == a[1]:
+                print(f"{c['id']}  {c['column']:8} {c.get('project') or '-':16} {c.get('name') or c['title']}")
+    else:
+        sys.exit(__doc__)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

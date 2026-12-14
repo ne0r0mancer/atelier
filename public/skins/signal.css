@@ -1,0 +1,55 @@
+/* Signal — la signalétique d'atelier : blanc, noir, filets nets, un seul rouge pour « à toi ». Aucune ombre. */
+@import url('https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&family=Spline+Sans+Mono:wght@400;500&display=swap');
+:root[data-skin="signal"] {
+  --accent: #D7140B; --accent-ink: #B30F08; --accent-soft: rgba(215,20,11,.07); --on-accent: #fff;
+  --ok: #111111; --ok-soft: rgba(0,0,0,.05); --warn: #8A6A00; --warn-soft: rgba(138,106,0,.08);
+  --bg: #FFFFFF; --surface: #FFFFFF; --surface-2: #F0F0EF; --hover: #E8E8E6;
+  --text: #0A0A0A; --text-2: #3D3D3D; --muted: #8A8A8A;
+  --border: #0A0A0A; --border-2: #0A0A0A;
+  --term-bg: #0A0A0A; --term-fg: #EDEDED;
+  --shadow: none; --shadow-lg: none;
+  --sans: 'Schibsted Grotesk', system-ui, sans-serif; --mono: 'Spline Sans Mono', ui-monospace, monospace;
+  --serif: var(--sans); --display: var(--sans);
+  --radius: 0px; --radius-s: 0px;
+}
+:root[data-skin="signal"][data-theme="dark"] {
+  --accent: #FF3B2F; --accent-ink: #FF6A60; --accent-soft: rgba(255,59,47,.12); --on-accent: #fff;
+  --ok: #F2F2F2; --ok-soft: rgba(255,255,255,.06); --warn: #E6B84A; --warn-soft: rgba(230,184,74,.12);
+  --bg: #0A0A0A; --surface: #0A0A0A; --surface-2: #1C1C1C; --hover: #242424;
+  --text: #F2F2F2; --text-2: #BDBDBD; --muted: #7A7A7A; --border: #5A5A5A; --border-2: #8A8A8A;
+  --term-bg: #000; --term-fg: #EDEDED; --shadow: none; --shadow-lg: none;
+}
+@media (prefers-color-scheme: dark) { :root[data-skin="signal"]:not([data-theme="light"]) {
+  --accent: #FF3B2F; --accent-ink: #FF6A60; --accent-soft: rgba(255,59,47,.12); --on-accent: #fff;
+  --ok: #F2F2F2; --ok-soft: rgba(255,255,255,.06); --warn: #E6B84A; --warn-soft: rgba(230,184,74,.12);
+  --bg: #0A0A0A; --surface: #0A0A0A; --surface-2: #1C1C1C; --hover: #242424;
+  --text: #F2F2F2; --text-2: #BDBDBD; --muted: #7A7A7A; --border: #5A5A5A; --border-2: #8A8A8A;
+  --term-bg: #000; --term-fg: #EDEDED; --shadow: none; --shadow-lg: none;
+} }
+:root[data-skin="signal"] .logo { font-weight: 800; font-size: 24px; letter-spacing: -.035em; }
+:root[data-skin="signal"] .mark { border-radius: 0; }
+/* Columns read as a table: a rule on top of each, no gutters of colour */
+:root[data-skin="signal"] .col-head { border-top: 2px solid var(--text); padding-top: 9px; }
+:root[data-skin="signal"] .col-title { font-size: 15px; font-weight: 800; }
+:root[data-skin="signal"] .col-n { font-family: var(--sans); font-weight: 700; color: var(--text); }
+:root[data-skin="signal"] .col-n::before { content: "("; } :root[data-skin="signal"] .col-n::after { content: ")"; }
+:root[data-skin="signal"] .col-body { gap: 0; }
+:root[data-skin="signal"] .card { border-width: 0 0 1px; border-color: var(--border); padding: 12px 4px 12px; background: transparent; }
+:root[data-skin="signal"] .card:hover { background: var(--surface-2); }
+:root[data-skin="signal"] .card.needs { border-color: var(--border); box-shadow: inset 4px 0 0 var(--accent); padding-left: 14px; background: var(--accent-soft); }
+:root[data-skin="signal"] .card-title { font-weight: 650; letter-spacing: -.01em; }
+:root[data-skin="signal"] .snippet { border-left-width: 1px; }
+:root[data-skin="signal"] .now { border-radius: 0; background: transparent; border-left-width: 2px; padding: 2px 0 2px 10px; font-weight: 500; }
+:root[data-skin="signal"] .empty { border-style: solid; border-color: var(--hover); }
+:root[data-skin="signal"] .fchip, :root[data-skin="signal"] .status, :root[data-skin="signal"] .pause, :root[data-skin="signal"] .chip,
+:root[data-skin="signal"] .qfield { border-radius: 0; border-color: var(--text); }
+:root[data-skin="signal"] .alert:not(.upd) { border-radius: 0; background: var(--accent); color: #fff; margin-left: 16px; margin-right: 16px; }
+:root[data-skin="signal"] .composer { border-radius: 0; border: 1.5px solid var(--text); }
+:root[data-skin="signal"] .send { border-radius: 0; background: var(--text); }
+:root[data-skin="signal"] .tag { box-shadow: none; }
+:root[data-skin="signal"] .tag.lab { box-shadow: inset 0 0 0 1px var(--hover); }
+:root[data-skin="signal"] .tag.proj { background: transparent; box-shadow: inset 0 0 0 1px var(--text); }
+:root[data-skin="signal"] .tabs, :root[data-skin="signal"] .tab, :root[data-skin="signal"] .seg, :root[data-skin="signal"] .seg button,
+:root[data-skin="signal"] .details, :root[data-skin="signal"] .msg, :root[data-skin="signal"] .term, :root[data-skin="signal"] .icon-btn { border-radius: 0; }
+:root[data-skin="signal"] .details { border-color: var(--hover); }
+:root[data-skin="signal"] .sheet { border-left: 1.5px solid var(--text); }

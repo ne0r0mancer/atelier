@@ -1,0 +1,44 @@
+/* Bleu de travail — la veste de l'atelier : toile bleue, coutures, étiquettes cousues. Titres étroits comme sur une étiquette. */
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Mono:wght@400;500&display=swap');
+:root[data-skin="bleu"] {
+  --accent: #2443B8; --accent-ink: #1C3596; --accent-soft: rgba(36,67,184,.08); --on-accent: #fff;
+  --ok: #24724A; --ok-soft: rgba(36,114,74,.1); --warn: #A15C00; --warn-soft: rgba(161,92,0,.1);
+  --bg: #E8ECF2; --surface: #FAFBFD; --surface-2: #DCE2EB; --hover: #D3DAE5;
+  --text: #0E1A3A; --text-2: #46516D; --muted: #8790A6;
+  --border: #CBD3E0; --border-2: #B3BDCE;
+  --term-bg: #0E1A3A; --term-fg: #DCE3F2;
+  --shadow: 0 1px 0 rgba(14,26,58,.06); --shadow-lg: 0 14px 40px rgba(14,26,58,.18);
+  --sans: 'Archivo', system-ui, sans-serif; --mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --serif: var(--sans); --display: var(--sans);
+  --radius: 5px; --radius-s: 3px;
+  font-variation-settings: 'wdth' 100;
+}
+:root[data-skin="bleu"][data-theme="dark"] {
+  --accent: #8EA6FF; --accent-ink: #A9BBFF; --accent-soft: rgba(142,166,255,.13); --on-accent: #0B1430;
+  --ok: #6DC79A; --ok-soft: rgba(109,199,154,.13); --warn: #E3A955; --warn-soft: rgba(227,169,85,.14);
+  --bg: #0B1430; --surface: #12204A; --surface-2: #1A2A58; --hover: #213263;
+  --text: #E9EDF7; --text-2: #A9B4D0; --muted: #6E7BA0; --border: #1F2F5C; --border-2: #2C3E72;
+  --term-bg: #060C1F; --term-fg: #DCE3F2; --shadow: none; --shadow-lg: 0 14px 44px rgba(0,0,0,.55);
+}
+@media (prefers-color-scheme: dark) { :root[data-skin="bleu"]:not([data-theme="light"]) {
+  --accent: #8EA6FF; --accent-ink: #A9BBFF; --accent-soft: rgba(142,166,255,.13); --on-accent: #0B1430;
+  --ok: #6DC79A; --ok-soft: rgba(109,199,154,.13); --warn: #E3A955; --warn-soft: rgba(227,169,85,.14);
+  --bg: #0B1430; --surface: #12204A; --surface-2: #1A2A58; --hover: #213263;
+  --text: #E9EDF7; --text-2: #A9B4D0; --muted: #6E7BA0; --border: #1F2F5C; --border-2: #2C3E72;
+  --term-bg: #060C1F; --term-fg: #DCE3F2; --shadow: none; --shadow-lg: 0 14px 44px rgba(0,0,0,.55);
+} }
+/* Narrow, heavy titles like a sewn label */
+:root[data-skin="bleu"] .logo { font-variation-settings: 'wdth' 70; font-weight: 800; font-size: 26px; letter-spacing: -.01em; text-transform: uppercase; }
+:root[data-skin="bleu"] .col-title { font-variation-settings: 'wdth' 72; font-weight: 750; font-size: 17px; }
+:root[data-skin="bleu"] .title-input, :root[data-skin="bleu"] .archives h2, :root[data-skin="bleu"] .pj-head h2 { font-variation-settings: 'wdth' 75; font-weight: 750; }
+:root[data-skin="bleu"] .card-title { font-weight: 600; }
+:root[data-skin="bleu"] .mark { border-radius: 4px; }
+/* Cards: a stitched seam under the title strip only when the card waits for you */
+:root[data-skin="bleu"] .card { border-top: 3px solid var(--border-2); }
+:root[data-skin="bleu"] .card.needs { border-color: var(--border); border-top-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), var(--shadow); }
+:root[data-skin="bleu"] .card.needs::after { content: ""; position: absolute; left: 10px; right: 10px; top: 4px; border-top: 1.5px dashed var(--accent); opacity: .55; }
+:root[data-skin="bleu"] .now { border-radius: 3px; border-left-width: 2px; }
+:root[data-skin="bleu"] .fchip, :root[data-skin="bleu"] .status, :root[data-skin="bleu"] .pause, :root[data-skin="bleu"] .chip { border-radius: 4px; }
+:root[data-skin="bleu"] .alert:not(.upd) { border-radius: 4px; background: var(--accent); color: var(--on-accent); }
+:root[data-skin="bleu"] .send { border-radius: 4px; background: var(--accent); color: var(--on-accent); }
+:root[data-skin="bleu"] .tabs, :root[data-skin="bleu"] .tab, :root[data-skin="bleu"] .seg, :root[data-skin="bleu"] .seg button { border-radius: 4px; }
