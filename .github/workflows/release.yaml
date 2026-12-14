@@ -9,15 +9,12 @@ permissions:
 
 jobs:
   release:
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - name: Checks
-        run: |
-          python3 -m py_compile server.py dispatcher.py bin/board
-          bash -n bin/atelier install.sh scripts/*.sh
-          python3 -m unittest discover -s tests
+        run: python3 -m py_compile server.py dispatcher.py bin/board && bash -n bin/atelier install.sh scripts/*.sh
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}

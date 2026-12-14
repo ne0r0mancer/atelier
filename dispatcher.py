@@ -64,6 +64,29 @@ HOST = re.sub(r"[^a-z0-9-]+", "-", (os.environ.get("ATELIER_MACHINE") or os.envi
 LABEL = (os.environ.get("ATELIER_MACHINE_LABEL") or computer_name() or HOST)[:40]
 TICK = 5
 LIVE = ("starting", "running")
+
+def tailscale_ips():
+    """This Mac's Tailscale addresses ([] without Tailscale): how the board tells which Mac a browser is on."""
+    for t in ("tailscale", "/usr/local/bin/tailscale", "/opt/homebrew/bin/tailscale",
+              "/Applications/Tailscale.app/Contents/MacOS/Tailscale"):
+        try:
+            out = subprocess.run([t, "ip"], capture_output=True, text=True, timeout=5)
+        except (OSError, subprocess.SubprocessError):
+            continue
+        if out.returncode == 0:
+            return [x.strip() for x in out.stdout.split() if x.strip()][:4]
+    return []
+
+
+IPS = []  # this Mac's Tailscale addresses, re-read every 10 minutes (refresh_ips)
+_ips_at = 0.0
+
+
+def refresh_ips():
+    global _ips_at
+    if time.time() - _ips_at > 600:
+        _ips_at = time.time()
+        IPS[:] = tailscale_ips()
 OPEN = LIVE + ("finished",)  # its tab may still be open: `board done` sets "finished" while Claude still runs
 
 
@@ -1236,7 +1259,7 @@ def tick():
     running = [c["id"] for c in cards if (c.get("session") or {}).get("status") in LIVE]
     auth = login_report(cards)
     api("POST", "/api/heartbeat", {"auth": auth, "host": HOST, "label": LABEL, "projects": projects(), "running": running,
-                                   "smalt": os.path.isdir("/Applications/Smalt.app"), "version": VERSION,
+                                   "smalt": os.path.isdir("/Applications/Smalt.app"), "version": VERSION, "ips": IPS,
                                    "launchers": available_launchers(), "launcher": LAUNCHER,
                                    "claude": CLAUDE_DEFAULT, "versions": project_versions(cards, st["cards"])})
     if live[new_fam] is None or settings.get("paused"):
@@ -1303,6 +1326,7 @@ def main():
     _last_update = time.time() - UPDATE_EVERY + min(60, UPDATE_EVERY)  # first check a minute after start
     while True:
         auto_update()
+        refresh_ips()
         try:
             tick()
         except Exception as e:

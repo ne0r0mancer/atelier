@@ -2539,7 +2539,10 @@ function renderSheet(full) {
   }
   const tk = $('sTalk'); tk.hidden = !cid || !smaltOn();
   const asked = c.session?.talk && c.session.talk !== c.session.talk_done;
-  tk.textContent = asked ? '🎙 Appel en cours…' : '🎙 Parler'; tk.disabled = !!asked;
+  // voice uses the microphone of the Mac the agent runs on: from another Mac the button is off, and says where to go
+  const on = c.session?.machine || hostOf(c), away = !!(S.here && on && on !== S.here);
+  tk.textContent = asked ? '🎙 Appel en cours…' : away ? `🎙 Parler · sur ${hostLabel(on)}` : '🎙 Parler'; tk.disabled = !!asked || away;
+  tk.title = away ? `L’agent tourne sur ${hostLabel(on)} : la voix passe par le micro de ce Mac-là. Parle-lui depuis ${hostLabel(on)}, ou déplace la carte ici.` : '';
   const rc = $('sRemote'); rc.hidden = !c.session?.remote; if (c.session?.remote) rc.href = c.session.remote;
   const tail = c.session?.tail;
   setHTML($('sTail'), tail ? esc(tail) : `<span class="term-empty">${(c.session?.agterm || c.session?.tmux) ? 'Rien pour l’instant.' : 'Le terminal de l’agent apparaîtra ici quand il aura démarré.'}</span>`);

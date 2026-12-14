@@ -337,6 +337,29 @@ def login_info(a):
             if isinstance(a.get("paused"), list) else []}
 
 
+def tailscale_ips():
+    """This Mac's Tailscale addresses ([] without Tailscale): how the board tells which Mac a browser is on."""
+    for t in ("tailscale", "/usr/local/bin/tailscale", "/opt/homebrew/bin/tailscale",
+              "/Applications/Tailscale.app/Contents/MacOS/Tailscale"):
+        try:
+            out = subprocess.run([t, "ip"], capture_output=True, text=True, timeout=5)
+        except (OSError, subprocess.SubprocessError):
+            continue
+        if out.returncode == 0:
+            return [x.strip() for x in out.stdout.split() if x.strip()][:4]
+    return []
+
+
+_OWN = []
+
+
+def OWN_IPS():
+    """The board's own Tailscale addresses, read once (kept empty in Docker: no Tailscale there)."""
+    if not _OWN:
+        _OWN.append(tailscale_ips())
+    return _OWN[0]
+
+
 def current_versions(d):
     """{project: "x.y.z"}: the highest version any machine reports for each project. Git is the source of truth:
     each dispatcher reads the project's VERSION file and its vX.Y.Z tags, local and on origin."""
@@ -421,6 +444,14 @@ class H(BaseHTTPRequestHandler):
             raise ValueError("too big")
         return json.loads(self.rfile.read(n) or b"{}")
 
+    def here(self, d):
+        """The machine id of the Mac the browser is on, "" when unknown (a phone, a Mac without a dispatcher).
+        `tailscale serve` passes the caller's tailnet address in X-Forwarded-For; each dispatcher reports its own.
+        A direct call on 127.0.0.1 comes from the board's own Mac."""
+        ip = (self.headers.get("X-Forwarded-For") or "").split(",")[0].strip() or self.client_address[0]
+        ips = set(OWN_IPS()) if ip in ("127.0.0.1", "::1", "localhost") else {ip}
+        return next((h for h, x in d["dispatchers"].items() if ips & set(x.get("ips") or [])), "")
+
     def who(self):
         n = unquote(self.headers.get("Tailscale-User-Name") or "").strip()
         if len(n) < 3:
@@ -488,7 +519,7 @@ class H(BaseHTTPRequestHandler):
         if p == "/api/state":
             with LOCK:
                 d = load()
-                return self.send(200, {"version": VERSION, "latest": LATEST, "latest_checked": LATEST_CHECKED[0], "releases": RELEASES_URL + "/releases", "shared_url": SHARED_URL, **d,
+                return self.send(200, {"version": VERSION, "latest": LATEST, "latest_checked": LATEST_CHECKED[0], "releases": RELEASES_URL + "/releases", "shared_url": SHARED_URL, **d, "here": self.here(d),
                                        "versions": current_versions(d)})  # {project: current version}, for Livrer
         if p == "/api/changelog":  # Réglages › Nouveautés: what changed in each version, up to this one
             try:
@@ -750,6 +781,7 @@ class H(BaseHTTPRequestHandler):
                     return self.send(400, {"error": "bad machine id"})
                 d["dispatchers"][host] = {"at": now(), "label": clean(b.get("label"), 40) or host,
                                           "smalt": bool(b.get("smalt")),
+                                          "ips": [clean(x, 45) for x in (b.get("ips") or [])[:4] if isinstance(x, str)],
                                           "version": clean(b.get("version"), 40),
                                           "launchers": [x for x in (b.get("launchers") or []) if x in LAUNCHERS],
                                           "launcher": b.get("launcher") if b.get("launcher") in LAUNCHERS else "",

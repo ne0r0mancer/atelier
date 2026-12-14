@@ -4,6 +4,12 @@ Each entry becomes the notes of its
 [GitHub release](https://github.com/ne0r0mancer/atelier/releases): one line per change, for the user.
 To release: docs/releasing.md (`VERSION`, an entry `## x.y.z — YYYY-MM-DD` here, then `atelier release`, which pushes the tag; GitHub builds and publishes it).
 
+## 0.6.0 — 2026-12-14
+
+- **Parler, from the right Mac**: voice goes through the microphone of the Mac the agent runs on. Opened from
+  another Mac, the card's « Parler » button is now off and says which Mac the agent is on (talk to it there, or
+  move the card here). From a phone nothing changes.
+
 ## 0.5.9 — 2026-12-14
 
 - **First public release**: Atelier is open source, under the MIT licence, at
