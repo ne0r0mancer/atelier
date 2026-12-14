@@ -140,8 +140,8 @@
   </header>
 
   <div class="hero">
-    <h1>Write a card. <em>An agent takes it from there.</em></h1>
-    <p class="lede">Atelier is a kanban board for Claude Code. <b>Every card you drop in “To do” starts an agent on your Mac</b>, which does the work on its own, writes its progress on the card and lets you know when it needs you. You follow everything from your phone.</p>
+    <h1>Stop babysitting your agents. <em>Give them a board.</em></h1>
+    <p class="lede">A kanban for Claude Code. <b>Drop a card in “To do”, an agent on your Mac picks it up</b>, does the work and tells you when it's done. You check from your phone. Like being a manager, minus the meetings.</p>
     <div class="cta">
       <a class="btn primary" href="#install">Install</a>
       <a class="btn" data-repo href="#">Open source on GitHub</a>
@@ -153,103 +153,44 @@
     <img class="phone light-only" src="img/phone-light.jpg" width="939" height="1600" alt="The same board on a phone, In progress tab">
     <img class="phone dark-only" src="img/phone-dark.jpg" width="939" height="1600" alt="The board on a phone, dark theme">
   </figure>
-  <p class="caption">Screenshots of a demo board with made-up projects and cards. The board's interface is in French for now.</p>
+  <p class="caption">A demo board. The interface is in French for now. Deal with it.</p>
 
   <section id="problem">
     <p class="kicker">The problem</p>
-    <h2>An agent that codes well, but needs watching.</h2>
+    <h2>Claude Code is brilliant. It also wants you staring at a terminal.</h2>
     <div class="prose">
-      <p>Claude Code can fix a bug, write tests or redo a page on its own. But it runs in a terminal: <b>you have to be at the screen</b> to start it, answer it when it hesitates, and see whether it's done.</p>
-      <p>As soon as you have several tasks in mind, you juggle tabs, you forget the one that has been waiting for an answer for an hour, and nothing moves while you're away from your desk.</p>
-      <p>Atelier replaces that back-and-forth with a board: <b>you write what you want, from anywhere, and the work moves on without you</b>.</p>
+      <p>Three tabs, one question nobody answered for an hour, zero progress while you get coffee. That's not delegating. That's babysitting.</p>
     </div>
   </section>
 
   <section id="how">
     <p class="kicker">How it works</p>
-    <h2>Four columns, no console to open.</h2>
+    <h2>Write a card. Go live your life.</h2>
     <ol class="flow">
-      <li><span class="n">01</span><h3>Write</h3><p>One sentence is enough, from your phone or your computer. A label says which project to work in.</p></li>
-      <li><span class="n">02</span><h3>Drag to To do</h3><p>The dispatcher on your Mac picks up the card and opens a Claude Code session on it.</p></li>
-      <li><span class="n">03</span><h3>Follow</h3><p>The agent works on its own branch and notes each step on the card. Its terminal streams live.</p></li>
-      <li><span class="n">04</span><h3>Review</h3><p>At the end, a short report: what changed, where, how to check it. The card moves to Done.</p></li>
+      <li><span class="n">01</span><h3>Write</h3><p>One sentence, from your phone or your Mac.</p></li>
+      <li><span class="n">02</span><h3>Drag to To do</h3><p>An agent starts on its own branch. You don't.</p></li>
+      <li><span class="n">03</span><h3>Answer if asked</h3><p>Questions land on the card. Tap, done.</p></li>
+      <li><span class="n">04</span><h3>Read the report</h3><p>What changed, where, how to check it.</p></li>
     </ol>
-  </section>
-
-  <section id="live">
-    <p class="kicker">Live</p>
-    <h2>Open a card and watch the agent work.</h2>
-    <div class="prose"><p>What it's doing right now, its terminal, its notes and the card's timeline. <b>What you type at the bottom goes straight into its session</b>, and a comment on a finished card picks up the same conversation, even after you've closed the tab.</p></div>
-    <img class="wide" src="img/card.jpg" width="1800" height="1006" loading="lazy" alt="An open card: Backlog → In progress timeline, live terminal, the agent's note and the feedback field">
-  </section>
-
-  <section id="different">
-    <p class="kicker">What makes it different</p>
-    <h2>Built for delegating, not for babysitting.</h2>
-    <div class="unique">
-      <div><h3>The card is the conversation</h3><p>You comment on the card, the agent gets it in its session. When it asks a question, the card turns “needs you” and a banner reminds you.</p></div>
-      <div><h3>Permissions stay yours</h3><p>Trusting a folder, allowing a tool: the request shows up on the card with buttons. Nothing is approved on your behalf.</p></div>
-      <div><h3>Your Macs, your subscription</h3><p>Agents run on your machines with your Claude Code and your projects. Nothing goes through a third-party service.</p></div>
-      <div><h3>Several agents in parallel, without stepping on each other</h3><p>Each card gets its own git branch and worktree. You set how many run at once, and a Pause button stops them all.</p></div>
-      <div><h3>Several machines, one board</h3><p>A Mac mini, a laptop: a card can target a specific Mac or go to the first free one. With a single Mac, none of this shows.</p></div>
-      <div><h3>Zero tokens when nothing moves</h3><p>The dispatcher is a small script with no AI in it. Claude only starts when a card arrives.</p></div>
-      <div><h3>Nothing to build</h3><p>Standard Python, one HTML page, one JSON file. Installs as an app from Safari, private access over Tailscale.</p></div>
-      <div><h3>Talk to the agent (optional)</h3><p>With Smalt, a “Parler” (talk) button on the card: you discuss with the agent by voice, and the exchange is summarised on the card.</p></div>
-    </div>
-  </section>
-
-  <section id="pieces">
-    <p class="kicker">Under the hood</p>
-    <h2>Three simple pieces.</h2>
-    <div class="pieces">
-      <div><code>server.py</code><h3>The board</h3><p>The kanban and its API, installed once. Cards live in a JSON file, and the interface also works as an app on your phone.</p></div>
-      <div><code>dispatcher.py</code><h3>The dispatcher</h3><p>One per Mac that runs agents. It takes the oldest card in To do, opens the session, relays your comments and the terminal.</p></div>
-      <div><code>board-task</code><h3>The skill</h3><p>The agent's instructions: a branch of its own, a note at each step, a question rather than an irreversible choice, a report at the end.</p></div>
-    </div>
   </section>
 
   <section id="install">
     <div class="install">
       <div>
         <p class="kicker">Install</p>
-        <h2>One line, ten seconds.</h2>
-        <p class="prose">A single Mac is enough: the board and the agents run together. Agents use Claude Code's <code>auto</code> permission mode, in one worktree per card, with the instruction never to push, deploy or delete unless the card asks for it.</p>
-        <ul class="req">
-          <li><b>macOS</b> with Python 3 (<code>xcode-select --install</code>) and git</li>
-          <li><b>Claude Code</b>, signed in to your account</li>
-          <li><b>agterm</b>, the terminal where sessions open</li>
-          <li><b>Tailscale</b> (optional), to open the board from your phone</li>
-          <li><b>Smalt</b> (optional), to talk to the agents</li>
-        </ul>
+        <h2>One line. Ten seconds.</h2>
+        <p class="prose">Needs macOS, Claude Code and agterm. Tailscale if you want it on your phone. Everything else is in the <a data-repo href="#">README</a>.</p>
       </div>
       <div>
-        <p class="step-label">1. On your Mac: the board and the agents, in one line</p>
 <pre><span class="p">$ </span>curl -fsSL https://github.com/ne0r0mancer/atelier/releases/latest/download/install.sh | bash</pre>
-        <p class="prose" style="margin:6px 0 18px">About ten seconds: checks Claude Code and agterm, installs the board and the agents as background services, opens the board. Updates install themselves. In Safari: File → Add to Dock.</p>
-        <p class="step-label">2. From your phone (Tailscale)</p>
-<pre><span class="p">$ </span>tailscale serve --bg --set-path=/board http://127.0.0.1:8904
-<span class="c"># then in ~/.config/atelier/env, and atelier restart:</span>
-ATELIER_AUTH=tailscale
-ALLOWED_LOGINS=you@example.com
-ATELIER_URL=https://&lt;mac&gt;.&lt;tailnet&gt;.ts.net/board</pre>
-        <p class="step-label">3. Another Mac that runs agents</p>
-<pre><span class="p">$ </span>curl -fsSL https://github.com/ne0r0mancer/atelier/releases/latest/download/install.sh | bash
-<span class="p">$ </span>atelier init --label "MacBook" --projects ~/dev \
-    --url https://&lt;mac&gt;.&lt;tailnet&gt;.ts.net/board
-<span class="p">$ </span>atelier restart</pre>
-        <p class="step-label">Day to day</p>
-<pre><span class="p">$ </span>atelier status    <span class="c"># what's running here</span>
-<span class="p">$ </span>atelier update    <span class="c"># right now (otherwise automatic)</span>
-<span class="p">$ </span>atelier stop      <span class="c"># or Pause on the board</span></pre>
       </div>
     </div>
   </section>
 
   <div class="release">
-    <p>Free, open source (MIT), on your own machines.</p>
+    <p>Free. Open source. MIT. Runs on your Macs, not ours.</p>
     <div class="cta" style="margin:0">
-      <a class="btn primary" data-releases href="#">See the releases</a>
-      <a class="btn" data-repo href="#">Read the README</a>
+      <a class="btn primary" data-repo href="#">Star it on GitHub</a>
     </div>
   </div>
 

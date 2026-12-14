@@ -140,8 +140,8 @@
   </header>
 
   <div class="hero">
-    <h1>Écris une carte. <em>Un agent s'en occupe.</em></h1>
-    <p class="lede">Atelier est un kanban pour Claude Code. <b>Chaque carte posée en « To do » lance un agent sur ton Mac</b>, qui fait le travail seul, écrit où il en est sur la carte et te prévient quand il a besoin de toi. Tu suis tout depuis ton téléphone.</p>
+    <h1>Arrête de surveiller tes agents. <em>Donne-leur un tableau.</em></h1>
+    <p class="lede">Un kanban pour Claude Code. <b>Tu poses une carte dans « À faire », un agent sur ton Mac la prend</b>, fait le boulot et te prévient quand c'est fini. Tu suis depuis ton téléphone. Comme manager, sans les réunions.</p>
     <div class="cta">
       <a class="btn primary" href="#installer">Installer</a>
       <a class="btn" data-repo href="#">Open source sur GitHub</a>
@@ -149,107 +149,48 @@
   </div>
 
   <figure class="shot" style="margin-left:0;margin-right:0">
-    <img class="desk" src="../img/board.jpg" width="1800" height="1006" alt="Le board Atelier sur ordinateur : colonnes Backlog, To do, En cours et Done ; une carte attend une réponse, une autre relance ses tests">
-    <img class="phone light-only" src="../img/phone-light.jpg" width="939" height="1600" alt="Le même board sur téléphone, onglet En cours">
+    <img class="desk" src="../img/board.jpg" width="1800" height="1006" alt="Le board Atelier sur ordinateur : colonnes Backlog, À faire, En cours et Done">
+    <img class="phone light-only" src="../img/phone-light.jpg" width="939" height="1600" alt="Le même board sur téléphone">
     <img class="phone dark-only" src="../img/phone-dark.jpg" width="939" height="1600" alt="Le board sur téléphone, thème sombre">
   </figure>
-  <p class="caption">Captures d'un board de démonstration : projets et cartes fictifs.</p>
+  <p class="caption">Un board de démo.</p>
 
   <section id="probleme">
     <p class="kicker">Le problème</p>
-    <h2>Un agent qui code bien, mais qu'il faut surveiller.</h2>
+    <h2>Claude Code est brillant. Il veut aussi que tu fixes un terminal.</h2>
     <div class="prose">
-      <p>Claude Code sait corriger un bug, écrire des tests ou refaire une page tout seul. Mais il tourne dans un terminal : <b>il faut être devant l'écran</b> pour le lancer, lui répondre quand il hésite, et voir s'il a fini.</p>
-      <p>Dès qu'on a plusieurs tâches en tête, on jongle entre des onglets, on oublie celle qui attend une réponse depuis une heure, et rien ne se passe quand on n'est pas au bureau.</p>
-      <p>Atelier remplace ce va-et-vient par un tableau : <b>tu écris ce que tu veux, n'importe où, et le travail avance sans toi</b>.</p>
+      <p>Trois onglets, une question restée sans réponse depuis une heure, zéro progrès pendant ton café. Ce n'est pas déléguer. C'est faire du baby-sitting.</p>
     </div>
   </section>
 
   <section id="comment">
     <p class="kicker">Comment ça marche</p>
-    <h2>Quatre colonnes, aucune console à ouvrir.</h2>
+    <h2>Écris une carte. Va vivre ta vie.</h2>
     <ol class="flow">
-      <li><span class="n">01</span><h3>Écris</h3><p>Une phrase suffit, depuis le téléphone ou l'ordinateur. Un libellé dit dans quel projet travailler.</p></li>
-      <li><span class="n">02</span><h3>Glisse en To do</h3><p>Le dispatcher de ton Mac prend la carte et ouvre une session Claude Code dessus.</p></li>
-      <li><span class="n">03</span><h3>Suis</h3><p>L'agent travaille sur sa propre branche et note chaque étape sur la carte. Le terminal s'affiche en direct.</p></li>
-      <li><span class="n">04</span><h3>Relis</h3><p>À la fin, un compte rendu court : ce qui a changé, où, comment vérifier. La carte passe en Done.</p></li>
+      <li><span class="n">01</span><h3>Écrire</h3><p>Une phrase, depuis ton téléphone ou ton Mac.</p></li>
+      <li><span class="n">02</span><h3>Glisser dans À faire</h3><p>Un agent démarre sur sa propre branche. Pas toi.</p></li>
+      <li><span class="n">03</span><h3>Répondre si besoin</h3><p>Les questions arrivent sur la carte. Un tap, c'est réglé.</p></li>
+      <li><span class="n">04</span><h3>Lire le rapport</h3><p>Ce qui a changé, où, comment vérifier.</p></li>
     </ol>
-  </section>
-
-  <section id="direct">
-    <p class="kicker">En direct</p>
-    <h2>Ouvre une carte, tu vois l'agent travailler.</h2>
-    <div class="prose"><p>Ce qu'il fait à l'instant, son terminal, ses notes et la frise de la carte. <b>Ce que tu écris en bas est tapé directement dans sa session</b>, et un commentaire sur une carte finie reprend la même conversation, même après la fermeture de l'onglet.</p></div>
-    <img class="wide" src="../img/card.jpg" width="1800" height="1006" loading="lazy" alt="Une carte ouverte : frise Backlog → En cours, terminal en direct, note de l'agent et champ « Ton retour »">
-  </section>
-
-  <section id="unique">
-    <p class="kicker">Ce qui le rend différent</p>
-    <h2>Pensé pour déléguer, pas pour surveiller.</h2>
-    <div class="unique">
-      <div><h3>La carte est la conversation</h3><p>Tu commentes la carte, l'agent le reçoit dans sa session. Il pose une question, la carte devient « besoin de toi » et une bannière te le rappelle.</p></div>
-      <div><h3>Les permissions restent à toi</h3><p>Confiance dans un dossier, autorisation d'un outil : la demande apparaît sur la carte avec des boutons. Rien n'est accepté à ta place.</p></div>
-      <div><h3>Tes Macs, ton abonnement</h3><p>Les agents tournent sur tes machines avec ton Claude Code et tes projets. Rien ne passe par un service tiers.</p></div>
-      <div><h3>Plusieurs agents en parallèle, sans se marcher dessus</h3><p>Chaque carte a sa branche et son worktree git. Tu fixes combien tournent à la fois, et un bouton Pause arrête tout.</p></div>
-      <div><h3>Plusieurs machines, un seul board</h3><p>Un Mac mini, un portable : une carte peut viser un Mac précis ou aller au premier libre. Avec un seul Mac, rien de tout ça ne s'affiche.</p></div>
-      <div><h3>Zéro jeton quand rien ne bouge</h3><p>Le dispatcher est un petit script sans IA. Claude ne démarre que quand une carte arrive.</p></div>
-      <div><h3>Rien à compiler</h3><p>Python standard, une page HTML, un fichier JSON. S'installe comme une app depuis Safari, accès privé par Tailscale.</p></div>
-      <div><h3>Parler à l'agent (option)</h3><p>Avec Smalt, un bouton « Parler » sur la carte : tu discutes avec l'agent à la voix, et l'échange est résumé sur la carte.</p></div>
-    </div>
-  </section>
-
-  <section id="pieces">
-    <p class="kicker">Sous le capot</p>
-    <h2>Trois pièces simples.</h2>
-    <div class="pieces">
-      <div><code>server.py</code><h3>Le board</h3><p>Le kanban et son API, à installer une fois. Les cartes sont dans un fichier JSON, l'interface marche aussi comme une app sur le téléphone.</p></div>
-      <div><code>dispatcher.py</code><h3>Le dispatcher</h3><p>Un par Mac qui fait travailler des agents. Il prend la plus ancienne carte en To do, ouvre la session, relaie tes commentaires et le terminal.</p></div>
-      <div><code>board-task</code><h3>Le skill</h3><p>Les consignes de l'agent : une branche à lui, une note à chaque étape, une question plutôt qu'un choix irréversible, un compte rendu à la fin.</p></div>
-    </div>
   </section>
 
   <section id="installer">
     <div class="install">
       <div>
         <p class="kicker">Installer</p>
-        <h2>Une ligne, dix secondes.</h2>
-        <p class="prose">Un seul Mac suffit : le board et les agents tournent ensemble. Les agents utilisent le mode de permission <code>auto</code> de Claude Code, dans un worktree par carte, avec la consigne de ne jamais pousser, déployer ni supprimer sans que la carte le demande.</p>
-        <ul class="req">
-          <li><b>macOS</b> avec Python 3 (<code>xcode-select --install</code>) et git</li>
-          <li><b>Claude Code</b>, connecté à ton compte</li>
-          <li><b>agterm</b>, le terminal où s'ouvrent les sessions</li>
-          <li><b>Tailscale</b> (option), pour ouvrir le board depuis le téléphone</li>
-          <li><b>Smalt</b> (option), pour parler aux agents</li>
-        </ul>
+        <h2>Une ligne. Dix secondes.</h2>
+        <p class="prose">Il faut macOS, Claude Code et agterm. Tailscale pour l'avoir sur ton téléphone. Le reste est dans le <a data-repo href="#">README</a>.</p>
       </div>
       <div>
-        <p class="step-label">1. Sur ton Mac : le board et les agents, en une ligne</p>
 <pre><span class="p">$ </span>curl -fsSL https://github.com/ne0r0mancer/atelier/releases/latest/download/install.sh | bash</pre>
-        <p class="prose" style="margin:6px 0 18px">Une dizaine de secondes : vérifie Claude Code et agterm, installe le board et les agents en tâches de fond, ouvre le board. Les mises à jour s'installent seules. Dans Safari : Fichier → Ajouter au Dock.</p>
-        <p class="step-label">2. Depuis le téléphone (Tailscale)</p>
-<pre><span class="p">$ </span>tailscale serve --bg --set-path=/board http://127.0.0.1:8904
-<span class="c"># puis dans ~/.config/atelier/env, et atelier restart :</span>
-ATELIER_AUTH=tailscale
-ALLOWED_LOGINS=toi@exemple.com
-ATELIER_URL=https://&lt;mac&gt;.&lt;tailnet&gt;.ts.net/board</pre>
-        <p class="step-label">3. Un autre Mac qui fait travailler des agents</p>
-<pre><span class="p">$ </span>curl -fsSL https://github.com/ne0r0mancer/atelier/releases/latest/download/install.sh | bash
-<span class="p">$ </span>atelier init --label "MacBook" --projects ~/dev \
-    --url https://&lt;mac&gt;.&lt;tailnet&gt;.ts.net/board
-<span class="p">$ </span>atelier restart</pre>
-        <p class="step-label">Au quotidien</p>
-<pre><span class="p">$ </span>atelier status    <span class="c"># ce qui tourne ici</span>
-<span class="p">$ </span>atelier update    <span class="c"># tout de suite (sinon automatique)</span>
-<span class="p">$ </span>atelier stop      <span class="c"># ou Pause sur le board</span></pre>
       </div>
     </div>
   </section>
 
   <div class="release">
-    <p>Gratuit, open source (MIT), chez toi.</p>
+    <p>Gratuit. Open source. MIT. Ça tourne sur tes Mac, pas les nôtres.</p>
     <div class="cta" style="margin:0">
-      <a class="btn primary" data-releases href="#">Voir les releases</a>
-      <a class="btn" data-repo href="#">Lire le README</a>
+      <a class="btn primary" data-repo href="#">Une étoile sur GitHub</a>
     </div>
   </div>
 
