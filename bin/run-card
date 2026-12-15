@@ -17,8 +17,8 @@ run_claude() {  # a command on PATH, an alias/function from ~/.zshrc, or one fro
     fish) "$sh" -l -i -c "$claude \$argv" -- "$@"; return ;;
     bash) "$sh" -l -i -c "$claude \"\$@\"" atelier "$@"; return ;;
   esac
-  print -u2 "Atelier : la commande « $claude » est introuvable (ni dans le PATH, ni dans ~/.zshrc, ni dans ${sh:t})."
-  print -u2 "Vérifie le nom dans Réglages › Claude, ou rends-la disponible dans ~/.zshrc."
+  print -u2 "Atelier: command “$claude” not found (not in the PATH, nor in ~/.zshrc, nor in ${sh:t})."
+  print -u2 "Check its name in Settings › Claude, or make it available in ~/.zshrc."
   return 127
 }
 if [[ "$1" == --auth ]]; then

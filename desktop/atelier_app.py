@@ -1,6 +1,6 @@
 """Atelier.app: the board in a native window, with the board server and this Mac's dispatcher inside.
 
-Settings live in ~/Library/Application Support/Atelier/settings.json (edited in the app: Atelier > Réglages),
+Settings live in ~/Library/Application Support/Atelier/settings.json (edited in the app: Atelier > Settings),
 cards in board.json next to it. Updates come through Sparkle (see build.sh and docs/plans/auto-update.md).
 Nothing here reads ~/.config/atelier/env: the app and a script install (`atelier`) never mix their settings.
 """
@@ -96,7 +96,7 @@ def start_services(s):
     errors = []
     if s["run_board"]:
         if not port_free(int(s["port"])):
-            errors.append(f"Le port {s['port']} est déjà pris : choisis-en un autre dans les réglages.")
+            errors.append(f"Port {s['port']} is already taken: pick another one in the settings.")
         else:
             import server
             threading.Thread(target=server.main, name="board", daemon=True).start()
@@ -108,7 +108,7 @@ def start_services(s):
         except Exception:
             time.sleep(0.25)
     else:
-        errors.append(f"Le board ne répond pas sur {url}.")
+        errors.append(f"The board does not answer at {url}.")
     if s["run_agents"] and not errors:
         import dispatcher
         threading.Thread(target=dispatcher.main, name="dispatcher", daemon=True).start()
@@ -117,7 +117,7 @@ def start_services(s):
 
 # ---------------------------------------------------------------- settings window
 
-SETTINGS_HTML = r"""<!doctype html><html lang="fr"><head><meta charset="utf-8"><style>
+SETTINGS_HTML = r"""<!doctype html><html lang="en"><head><meta charset="utf-8"><style>
 :root{--bg:#f4f1ec;--surface:#fffdf9;--text:#1a1a18;--muted:#6f6a64;--border:#ddd8d0;--accent:#c44b2b}
 @media (prefers-color-scheme:dark){:root{--bg:#16150f;--surface:#201f19;--text:#ece7dd;--muted:#a19a90;--border:#36342c;--accent:#e0694a}}
 body{margin:0;padding:22px 26px;background:var(--bg);color:var(--text);font:14px/1.5 -apple-system,system-ui,sans-serif}
@@ -128,26 +128,26 @@ input[type=text],input[type=number]{width:100%;box-sizing:border-box;padding:6px
 .row{display:flex;gap:8px;align-items:center;margin:6px 0}.hint{color:var(--muted);font-size:12px}
 .err{color:var(--accent);margin:8px 0}button{font:600 14px -apple-system,system-ui;padding:8px 16px;border-radius:8px;border:0;background:var(--accent);color:#fff;cursor:pointer}
 </style></head><body>
-<h1>Réglages d'Atelier</h1><p class="sub">Version <span id="ver"></span>. Enregistrer relance l'app.</p>
+<h1>Atelier settings</h1><p class="sub">Version <span id="ver"></span>. Saving restarts the app.</p>
 <div class="err" id="err"></div>
 <fieldset><legend>Board</legend>
-<div class="row"><input type="radio" name="b" id="b_here"><label for="b_here" style="margin:0">Le board tourne sur ce Mac</label></div>
+<div class="row"><input type="radio" name="b" id="b_here"><label for="b_here" style="margin:0">The board runs on this Mac</label></div>
 <label for="port">Port</label><input type="number" id="port" min="1024" max="65535">
-<div class="row"><input type="radio" name="b" id="b_remote"><label for="b_remote" style="margin:0">Se connecter à un board existant</label></div>
-<label for="board_url">URL du board</label><input type="text" id="board_url" placeholder="https://mon-mac.tailnet.ts.net/board">
+<div class="row"><input type="radio" name="b" id="b_remote"><label for="b_remote" style="margin:0">Connect to an existing board</label></div>
+<label for="board_url">Board URL</label><input type="text" id="board_url" placeholder="https://my-mac.tailnet.ts.net/board">
 </fieldset>
-<fieldset><legend>Agents sur ce Mac</legend>
-<div class="row"><input type="checkbox" id="run_agents"><label for="run_agents" style="margin:0">Lancer des agents Claude sur ce Mac</label></div>
-<label for="label">Nom de la machine</label><input type="text" id="label">
-<label for="machine">Identifiant</label><input type="text" id="machine"><div class="hint">minuscules, chiffres, tirets</div>
-<label for="projects">Dossier des projets</label><input type="text" id="projects">
-<label for="claude">Commande Claude</label><input type="text" id="claude"><div class="hint">claude, ou un autre (ex. claude-2)</div>
+<fieldset><legend>Agents on this Mac</legend>
+<div class="row"><input type="checkbox" id="run_agents"><label for="run_agents" style="margin:0">Run Claude agents on this Mac</label></div>
+<label for="label">Machine name</label><input type="text" id="label">
+<label for="machine">Identifier</label><input type="text" id="machine"><div class="hint">lowercase letters, digits, dashes</div>
+<label for="projects">Projects folder</label><input type="text" id="projects">
+<label for="claude">Claude command</label><input type="text" id="claude"><div class="hint">claude, or another one (e.g. claude-2)</div>
 </fieldset>
-<fieldset><legend>Mises à jour</legend>
-<div class="row"><input type="checkbox" id="auto_update"><label for="auto_update" style="margin:0">Installer les mises à jour automatiquement</label></div>
-<label for="feed_url">Flux (laisser vide pour le flux officiel)</label><input type="text" id="feed_url">
+<fieldset><legend>Updates</legend>
+<div class="row"><input type="checkbox" id="auto_update"><label for="auto_update" style="margin:0">Install updates automatically</label></div>
+<label for="feed_url">Feed (leave empty for the official one)</label><input type="text" id="feed_url">
 </fieldset>
-<button id="save">Enregistrer et relancer</button>
+<button id="save">Save and restart</button>
 <script>
 const ids=["port","board_url","label","machine","projects","claude","feed_url"];
 window.addEventListener("pywebviewready",async()=>{
@@ -176,13 +176,13 @@ class SettingsApi:
     def save(self, o):
         s = {**defaults(), **{k: v for k, v in self.s.items() if not k.startswith("_")}}
         if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,39}", o.get("machine", "")):
-            return "Identifiant : minuscules, chiffres et tirets."
+            return "Identifier: lowercase letters, digits and dashes."
         if not re.fullmatch(r"[A-Za-z0-9._/~-]+", o.get("claude", "")):
-            return "Commande Claude : un seul mot (ex. claude ou claude-2)."
+            return "Claude command: a single word (e.g. claude or claude-2)."
         if not o.get("run_board") and not re.match(r"https?://", o.get("board_url", "")):
-            return "Donne l'URL du board (http:// ou https://)."
+            return "Give the board's URL (http:// or https://)."
         if o.get("run_board") and int(o["port"]) != int(self.s["port"]) and not port_free(int(o["port"])):
-            return f"Le port {o['port']} est déjà pris."
+            return f"Port {o['port']} is already taken."
         for k in ("run_board", "port", "board_url", "run_agents", "machine", "label", "projects", "claude", "feed_url", "auto_update"):
             s[k] = o.get(k, s[k])
         save_settings(s)
@@ -273,8 +273,8 @@ def main():
     errors = start_services(s) if s["_saved"] else []
     if "/AppTranslocation/" in (bundle_path() or ""):
         # Launched in place from a download: macOS runs a read-only copy, and updates can't replace it.
-        errors.append("Atelier tourne depuis le dossier de téléchargement : glisse-le dans Applications avec le Finder, "
-                      "puis relance-le, sinon les mises à jour ne peuvent pas s'installer.")
+        errors.append("Atelier runs from the downloads folder: drag it into Applications in the Finder, "
+                      "then open it again, or updates cannot install.")
     first_run = not s["_saved"]
     if first_run and s["run_board"] and not port_free(int(s["port"])):
         for p in range(int(s["port"]) + 1, int(s["port"]) + 50):
@@ -285,17 +285,17 @@ def main():
     api = SettingsApi(s, errors)
 
     def open_settings():
-        webview.create_window("Réglages", html=SETTINGS_HTML, js_api=api, width=520, height=720)
+        webview.create_window("Settings", html=SETTINGS_HTML, js_api=api, width=520, height=720)
 
     if first_run or errors:
         if first_run:
-            errors.append("Bienvenue. Vérifie ces réglages puis enregistre : Atelier démarre.")
+            errors.append("Welcome. Check these settings, then save: Atelier starts.")
         webview.create_window("Atelier", html=SETTINGS_HTML, js_api=api, width=520, height=760)
     else:
         webview.create_window("Atelier", board_url(s), width=1280, height=820, min_size=(420, 500))
 
-    menu = [Menu("Atelier", [MenuAction("Réglages…", open_settings),
-                             MenuAction("Rechercher des mises à jour…", check_for_updates)])]
+    menu = [Menu("Atelier", [MenuAction("Settings…", open_settings),
+                             MenuAction("Check for updates…", check_for_updates)])]
 
     def on_start():
         from PyObjCTools import AppHelper

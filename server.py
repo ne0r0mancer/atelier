@@ -163,6 +163,14 @@ def db():
     return _db
 
 
+LANG = ["en"]  # the board's language (settings.lang: "en" or "fr"), as of the last load()
+
+
+def tr(en, fr):
+    """A text for the person using the board, in its language."""
+    return fr if LANG[0] == "fr" else en
+
+
 def load():
     global _snap
     con = db()
@@ -180,6 +188,7 @@ def load():
     b["default_dir"] = BACKUP_DIR
     d.setdefault("dispatchers", {})
     d.setdefault("projects", [])
+    LANG[0] = "fr" if d["settings"].get("lang") == "fr" else "en"
     return d
 
 
@@ -213,7 +222,7 @@ def backup_now(d):
     folder = os.path.expanduser(b.get("dir") or BACKUP_DIR)
     try:
         if not os.path.isabs(folder):
-            raise ValueError("le dossier doit être un chemin absolu")
+            raise ValueError(tr("the folder must be an absolute path", "le dossier doit être un chemin absolu"))
         os.makedirs(folder, exist_ok=True)
         name = time.strftime("atelier-%Y-%m-%d-%H%M%S.db")
         dest = sqlite3.connect(os.path.join(folder, name + ".tmp"))
@@ -253,7 +262,7 @@ def check_latest():
             if m:
                 LATEST = m.group(1)
             else:
-                err = "aucune release publiée"
+                err = tr("no release published", "aucune release publiée")
     except Exception as e:
         err = f"{type(e).__name__}: {e}"[:200]
         try:  # a python.org Python without its certificates (CERTIFICATE_VERIFY_FAILED): ask curl, it uses the system's
@@ -466,19 +475,19 @@ class H(BaseHTTPRequestHandler):
         origin = (self.headers.get("Origin") or "").lower()
         name = host.rsplit(":", 1)[0] if not host.startswith("[") else host.split("]")[0] + "]"
         if name not in LOOPBACK and (AUTH == "none" or name != PUBLIC_HOST):
-            self.send(403, {"error": "hôte refusé"})
+            self.send(403, {"error": tr("host refused", "hôte refusé")})
             return True
         if origin and origin.split("://", 1)[-1] != host:
-            self.send(403, {"error": "origine refusée"})
+            self.send(403, {"error": tr("origin refused", "origine refusée")})
             return True
         if self.command not in ("GET", "HEAD") and self.headers.get("X-Atelier") != "1":
-            self.send(403, {"error": "en-tête X-Atelier manquant"})
+            self.send(403, {"error": tr("missing X-Atelier header", "en-tête X-Atelier manquant")})
             return True
         if AUTH == "none":
             return False
         login = unquote(self.headers.get("Tailscale-User-Login") or "").lower()
         if AUTH != "tailscale" or login not in ALLOWED:  # fail closed: unknown mode or login
-            self.send(403, {"error": "réservé au propriétaire"})
+            self.send(403, {"error": tr("for the owner only", "réservé au propriétaire")})
             return True
         return False
 
@@ -578,9 +587,9 @@ class H(BaseHTTPRequestHandler):
         rel = safe_rel((q.get("path") or [""])[0])
         n = int(self.headers.get("Content-Length") or -1)
         if not rel:
-            return self.send(400, {"error": "nom de fichier invalide"})
+            return self.send(400, {"error": tr("invalid file name", "nom de fichier invalide")})
         if n < 0 or n > MAX_UPLOAD:
-            return self.send(413, {"error": f"fichier trop gros (max {MAX_UPLOAD // 1_000_000} Mo)"})
+            return self.send(413, {"error": tr(f"file too big (max {MAX_UPLOAD // 1_000_000} MB)", f"fichier trop gros (max {MAX_UPLOAD // 1_000_000} Mo)")})
         with LOCK:
             if not any(c["id"] == cid for c in load()["cards"]):
                 return self.send(404, {"error": "not found"})
@@ -607,7 +616,7 @@ class H(BaseHTTPRequestHandler):
                 os.remove(tmp)
             except OSError:
                 pass
-            return self.send(400, {"error": "envoi interrompu"})
+            return self.send(400, {"error": tr("upload cut short", "envoi interrompu")})
         who = "agent" if (q.get("who") or [""])[0] == "agent" else self.who()
         top = rel.split("/")[0]
         with LOCK:
@@ -644,7 +653,7 @@ class H(BaseHTTPRequestHandler):
             if p == "/api/cards":
                 full = clean(b.get("title"), 8000)
                 if not full:
-                    return self.send(400, {"error": "titre requis"})
+                    return self.send(400, {"error": tr("title required", "titre requis")})
                 details = clean(b.get("details"), 8000)
                 title = full
                 if len(full) > 120:  # a dictated paragraph: short title, the whole text in the details
@@ -667,7 +676,7 @@ class H(BaseHTTPRequestHandler):
                 have = {f["name"] for f in c.get("files") or []}
                 refs = [n for n in dict.fromkeys(clean(x, 255) for x in (b.get("files") if isinstance(b.get("files"), list) else [])[:50]) if n in have]
                 if not text and not refs:
-                    return self.send(400, {"error": "texte requis"})
+                    return self.send(400, {"error": tr("text required", "texte requis")})
                 kind = b.get("kind") if b.get("kind") in ("note", "question", "done", "reply") else "note"
                 who = clean(b.get("who"), 40) or self.who()
                 m = {"id": uuid.uuid4().hex[:8], "who": who, "agent": who == "agent",
@@ -706,7 +715,7 @@ class H(BaseHTTPRequestHandler):
             if p == "/api/labels/rename":  # {from, to}: on every card; empty "to" removes the label
                 src, dst = clean(b.get("from"), 30), clean(b.get("to"), 30)
                 if not src:
-                    return self.send(400, {"error": "from requis"})
+                    return self.send(400, {"error": tr("from required", "from requis")})
                 n = 0
                 for c in d["cards"]:
                     ls = c.get("labels") or []
@@ -718,9 +727,9 @@ class H(BaseHTTPRequestHandler):
             if p == "/api/projects/rename":  # {from, to}: the project on every card and in settings; empty "to" deletes it
                 src, dst = clean(b.get("from"), 80), clean(b.get("to"), 80).strip("/")
                 if not src:
-                    return self.send(400, {"error": "from requis"})
+                    return self.send(400, {"error": tr("from required", "from requis")})
                 if dst and ("/" in dst or dst.startswith(".")):
-                    return self.send(400, {"error": "un nom de dossier, sans /"})
+                    return self.send(400, {"error": tr("a folder name, without /", "un nom de dossier, sans /")})
                 n = 0
                 for c in d["cards"]:
                     if (c.get("project") or "") == src:
@@ -734,27 +743,29 @@ class H(BaseHTTPRequestHandler):
                 bump = b.get("bump") if b.get("bump") in BUMPS else "patch"
                 exact = clean(b.get("version"), 60).lstrip("v")
                 if exact and not SEMVER.fullmatch(exact):
-                    return self.send(400, {"error": f"« {exact} » n’est pas une version semver (x.y.z, ex. 1.4.0 ou 2.0.0-rc.1)"})
+                    return self.send(400, {"error": tr(f"“{exact}” is not a semver version (x.y.z, e.g. 1.4.0 or 2.0.0-rc.1)",
+                                                  f"« {exact} » n’est pas une version semver (x.y.z, ex. 1.4.0 ou 2.0.0-rc.1)")})
                 ids = [x for x in b.get("cards") or [] if isinstance(x, str)][:100]
                 picked = [c for c in d["cards"] if c["id"] in ids]
                 busy = {x for r in d["cards"] if r.get("kind") == "release" and r["column"] != "done" and not r.get("archived")
                         for x in r.get("cards") or []}
                 if not picked:
-                    return self.send(400, {"error": "aucune carte"})
+                    return self.send(400, {"error": tr("no card", "aucune carte")})
                 for c in picked:
-                    why = ("n’est pas dans Done" if c["column"] != "done" else
-                           f"est déjà livrée ({c['release']})" if c.get("release") else
-                           "est une release" if c.get("kind") == "release" else
-                           "est marquée sans release" if c.get("norelease") else
-                           "n’a pas de projet" if not c.get("project") else
-                           "est déjà dans une release en cours" if c["id"] in busy else "")
+                    why = (tr("is not in Done", "n’est pas dans Done") if c["column"] != "done" else
+                           tr(f"is already shipped ({c['release']})", f"est déjà livrée ({c['release']})") if c.get("release") else
+                           tr("is a release", "est une release") if c.get("kind") == "release" else
+                           tr("is marked no release", "est marquée sans release") if c.get("norelease") else
+                           tr("has no project", "n’a pas de projet") if not c.get("project") else
+                           tr("is already in a release in progress", "est déjà dans une release en cours") if c["id"] in busy else "")
                     if why:
-                        return self.send(400, {"error": f"« {c['title'][:60]} » {why}"})
+                        return self.send(400, {"error": tr(f"“{c['title'][:60]}” {why}", f"« {c['title'][:60]} » {why}")})
                 projs, cur = list(dict.fromkeys(c["project"] for c in picked)), current_versions(d)
                 if exact and len(projs) > 1:
-                    return self.send(400, {"error": "une version précise ne vaut que pour un seul projet"})
+                    return self.send(400, {"error": tr("an exact version is for one project only", "une version précise ne vaut que pour un seul projet")})
                 if exact and projs[0] in cur and semver_key(exact) <= semver_key(cur[projs[0]]):
-                    return self.send(400, {"error": f"{exact} ne vient pas après {cur[projs[0]]}, la version actuelle de {projs[0]}"})
+                    return self.send(400, {"error": tr(f"{exact} does not come after {cur[projs[0]]}, the current version of {projs[0]}",
+                                                  f"{exact} ne vient pas après {cur[projs[0]]}, la version actuelle de {projs[0]}")})
                 out = []
                 for proj in projs:
                     cs = [c for c in picked if c["project"] == proj]
@@ -762,14 +773,23 @@ class H(BaseHTTPRequestHandler):
                     host = hosts.pop() if len(hosts) == 1 else ""  # the branches live on the Mac that made them
                     n = len(cs)
                     v = exact or (bumped(cur[proj], bump) if proj in cur else "")
-                    how = ("choisie à la main" if exact else f"{bump} depuis {cur[proj]}") if v else f"{bump} ({BUMPS[bump]})"
-                    details = (f"Livrer {'cette carte' if n == 1 else f'ces {n} cartes'} du projet {proj} "
-                               f"en une release. Version : {v or 'suivante'}, {how}.\n\n"
-                               + "\n".join(f"- #{c['id']} {c['title']} : branche `atelier/{c['id']}`" for c in cs)
-                               + "\n\nCette carte demande explicitement de merger ces branches dans main, de pousser, "
-                                 "de publier la release et de poser son tag sur les cartes : suis la partie "
-                                 "« Carte release » du skill board-task.")
-                    r = new_card(d, f"Release {proj}{' ' + v if v else ''} · {n} carte{'s' if n > 1 else ''}", details,
+                    if LANG[0] == "fr":
+                        how = ("choisie à la main" if exact else f"{bump} depuis {cur[proj]}") if v else f"{bump} ({BUMPS[bump]})"
+                        details = (f"Livrer {'cette carte' if n == 1 else f'ces {n} cartes'} du projet {proj} "
+                                   f"en une release. Version : {v or 'suivante'}, {how}.\n\n"
+                                   + "\n".join(f"- #{c['id']} {c['title']} : branche `atelier/{c['id']}`" for c in cs)
+                                   + "\n\nCette carte demande explicitement de merger ces branches dans main, de pousser, "
+                                     "de publier la release et de poser son tag sur les cartes : suis la partie "
+                                     "« Release card » du skill board-task.")
+                    else:
+                        how = ("picked by hand" if exact else f"{bump} from {cur[proj]}") if v else f"{bump} ({BUMPS[bump]})"
+                        details = (f"Ship {'this card' if n == 1 else f'these {n} cards'} of the project {proj} "
+                                   f"in one release. Version: {v or 'next'}, {how}.\n\n"
+                                   + "\n".join(f"- #{c['id']} {c['title']}: branch `atelier/{c['id']}`" for c in cs)
+                                   + "\n\nThis card explicitly asks to merge these branches into main, push, "
+                                     "publish the release and put its tag on the cards: follow "
+                                     "“Release card” in the board-task skill.")
+                    r = new_card(d, f"Release {proj}{' ' + v if v else ''} · {n} {tr('card', 'carte')}{'s' if n > 1 else ''}", details,
                                  proj, "todo", self.who(), host, None, None)
                     r.update(kind="release", cards=[c["id"] for c in cs], bump=bump, version=v)
                     out.append(r)
@@ -804,7 +824,7 @@ class H(BaseHTTPRequestHandler):
         if not o:
             return self.send(404, {"error": "not found"})
         if o.get("kind") == "release":
-            return self.send(400, {"error": "une carte de release ne se forke pas"})
+            return self.send(400, {"error": tr("a release card cannot be forked", "une carte de release ne se forke pas")})
         title = clean(b.get("title"), 200) or o["title"]
         details = clean(b.get("details"), 8000)
         col = b.get("column") if b.get("column") in ("backlog", "todo") else "backlog"
@@ -837,12 +857,12 @@ class H(BaseHTTPRequestHandler):
         st = mv.get("status")
         if not to:  # cancel: only before the first Mac has started packing
             if st in ("packing", "unpacking") or (st in ("ready", "failed") and mv.get("packaged")):
-                return self.send(409, {"error": "le déplacement est déjà parti : choisis une machine pour le finir"})
+                return self.send(409, {"error": tr("the move has already left: pick a machine to finish it", "le déplacement est déjà parti : choisis une machine pour le finir")})
             s.pop("move", None)
         elif to not in d["dispatchers"]:
-            return self.send(400, {"error": "machine inconnue"})
+            return self.send(400, {"error": tr("unknown machine", "machine inconnue")})
         elif st in ("packing", "unpacking"):
-            return self.send(409, {"error": "déplacement en cours"})
+            return self.send(409, {"error": tr("move in progress", "déplacement en cours")})
         elif st in ("ready", "failed") and mv.get("packaged"):  # the package is on the board: (re)send it anywhere
             c["host"] = to
             mv.update(to=to, status="ready", at=now(), error="")
@@ -850,9 +870,9 @@ class H(BaseHTTPRequestHandler):
         else:
             src = s.get("machine") or c.get("host") or ""
             if c.get("column") != "doing" or not s.get("claude_id"):
-                return self.send(400, {"error": "seule une carte en cours peut changer de machine"})
+                return self.send(400, {"error": tr("only a card in progress can change machine", "seule une carte en cours peut changer de machine")})
             if to == src:
-                return self.send(400, {"error": "la carte tourne déjà sur cette machine"})
+                return self.send(400, {"error": tr("the card already runs on this machine", "la carte tourne déjà sur cette machine")})
             s["move"] = {"to": to, "from": src, "at": now(), "by": self.who(), "status": "requested"}
         c["updated"] = now()
         save(d)
@@ -941,6 +961,9 @@ class H(BaseHTTPRequestHandler):
                 d["settings"]["max_parallel"] = max(1, min(20, int(b["max_parallel"])))
             if "close_on_done" in b:
                 d["settings"]["close_on_done"] = bool(b["close_on_done"])
+            if b.get("lang") in ("en", "fr"):  # the board's language, for every device and the dispatchers' notes
+                d["settings"]["lang"] = b["lang"]
+                LANG[0] = b["lang"]
             if isinstance(b.get("integrations"), dict) and "smalt" in b["integrations"]:
                 d["settings"]["integrations"]["smalt"] = bool(b["integrations"]["smalt"])
             if isinstance(b.get("launchers"), dict):  # {machine: launcher}; "" = automatic
@@ -957,7 +980,7 @@ class H(BaseHTTPRequestHandler):
                 for x in b["claudes"][:10]:
                     x = str(x or "").strip()
                     if not CLAUDE_CMD.fullmatch(x):
-                        return self.send(400, {"error": "commande Claude invalide : lettres, chiffres, . _ / ~ - seulement"})
+                        return self.send(400, {"error": tr("invalid Claude command: letters, digits, . _ / ~ - only", "commande Claude invalide : lettres, chiffres, . _ / ~ - seulement")})
                     if x not in cmds:
                         cmds.append(x)
                 d["settings"]["claudes"] = cmds
@@ -969,7 +992,7 @@ class H(BaseHTTPRequestHandler):
             if "model_default" in b:
                 m = str(b["model_default"] or "").strip()
                 if m and not MODEL.fullmatch(m):
-                    return self.send(400, {"error": "modèle invalide : lettres, chiffres, . _ - seulement"})
+                    return self.send(400, {"error": tr("invalid model: letters, digits, . _ - only", "modèle invalide : lettres, chiffres, . _ - seulement")})
                 d["settings"]["model_default"] = m
             cmds = d["settings"].get("claudes") or []
             if cmds and d["settings"].get("claude_default") not in cmds:

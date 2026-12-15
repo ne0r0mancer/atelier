@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
@@ -10,6 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Atelier">
 <script>try { const t = localStorage.getItem('atelier.theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch {}</script>
+<script src="i18n-fr.js"></script>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -130,7 +131,7 @@ header {
 /* Tabs (mobile) */
 .tabs { display: none; margin: 4px 16px 10px; padding: 4px; background: var(--surface-2); border-radius: 12px; gap: 2px; }
 .tab {
-  flex: 1; height: 36px; border-radius: 9px; font-size: 13px; font-weight: 600; color: var(--text-2);
+  flex: 1 1 auto; height: 36px; padding: 0 6px; border-radius: 9px; font-size: 13px; font-weight: 600; color: var(--text-2); white-space: nowrap;
   display: flex; align-items: center; justify-content: center; gap: 6px; transition: background .15s, color .15s;
 }
 .tab .n { font-family: var(--mono); font-size: 11px; color: var(--muted); }
@@ -251,6 +252,8 @@ select.chip.set { background-color: var(--accent-soft); border-color: var(--acce
 .seg { display: flex; padding: 3px; background: var(--surface-2); border-radius: 11px; gap: 2px; width: 100%; }
 .seg button { flex: 1; height: 34px; border-radius: 8px; font-size: 12.5px; font-weight: 600; color: var(--text-2); }
 .seg button.active { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
+#langSeg { width: auto; flex: none; }
+#langSeg button { padding: 0 12px; }
 .label { font-family: var(--mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 18px 0 8px; display: flex; align-items: center; gap: 8px; }
 .details {
   width: 100%; min-height: 84px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface);
@@ -929,45 +932,45 @@ try { const q = new URLSearchParams(location.search); let s = q.has('skin') ? q.
 </head>
 <body>
 <header>
-  <div class="brand"><img src="icon.svg" alt="" class="mark"><span class="logo">Atelier</span><span class="tagline">les agents au travail</span></div>
+  <div class="brand"><img src="icon.svg" alt="" class="mark"><span class="logo">Atelier</span><span class="tagline">agents at work</span></div>
   <span class="status" id="status"><span class="dot" id="sdot"></span><span id="stext">…</span></span>
-  <div class="qfield" id="qField"><button id="qOpen" aria-label="Filtrer les cartes" title="Filtrer les cartes (⌘K)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button><input id="qIn" type="search" placeholder="Filtrer les cartes…" autocomplete="off" spellcheck="false" aria-label="Filtrer les cartes"><span class="n" id="qCount"></span><button class="x" id="qClear" aria-label="Effacer" hidden><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <button class="pause" id="projBtn" title="Vue d’ensemble des projets"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg><span>Projets</span></button>
-  <button class="pause theme" id="gear" aria-label="Réglages" title="Réglages"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
-  <button class="pause theme" id="histHead" aria-label="Historique" title="Historique : les cartes ajoutées et modifiées, dans l’ordre"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg></button>
+  <div class="qfield" id="qField"><button id="qOpen" aria-label="Filter cards" title="Filter cards (⌘K)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button><input id="qIn" type="search" placeholder="Filter cards…" autocomplete="off" spellcheck="false" aria-label="Filter cards"><span class="n" id="qCount"></span><button class="x" id="qClear" aria-label="Clear" hidden><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <button class="pause" id="projBtn" title="Overview of every project"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg><span>Projects</span></button>
+  <button class="pause theme" id="gear" aria-label="Settings" title="Settings"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  <button class="pause theme" id="histHead" aria-label="History" title="History: the cards added and changed, in order"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg></button>
   <button class="pause theme" id="archHead" aria-label="Archives" title="Archives"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 13h4"/></svg></button>
-  <button class="pause theme" id="theme" aria-label="Changer de thème"></button>
-  <button class="pause" id="pause" title="Mettre en pause : plus aucune nouvelle session ne démarre"></button>
-  <button class="ver" id="ver" title="Version du board (voir les nouveautés)" hidden></button>
+  <button class="pause theme" id="theme" aria-label="Change theme"></button>
+  <button class="pause" id="pause" title="Pause: no new session starts"></button>
+  <button class="ver" id="ver" title="Board version (see what’s new)" hidden></button>
 </header>
-<div class="alert upd" id="upd"><span id="updText"></span><a id="updNotes" target="_blank" rel="noopener">Nouveautés</a><button id="updGo">Mettre à jour</button></div>
+<div class="alert upd" id="upd"><span id="updText"></span><a id="updNotes" target="_blank" rel="noopener">What’s new</a><button id="updGo">Update</button></div>
 <div class="alert login" id="login"><span>●</span><span id="loginText"></span></div>
-<div class="alert" id="alert"><span>●</span><span id="alertText"></span><button id="alertGo">Voir</button></div>
-<div class="pins" id="pins" hidden aria-label="Cartes épinglées"></div>
+<div class="alert" id="alert"><span>●</span><span id="alertText"></span><button id="alertGo">Show</button></div>
+<div class="pins" id="pins" hidden aria-label="Pinned cards"></div>
 <div class="scope" id="scope" hidden></div>
 <div class="filters" id="filters"></div>
 <nav class="tabs" id="tabs"></nav>
 <main id="board"></main>
-<section class="projects" id="projects" aria-label="Projets"></section>
+<section class="projects" id="projects" aria-label="Projects"></section>
 
 <form class="composer" id="composer" autocomplete="off">
   <div class="composer-row">
-    <button type="button" class="clip" id="qaClip" aria-label="Joindre un fichier" title="Joindre un fichier"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.4 11.1-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg></button>
-    <textarea id="qa" rows="1" placeholder="Une idée, une tâche… #libellé" enterkeyhint="send"></textarea>
-    <button class="send" id="qaSend" type="submit" disabled aria-label="Ajouter">
+    <button type="button" class="clip" id="qaClip" aria-label="Attach a file" title="Attach a file"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.4 11.1-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg></button>
+    <textarea id="qa" rows="1" placeholder="An idea, a task… #label" enterkeyhint="send"></textarea>
+    <button class="send" id="qaSend" type="submit" disabled aria-label="Add">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
     </button>
   </div>
   <div class="composer-opts">
-    <select class="chip" id="qaProject" aria-label="Projet"></select>
+    <select class="chip" id="qaProject" aria-label="Project"></select>
     <select class="chip" id="qaHost" aria-label="Machine" hidden></select>
-    <select class="chip" id="qaClaude" aria-label="Commande Claude" title="Commande Claude" hidden></select>
-    <select class="chip" id="qaModel" aria-label="Modèle" title="Modèle Claude de la carte"></select>
-    <select class="chip" id="qaLabel" aria-label="Libellé"></select>
-    <button type="button" class="chip" id="qaTodo">Lancer tout de suite</button>
+    <select class="chip" id="qaClaude" aria-label="Claude command" title="Claude command" hidden></select>
+    <select class="chip" id="qaModel" aria-label="Model" title="The card’s Claude model"></select>
+    <select class="chip" id="qaLabel" aria-label="Label"></select>
+    <button type="button" class="chip" id="qaTodo">Start right away</button>
   </div>
   <div class="qa-files" id="qaFiles"></div>
-  <div class="dropzone" id="qaDrop" role="button" tabindex="0"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.4 11.1-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg><span><b>Glisse des fichiers ici</b>, colle une capture, ou <span class="alt">choisis</span><span class="desk-only"> · <span class="alt" id="qaPickDir">un dossier</span></span></span></div>
+  <div class="dropzone" id="qaDrop" role="button" tabindex="0"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.4 11.1-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg><span><b>Drop files here</b>, paste a screenshot, or <span class="alt">browse</span><span class="desk-only"> · <span class="alt" id="qaPickDir">a folder</span></span></span></div>
   <input type="file" id="qaFileIn" multiple hidden>
   <input type="file" id="qaDirIn" webkitdirectory hidden>
 </form>
@@ -975,62 +978,62 @@ try { const q = new URLSearchParams(location.search); let s = q.has('skin') ? q.
 <div class="scrim" id="scrim"></div>
 <div class="dv" id="dv" hidden role="dialog" aria-modal="true" aria-labelledby="dvName">
   <div class="dv-top"><span class="dv-ico" id="dvIco"></span><span class="dv-name"><b id="dvName"></b><small id="dvMeta"></small></span>
-    <a class="dv-btn" id="dvOpen" target="_blank" rel="noopener" title="Ouvrir dans un nouvel onglet" aria-label="Ouvrir dans un nouvel onglet"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
-    <a class="dv-btn" id="dvDl" title="Télécharger" aria-label="Télécharger"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
-    <button class="dv-btn" id="dvClose" title="Fermer (Échap)" aria-label="Fermer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <a class="dv-btn" id="dvOpen" target="_blank" rel="noopener" title="Open in a new tab" aria-label="Open in a new tab"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
+    <a class="dv-btn" id="dvDl" title="Download" aria-label="Download"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+    <button class="dv-btn" id="dvClose" title="Close (Esc)" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div class="dv-body" id="dvBody"></div>
 </div>
-<div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Photos de la carte">
+<div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Card photos">
   <div class="lb-track" id="lbTrack"></div>
   <div class="lb-top"><span class="lb-count" id="lbCount"></span><span class="lb-name" id="lbName"></span>
-    <a class="lb-btn" id="lbOpen" title="Télécharger" aria-label="Télécharger"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
-    <button class="lb-btn" id="lbClose" title="Fermer (Échap)" aria-label="Fermer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-  <button class="lb-nav prev" id="lbPrev" title="Précédente (←)" aria-label="Photo précédente"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></button>
-  <button class="lb-nav next" id="lbNext" title="Suivante (→)" aria-label="Photo suivante"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
+    <a class="lb-btn" id="lbOpen" title="Download" aria-label="Download"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+    <button class="lb-btn" id="lbClose" title="Close (Esc)" aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <button class="lb-nav prev" id="lbPrev" title="Previous (←)" aria-label="Previous photo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></button>
+  <button class="lb-nav next" id="lbNext" title="Next (→)" aria-label="Next photo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
 </div>
 <aside class="sheet" id="sheet" aria-hidden="true">
   <div class="sheet-head">
-    <button type="button" class="id" id="sId" title="Copier le lien de la carte" aria-label="Copier le lien de la carte"></button>
+    <button type="button" class="id" id="sId" title="Copy the card’s link" aria-label="Copy the card’s link"></button>
     <span style="margin-left:auto"></span>
-    <button class="archive-btn" id="sFork" title="Forker : une nouvelle carte qui part de celle-ci, avec son historique"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><path d="M18 9v2c0 .6-.4 1-1 1H7c-.6 0-1-.4-1-1V9"/><path d="M12 12v3"/></svg><span>Forker</span></button>
-    <button class="archive-btn" id="sPinCard" title="Épingler : la carte reste en vue en haut du board"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg><span>Épingler</span></button>
-    <button class="archive-btn" id="sArch"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 13h4"/></svg><span>Archiver</span></button>
-    <button class="danger" id="sDel">Supprimer</button>
-    <button class="icon-btn" id="sClose" aria-label="Fermer">
+    <button class="archive-btn" id="sFork" title="Fork: a new card that starts from this one, with its history"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><path d="M18 9v2c0 .6-.4 1-1 1H7c-.6 0-1-.4-1-1V9"/><path d="M12 12v3"/></svg><span>Fork</span></button>
+    <button class="archive-btn" id="sPinCard" title="Pin: the card stays in view at the top of the board"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg><span>Pin</span></button>
+    <button class="archive-btn" id="sArch"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 13h4"/></svg><span>Archive</span></button>
+    <button class="danger" id="sDel">Delete</button>
+    <button class="icon-btn" id="sClose" aria-label="Close">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
     </button>
   </div>
   <div class="sheet-body" id="sBody">
-    <input class="name-input" id="sName" placeholder="Nom court…" maxlength="60" autocomplete="off" aria-label="Nom court de la carte" hidden>
+    <input class="name-input" id="sName" placeholder="Short name…" maxlength="60" autocomplete="off" aria-label="The card’s short name" hidden>
     <textarea class="title-input" id="sTitle" rows="1"></textarea>
     <div class="labels" id="sLabels"></div>
     <div class="forkline" id="sForkLine"></div>
     <datalist id="allLabels"></datalist>
     <div class="row" style="margin-top:4px">
-      <select class="chip" id="sProject" aria-label="Projet"></select>
+      <select class="chip" id="sProject" aria-label="Project"></select>
       <select class="chip" id="sHost" aria-label="Machine" hidden></select>
-      <select class="chip" id="sClaude" aria-label="Commande Claude" title="Commande Claude" hidden></select>
-      <select class="chip" id="sModel" aria-label="Modèle" title="Modèle Claude de la carte (au prochain lancement de sa session)"></select>
+      <select class="chip" id="sClaude" aria-label="Claude command" title="Claude command" hidden></select>
+      <select class="chip" id="sModel" aria-label="Model" title="The card’s Claude model (from the next start of its session)"></select>
       <span class="pill" id="sState"></span>
-      <button class="chip remote" id="sTalk" type="button" hidden>🎙 Parler</button>
-      <a class="chip remote" id="sRemote" target="_blank" rel="noopener" hidden>Ouvrir dans Claude ↗</a>
+      <button class="chip remote" id="sTalk" type="button" hidden>🎙 Talk</button>
+      <a class="chip remote" id="sRemote" target="_blank" rel="noopener" hidden>Open in Claude ↗</a>
     </div>
     <div class="steps" id="sSteps"></div>
     <details class="live" id="sLive">
-      <summary class="label"><span class="chev">›</span> Terminal en direct <span id="sTailAt"></span><button class="pin" id="sPin" type="button" title="Épingler en haut">📌</button></summary>
-      <div class="term-wrap"><div class="term" id="sTail"></div><button class="copy" data-copy-el="sTail" aria-label="Copier"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div>
-      <div class="resume" id="sResume" hidden><code id="sResumeCmd"></code><button class="copy" data-copy-el="sResumeCmd" aria-label="Copier la commande"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div>
+      <summary class="label"><span class="chev">›</span> Live terminal <span id="sTailAt"></span><button class="pin" id="sPin" type="button" title="Pin at the top">📌</button></summary>
+      <div class="term-wrap"><div class="term" id="sTail"></div><button class="copy" data-copy-el="sTail" aria-label="Copy"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div>
+      <div class="resume" id="sResume" hidden><code id="sResumeCmd"></code><button class="copy" data-copy-el="sResumeCmd" aria-label="Copy the command"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div>
     </details>
     <div class="seg" id="sCols"></div>
-    <div class="label">Détails <button class="copy" data-copy-card="1" style="position:static;margin-left:auto" aria-label="Copier la tâche"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div>
-    <div class="details details-view" id="sDetailsView" title="Toucher pour modifier"></div>
-    <textarea class="details" id="sDetails" placeholder="Contexte, liens, critères de fin… L'agent lit tout ça avant de commencer."></textarea>
-    <div class="label">Pièces jointes <span id="sFilesN"></span></div>
+    <div class="label">Details <button class="copy" data-copy-card="1" style="position:static;margin-left:auto" aria-label="Copy the task"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div>
+    <div class="details details-view" id="sDetailsView" title="Tap to edit"></div>
+    <textarea class="details" id="sDetails" placeholder="Context, links, what done looks like… The agent reads all of it before it starts."></textarea>
+    <div class="label">Attachments <span id="sFilesN"></span></div>
     <div class="att" id="sFiles"></div>
-    <div class="dropzone" id="sDrop" role="button" tabindex="0"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.4 11.1-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg><span><b>Glisse des fichiers ici</b>, colle une capture, ou <span class="alt">choisis</span><span class="desk-only"> · <span class="alt" id="sPickDir">un dossier</span></span></span></div>
+    <div class="dropzone" id="sDrop" role="button" tabindex="0"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.4 11.1-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg><span><b>Drop files here</b>, paste a screenshot, or <span class="alt">browse</span><span class="desk-only"> · <span class="alt" id="sPickDir">a folder</span></span></span></div>
     <input type="file" id="sFileIn" multiple hidden>
     <input type="file" id="sDirIn" webkitdirectory hidden>
-    <div class="label">Fil</div>
+    <div class="label">Thread</div>
     <div class="timeline" id="sTimeline"></div>
   </div>
   <form class="reply" id="reply" autocomplete="off">
@@ -1039,10 +1042,10 @@ try { const q = new URLSearchParams(location.search); let s = q.has('skin') ? q.
     <div class="reply-hint" id="replyHint"></div>
     <div class="qa-files" id="rFiles"></div>
     <div class="composer-row">
-      <button type="button" class="clip" id="rClip" aria-label="Joindre un fichier au message" title="Joindre un fichier au message"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.4 11.1-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg></button>
-      <textarea id="rText" rows="1" placeholder="Ton retour…" enterkeyhint="send"></textarea>
+      <button type="button" class="clip" id="rClip" aria-label="Attach a file to the message" title="Attach a file to the message"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.4 11.1-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg></button>
+      <textarea id="rText" rows="1" placeholder="Your feedback…" enterkeyhint="send"></textarea>
       <input type="file" id="rFileIn" multiple hidden>
-      <button class="send" id="rSend" type="submit" disabled aria-label="Envoyer">
+      <button class="send" id="rSend" type="submit" disabled aria-label="Send">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
       </button>
     </div>
@@ -1050,89 +1053,109 @@ try { const q = new URLSearchParams(location.search); let s = q.has('skin') ? q.
 </aside>
 <aside class="sheet archives" id="arch" aria-hidden="true">
   <div class="sheet-head"><h2>Archives</h2><span style="margin-left:auto"></span>
-    <button class="icon-btn" id="archClose" aria-label="Fermer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <div class="sheet-body"><input class="search" id="archQ" type="search" placeholder="Chercher dans les archives…"><div class="list" id="archList"></div></div>
+    <button class="icon-btn" id="archClose" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="sheet-body"><input class="search" id="archQ" type="search" placeholder="Search the archives…"><div class="list" id="archList"></div></div>
 </aside>
 <aside class="sheet archives hist" id="hist" aria-hidden="true">
-  <div class="sheet-head"><h2>Historique</h2><span style="margin-left:auto"></span>
-    <button class="icon-btn" id="histClose" aria-label="Fermer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <div class="sheet-body"><div class="hist-bar"><div class="seg" id="histSeg" role="group" aria-label="Événements"><button data-hist="all">Tout</button><button data-hist="add">Ajouts</button></div><span class="hist-n" id="histN"></span></div>
-    <input class="search" id="histQ" type="search" placeholder="Filtrer par carte ou projet…"><div id="histList"></div></div>
+  <div class="sheet-head"><h2>History</h2><span style="margin-left:auto"></span>
+    <button class="icon-btn" id="histClose" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="sheet-body"><div class="hist-bar"><div class="seg" id="histSeg" role="group" aria-label="Events"><button data-hist="all">All</button><button data-hist="add">Added</button></div><span class="hist-n" id="histN"></span></div>
+    <input class="search" id="histQ" type="search" placeholder="Filter by card or project…"><div id="histList"></div></div>
 </aside>
-<div class="tagpop projpop forkpop" id="forkpop" hidden><div class="hd">Forker : une nouvelle carte avec l’historique de celle-ci</div><textarea id="fkIn" placeholder="Que doit faire la nouvelle carte ?" aria-label="Tâche de la nouvelle carte" enterkeyhint="go"></textarea><div class="hint" id="fkHint"></div><div class="fkgo"><button id="fkBacklog" type="button">En Backlog</button><button class="ok" id="fkTodo" type="button">Lancer (To do)</button></div></div>
-<div class="tagpop projpop" id="projpop" hidden><div class="hd">Renommer le projet</div><div class="row"><input id="ppIn" aria-label="Nom du projet" enterkeyhint="done" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="ok" id="ppOk">OK</button></div><div class="hint" id="ppHint"></div><button class="rm" id="ppDel">Supprimer le projet</button></div>
-<div class="tagpop" id="movepop" hidden><div id="moveGo"></div><input id="moveIn" placeholder="Déplacer vers le projet…" enterkeyhint="done"><div class="list" id="moveList"></div></div>
-<div class="tagpop" id="tagpop" hidden><input id="tagIn" placeholder="Nouveau libellé…" enterkeyhint="done"><div class="list" id="tagList"></div></div>
+<div class="tagpop projpop forkpop" id="forkpop" hidden><div class="hd">Fork: a new card with this one’s history</div><textarea id="fkIn" placeholder="What should the new card do?" aria-label="The new card’s task" enterkeyhint="go"></textarea><div class="hint" id="fkHint"></div><div class="fkgo"><button id="fkBacklog" type="button">To Backlog</button><button class="ok" id="fkTodo" type="button">Start (To do)</button></div></div>
+<div class="tagpop projpop" id="projpop" hidden><div class="hd">Rename the project</div><div class="row"><input id="ppIn" aria-label="Project name" enterkeyhint="done" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="ok" id="ppOk">OK</button></div><div class="hint" id="ppHint"></div><button class="rm" id="ppDel">Delete the project</button></div>
+<div class="tagpop" id="movepop" hidden><div id="moveGo"></div><input id="moveIn" placeholder="Move to project…" enterkeyhint="done"><div class="list" id="moveList"></div></div>
+<div class="tagpop" id="tagpop" hidden><input id="tagIn" placeholder="New label…" enterkeyhint="done"><div class="list" id="tagList"></div></div>
 <aside class="sheet archives" id="settings" aria-hidden="true">
-  <div class="sheet-head"><h2 style="font-family:var(--serif);font-weight:400;font-size:28px">Réglages</h2><span style="margin-left:auto"></span>
-    <button class="icon-btn" id="setClose" aria-label="Fermer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="sheet-head"><h2 style="font-family:var(--serif);font-weight:400;font-size:28px">Settings</h2><span style="margin-left:auto"></span>
+    <button class="icon-btn" id="setClose" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="sheet-body">
-    <div class="label">Apparence</div>
-    <p class="set-help">Thème du board. <b>Système</b> suit le réglage clair / sombre de l’appareil et change avec lui. Le bouton ◐ ☀ ☾ en haut passe de l’un à l’autre.</p>
-    <div class="seg" id="themeSeg"><button data-theme-mode="system">Système</button><button data-theme-mode="light">Clair</button><button data-theme-mode="dark">Sombre</button></div>
+    <div class="label">Appearance</div>
+    <p class="set-help">The board’s theme. <b>System</b> follows the device’s light / dark setting and changes with it. The ◐ ☀ ☾ button at the top goes from one to the next.</p>
+    <div class="seg" id="themeSeg"><button data-theme-mode="system">System</button><button data-theme-mode="light">Light</button><button data-theme-mode="dark">Dark</button></div>
+    <div class="set-row"><div><b>Language</b><small>of the board, on every device</small></div>
+      <div class="seg" id="langSeg"><button data-lang="en" lang="en">English</button><button data-lang="fr" lang="fr">Français</button></div></div>
     <div class="label">Agents</div>
-    <div class="set-row"><div><b>Agents en parallèle</b><small>par machine, au maximum</small></div>
+    <div class="set-row"><div><b>Parallel agents</b><small>at most, per machine</small></div>
       <div class="stepper"><button data-mp="-1">−</button><span id="mpVal"></span><button data-mp="1">+</button></div></div>
-    <div class="set-row"><div><b>Pause</b><small>plus aucune nouvelle session ne démarre</small></div><button class="switch" id="setPause" role="switch"></button></div>
-    <div class="set-row"><div><b>Fermer la session à la fin</b><small>quand une carte passe en Done, son onglet Claude se ferme. Écrire sur la carte rouvre la même conversation.</small></div><button class="switch" id="setCloseDone" role="switch"></button></div>
+    <div class="set-row"><div><b>Pause</b><small>no new session starts</small></div><button class="switch" id="setPause" role="switch"></button></div>
+    <div class="set-row"><div><b>Close the session when done</b><small>when a card moves to Done, its Claude tab closes. Writing on the card reopens the same conversation.</small></div><button class="switch" id="setCloseDone" role="switch"></button></div>
     <div class="label">Claude</div>
-    <p class="set-help">La commande qui lance Claude Code pour une carte : <code>claude</code>, ou <code>claude-2</code> pour un autre compte, un alias de ton <code>~/.zshrc</code>, un chemin. Avec plusieurs commandes, tu choisis laquelle en créant la carte ; sinon c’est celle par défaut.</p>
+    <p class="set-help">The command that starts Claude Code for a card: <code>claude</code>, or <code>claude-2</code> for another account, an alias from your <code>~/.zshrc</code>, a path. With several commands, you pick one when you create the card; otherwise it’s the default one.</p>
     <div id="claudesList"></div>
-    <form class="set-row" id="claudeAdd"><input id="claudeNew" placeholder="Ajouter une commande, ex. claude-2" spellcheck="false" autocapitalize="off" autocomplete="off" maxlength="80"
-      style="flex:1;min-width:0;border:0;background:transparent;color:var(--text);font:14px var(--mono);outline:none"><button class="chip" type="submit">Ajouter</button></form>
-    <div class="set-row"><div><b>Modèle par défaut</b><small>celui des sessions des cartes, sauf si une carte en choisit un autre (à sa création ou dans sa fiche)</small></div>
-      <select class="chip" id="setModel" aria-label="Modèle par défaut"></select></div>
-    <form class="set-row" id="modelOther" hidden><input id="modelNew" placeholder="Nom du modèle, ex. claude-opus-5-5" spellcheck="false" autocapitalize="off" autocomplete="off" maxlength="60"
+    <form class="set-row" id="claudeAdd"><input id="claudeNew" placeholder="Add a command, e.g. claude-2" spellcheck="false" autocapitalize="off" autocomplete="off" maxlength="80"
+      style="flex:1;min-width:0;border:0;background:transparent;color:var(--text);font:14px var(--mono);outline:none"><button class="chip" type="submit">Add</button></form>
+    <div class="set-row"><div><b>Default model</b><small>the one cards’ sessions use, unless a card picks another (when it is created or in its sheet)</small></div>
+      <select class="chip" id="setModel" aria-label="Default model"></select></div>
+    <form class="set-row" id="modelOther" hidden><input id="modelNew" placeholder="Model name, e.g. claude-opus-5-5" spellcheck="false" autocapitalize="off" autocomplete="off" maxlength="60"
       style="flex:1;min-width:0;border:0;background:transparent;color:var(--text);font:14px var(--mono);outline:none"><button class="chip" type="submit">OK</button></form>
     <div class="label">Machines <small id="boardVer" style="font-weight:400;opacity:.7"></small></div>
-    <div class="set-row"><div><b id="verNow">Atelier</b><small id="verInfo"></small></div><button class="chip" id="verCheck">Vérifier les mises à jour</button></div>
-    <p class="set-help">Les Mac où les agents travaillent. Une machine en vert est connectée : il n’y a rien à faire. Le menu à droite choisit où s’ouvrent ses sessions : un onglet agterm, une fenêtre Terminal ou iTerm, ou en fond sans fenêtre (tmux). Pour qu’un autre Mac prenne aussi des cartes, utilise « Connecter une machine ».</p>
+    <div class="set-row"><div><b id="verNow">Atelier</b><small id="verInfo"></small></div><button class="chip" id="verCheck">Check for updates</button></div>
+    <p class="set-help">The Macs where agents work. A machine in green is connected: there is nothing to do. The menu on the right picks where its sessions open: an agterm tab, a Terminal or iTerm window, or in the background with no window (tmux). For another Mac to take cards too, use “Connect a machine”.</p>
     <div id="machinesList"></div>
-    <details class="connect"><summary class="set-row" style="cursor:pointer"><div><b>Connecter une machine</b><small>Pour que des agents tournent aussi sur un autre Mac</small></div><span class="chev2">›</span></summary>
+    <details class="connect"><summary class="set-row" style="cursor:pointer"><div><b>Connect a machine</b><small>To run agents on another Mac too</small></div><span class="chev2">›</span></summary>
       <div class="connect-body">
         <p id="connectIntro"></p>
-        <div class="resume"><code id="connectCmd"></code><button class="copy" data-copy-el="connectCmd" aria-label="Copier"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div>
+        <div class="resume"><code id="connectCmd"></code><button class="copy" data-copy-el="connectCmd" aria-label="Copy"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div>
         <p id="connectAfter"></p>
       </div>
     </details>
-    <div class="label">Sauvegardes</div>
-    <p class="set-help">Le board est un fichier SQLite sur la machine qui l’héberge. Activée, la sauvegarde en copie l’état complet dans un dossier de cette machine, et ne garde que les dernières copies.</p>
-    <div class="set-row"><div><b>Sauvegarde automatique</b><small id="bkSum"></small></div><button class="switch" id="setBk" role="switch"></button></div>
+    <div class="label">Backups</div>
+    <p class="set-help">The board is a SQLite file on the machine that hosts it. When on, the backup copies its whole state into a folder on that machine, and keeps only the latest copies.</p>
+    <div class="set-row"><div><b>Automatic backup</b><small id="bkSum"></small></div><button class="switch" id="setBk" role="switch"></button></div>
     <div class="bk-opts" id="bkOpts">
-      <div class="seg" id="bkEvery"><button data-every="day">Chaque jour</button><button data-every="week">Chaque semaine</button></div>
-      <div class="set-row" style="display:block"><b>Dossier</b><small>Chemin sur la machine du board. Vide : le dossier par défaut.</small>
+      <div class="seg" id="bkEvery"><button data-every="day">Every day</button><button data-every="week">Every week</button></div>
+      <div class="set-row" style="display:block"><b>Folder</b><small>A path on the board’s machine. Empty: the default folder.</small>
         <input class="bk-dir" id="bkDir" spellcheck="false" autocapitalize="off" autocorrect="off" enterkeyhint="done"></div>
-      <div class="set-row"><div><b>Copies gardées</b><small>les plus anciennes sont effacées</small></div>
+      <div class="set-row"><div><b>Copies kept</b><small>the oldest are deleted</small></div>
         <div class="stepper"><button data-keep="-1">−</button><span id="bkKeep"></span><button data-keep="1">+</button></div></div>
     </div>
     <p class="bk-status" id="bkStatus"></p>
-    <button class="bk-now" id="bkNow">Sauvegarder maintenant</button>
-    <div class="label">Intégrations</div>
+    <button class="bk-now" id="bkNow">Back up now</button>
+    <div class="label">Integrations</div>
     <div id="intg"></div>
-    <div class="label">À propos</div>
-    <button class="set-row news-open" id="newsOpen"><div><b>Nouveautés</b><small id="newsSum">ce qui a changé à chaque version</small></div><span class="chev2">›</span></button>
+    <div class="label">About</div>
+    <button class="set-row news-open" id="newsOpen"><div><b>What’s new</b><small id="newsSum">what changed in each version</small></div><span class="chev2">›</span></button>
   </div>
 </aside>
 <aside class="sheet archives" id="news" aria-hidden="true">
-  <div class="sheet-head"><button class="icon-btn" id="newsClose" aria-label="Retour aux réglages" title="Réglages"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><h2>Nouveautés</h2></div>
-  <div class="sheet-body"><div id="newsList"><p class="news-empty">Chargement…</p></div></div>
+  <div class="sheet-head"><button class="icon-btn" id="newsClose" aria-label="Back to settings" title="Settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><h2>What’s new</h2></div>
+  <div class="sheet-body"><div id="newsList"><p class="news-empty">Loading…</p></div></div>
 </aside>
 <div class="toast" id="toast"></div>
 <div class="selbar" id="selbar" hidden>
   <div class="sel-txt" id="selTxt"></div>
   <div class="sel-bump" id="selBump" hidden><button data-bump="patch">patch</button><button data-bump="minor">minor</button><button data-bump="major">major</button></div>
   <input class="sel-ver" id="selVer" hidden placeholder="x.y.z" spellcheck="false" autocapitalize="off" autocomplete="off" inputmode="decimal" aria-label="Version" enterkeyhint="go">
-  <button class="sel-sec" id="selArch">Archiver</button>
-  <button class="sel-sec" id="selNo" title="Rien à livrer : la carte n’est plus proposée pour une release">Sans release</button>
-  <button class="sel-go" id="selShip">Livrer</button>
-  <button class="sel-x" id="selX" aria-label="Annuler">×</button>
+  <button class="sel-sec" id="selArch">Archive</button>
+  <button class="sel-sec" id="selNo" title="Nothing to ship: the card is no longer offered for a release">No release</button>
+  <button class="sel-go" id="selShip">Ship</button>
+  <button class="sel-x" id="selX" aria-label="Cancel">×</button>
 </div>
 
 <script>
+// The board's language: English, or French (Settings › Language, kept by the board for every device).
+// T`text ${x}` and T('text {0}', x) give a text in it: the English one is its key in FR (i18n-fr.js).
+const LANG = (() => { try { return localStorage.getItem('atelier.lang') === 'fr' ? 'fr' : 'en'; } catch { return 'en'; } })();
+const LOCALE = LANG === 'fr' ? 'fr-FR' : 'en-US';
+const L10N = LANG === 'fr' && window.FR || {};
+function T(s, ...v) {
+  const k = typeof s === 'string' ? s : s.reduce((a, x, i) => a + '{' + (i - 1) + '}' + x);
+  return (L10N[k] ?? k).replace(/\{(\d+)\}/g, (m, i) => v[i] ?? '');
+}
+const pl = (n, one, many) => (LANG === 'fr' ? n > 1 : n !== 1) ? many : one;  // French: 0 and 1 are singular
+document.documentElement.lang = LANG;
+if (LANG === 'fr') {  // the page's markup is written in English: its texts and labels, in French
+  const tr = t => { const k = t.trim(); return k && L10N[k] ? t.replace(k, L10N[k]) : t; };
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (w.nextNode()) if (!w.currentNode.parentNode.closest('script, style')) w.currentNode.nodeValue = tr(w.currentNode.nodeValue);
+  document.querySelectorAll('[title], [placeholder], [aria-label]').forEach(el =>
+    ['title', 'placeholder', 'aria-label'].forEach(a => el.hasAttribute(a) && el.setAttribute(a, tr(el.getAttribute(a)))));
+}
 const COLS = [
-  { id: 'backlog', name: 'Backlog', hint: 'les idées' },
-  { id: 'todo', name: 'To do', hint: 'file d’attente' },
-  { id: 'doing', name: 'En cours', hint: 'les agents bossent' },
+  { id: 'backlog', name: 'Backlog', hint: T('ideas') },
+  { id: 'todo', name: 'To do', hint: T('the queue') },
+  { id: 'doing', name: T('In progress'), hint: T('agents on it') },
   { id: 'done', name: 'Done', hint: '' },
 ];
 const $ = id => document.getElementById(id);
@@ -1160,13 +1183,13 @@ function viewProject() {
 function qaProjectNow() { const v = viewProject(); return scopePick && scopePick.on === v ? scopePick.p : v; }
 function qaHint() {  // the composer says where the card will go
   const p = $('qaProject').value;
-  $('qa').placeholder = p ? `Une tâche pour ${p}… #libellé` : 'Une idée, une tâche (sans projet)… #libellé';
+  $('qa').placeholder = p ? T`A task for ${p}… #label` : T('A task, no project… #label');
   $('qaProject').classList.toggle('set', !!p);
 }
 let filt = (() => { try { return JSON.parse(localStorage.getItem('atelier.filter') || '[]'); } catch { return []; } })();
 let doneF = store.get('atelier.done', 'no');  // Done column: 'no' not released (default), 'rel' released, '' all
 const isReleased = c => !!c.release || c.kind === 'release';
-const DONE_F = [['no', 'Non livrées'], ['rel', 'Livrées'], ['', 'Tout']];
+const DONE_F = [['no', T('Not shipped')], ['rel', T('Shipped')], ['', T('All')]];
 const doneOk = c => !doneF || (doneF === 'rel') === isReleased(c);
 let openId = null, todoNow = false, dragId = null, firstPaint = true, prevCol = {}, lastSig = '';
 
@@ -1179,12 +1202,12 @@ function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add(
 function ago(ts) {
   if (!ts) return '';
   const s = Math.max(0, Date.now() / 1000 - ts);
-  if (s < 60) return 'à l’instant';
+  if (s < 60) return T('just now');
   if (s < 3600) return Math.floor(s / 60) + ' min';
   if (s < 86400) return Math.floor(s / 3600) + ' h';
-  return Math.floor(s / 86400) + ' j';
+  return Math.floor(s / 86400) + T(' d');
 }
-function clock(ts) { const d = new Date(ts * 1000), t = d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); return d.toDateString() === new Date().toDateString() ? t : d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) + ' ' + t; }
+function clock(ts) { const d = new Date(ts * 1000), t = d.toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit' }); return d.toDateString() === new Date().toDateString() ? t : d.toLocaleDateString(LOCALE, { day: 'numeric', month: 'short' }) + ' ' + t; }
 function md(t) {
   const link = h => h.replace(/(^|[\s(>])(https?:\/\/[^\s<"'`]+?)(?=[.,;:!?)\]]*(?:\s|<|$))/g, (m, pre, url) => {
     try { const u = new URL(url.replace(/&amp;/g, '&')); if (!/^https?:$/.test(u.protocol)) return m; } catch { return m; }
@@ -1217,7 +1240,7 @@ const loginWait = c => live(c) && !!c.session.auth_out;  // on Claude's login sc
 const working = c => live(c) && !c.needs_you && !loginWait(c) && (c.session.status === 'starting' || !!c.session.now?.busy);
 const idle = c => live(c) && !c.needs_you && !working(c);
 const EQ = '<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>';
-const nAgents = n => `${n} au travail`;
+const nAgents = n => T`${n} working`;
 const lastAgent = c => [...(c.comments || [])].reverse().find(m => m.agent);
 
 // Done reads newest first by when the card reached its state: the release date for a shipped card, else
@@ -1231,8 +1254,8 @@ function order(list, col) {  // pinned cards first, in the order they were pinne
 }
 // The time a card shows: in Done, the date it is sorted by (livrée / terminée), elsewhere its last change.
 function cardWhen(c) {
-  if (c.column !== 'done') return `<span title="Modifiée ${clock(c.updated)}">${ago(c.updated)}</span>`;
-  return `<span title="${c.released ? 'Livrée' : 'Terminée'} ${clock(doneKey(c))}">${ago(doneKey(c))}</span>`;
+  if (c.column !== 'done') return `<span title="${T`Changed ${clock(c.updated)}`}">${ago(c.updated)}</span>`;
+  return `<span title="${c.released ? T('Released') : T('Finished')} ${clock(doneKey(c))}">${ago(doneKey(c))}</span>`;
 }
 
 // Machines register themselves (each dispatcher's heartbeat). With only one, nothing about machines shows.
@@ -1246,27 +1269,27 @@ function renderUpdate() {  // a newer release: one click updates every Mac (thei
   const busy = show && S.settings.update_at && Date.now() / 1000 - S.settings.update_at < 300;
   $('upd').classList.toggle('show', show);
   if (!show) return;
-  $('updText').textContent = busy ? `Mise à jour vers Atelier ${l} sur tous les Mac… la page se recharge toute seule.` : `Atelier ${l} est disponible (ici : ${v}).`;
+  $('updText').textContent = busy ? T`Updating every Mac to Atelier ${l}… the page reloads by itself.` : T`Atelier ${l} is available (here: ${v}).`;
   $('updGo').hidden = !!busy;
   $('updNotes').href = (S.releases || 'https://github.com/ne0r0mancer/atelier/releases') + '/tag/v' + l;
 }
-$('updGo').onclick = async () => { $('updGo').hidden = true; try { S.settings = await api('POST', 'update'); toast('Mise à jour lancée sur tous les Mac'); } catch (e) { toast('Échec : ' + e.message); } renderUpdate(); };
+$('updGo').onclick = async () => { $('updGo').hidden = true; try { S.settings = await api('POST', 'update'); toast(T('Update started on every Mac')); } catch (e) { toast(T('Failed: ') + e.message); } renderUpdate(); };
 function renderVersion(err) {  // Réglages > Machines: this board's version, the latest release, when it was checked
   const v = S.version, l = S.latest;
   $('verNow').textContent = 'Atelier ' + (v || '?');
-  $('verInfo').textContent = err ? 'Vérification impossible : ' + err
-    : !l ? 'Dernière version pas encore vérifiée'
-    : (newer(v, l) ? `Atelier ${l} est disponible` : 'À jour') + (S.latest_checked ? ' · vérifié ' + ago(S.latest_checked) : '');
+  $('verInfo').textContent = err ? T('Could not check: ') + err
+    : !l ? T('Latest version not checked yet')
+    : (newer(v, l) ? T`Atelier ${l} is available` : T('Up to date')) + (S.latest_checked ? T(' · checked ') + ago(S.latest_checked) : '');
 }
 $('verCheck').onclick = async () => {  // check now instead of waiting for the board's 10-minute check
-  const b = $('verCheck'); b.disabled = true; b.textContent = 'Vérification…';
+  const b = $('verCheck'); b.disabled = true; b.textContent = T('Checking…');
   try {
     const r = await api('POST', 'update/check');
     Object.assign(S, { latest: r.latest || S.latest, latest_checked: r.checked });
     renderVersion(r.error); renderUpdate();
-    toast(r.error ? 'Vérification impossible' : newer(r.version, r.latest) ? `Atelier ${r.latest} est disponible` : `Atelier ${r.version} est à jour`);
-  } catch (e) { toast('Échec : ' + e.message); }
-  b.disabled = false; b.textContent = 'Vérifier les mises à jour';
+    toast(r.error ? T('Could not check') : newer(r.version, r.latest) ? T`Atelier ${r.latest} is available` : T`Atelier ${r.version} is up to date`);
+  } catch (e) { toast(T('Failed: ') + e.message); }
+  b.disabled = false; b.textContent = T('Check for updates');
 };
 function renderHeader() {
   renderUpdate();
@@ -1276,30 +1299,30 @@ function renderHeader() {
     const d = ds[h], online = d && Date.now() / 1000 - d.at < 30;
     const running = S.cards.filter(c => live(c) && (c.host || c.session?.machine) === h).length;
     const cls = !online ? '' : paused ? 'paused' : running ? 'run' : 'on';
-    return `<span class="host-st" title="${online ? 'dispatcher vu ' + ago(d.at) : 'dispatcher hors ligne'}"><span class="dot ${cls}"></span>${esc(multi() ? label : (online ? 'Agents' : 'Agents hors ligne'))}${online && running ? ` <b>${running}/${max}</b>` : ''}</span>`;
+    return `<span class="host-st" title="${online ? T('dispatcher seen ') + ago(d.at) : T('dispatcher offline')}"><span class="dot ${cls}"></span>${esc(multi() ? label : (online ? 'Agents' : T('Agents offline')))}${online && running ? ` <b>${running}/${max}</b>` : ''}</span>`;
   });
-  $('stext').innerHTML = parts.length ? parts.join('<span class="sep"></span>') : '<span class="host-st"><span class="dot"></span>aucun dispatcher</span>';
+  $('stext').innerHTML = parts.length ? parts.join('<span class="sep"></span>') : T('<span class="host-st"><span class="dot"></span>no dispatcher</span>');
   $('sdot').style.display = 'none';
   const p = $('pause');
   p.classList.toggle('is-paused', !!paused);
-  p.innerHTML = paused ? '▶&nbsp;Reprendre' : '❚❚&nbsp;Pause';
+  p.innerHTML = paused ? T('▶&nbsp;Resume') : '❚❚&nbsp;Pause';
   // Claude logged out on a Mac: one line for that Mac, not one question per card (its cards wait, "en pause : connexion").
   const out = Object.entries(ds).filter(([, d]) => d.auth?.ok === false && Date.now() / 1000 - d.at < 30);
   $('login').classList.toggle('show', out.length > 0);
   $('loginText').innerHTML = out.map(([h, d]) => { const n = (d.auth.paused || []).length;
-    return `Claude est déconnecté sur <b>${esc(d.label || h)}</b> : lance <code>${esc(d.auth.cmd || 'claude')}</code> puis <code>/login</code> dans un terminal de ce Mac.${n ? ` ${n} carte${n > 1 ? 's' : ''} en pause reprendr${n > 1 ? 'ont' : 'a'} seule${n > 1 ? 's' : ''}.` : ''} Pas de nouvelle carte d’ici là.`; }).join('<br>');
+    return `${T`Claude is logged out on <b>${esc(d.label || h)}</b>: run <code>${esc(d.auth.cmd || 'claude')}</code> then <code>/login</code> in a terminal on that Mac.`}${n ? ' ' + pl(n, T`${n} paused card will resume on its own.`, T`${n} paused cards will resume on their own.`) : ''}${T` No new card until then.`}`; }).join('<br>');
   const needs = S.cards.filter(c => c.needs_you && c.column !== 'done');
   $('alert').classList.toggle('show', needs.length > 0);
-  $('alertText').textContent = needs.length === 1 ? `« ${cname(needs[0])} » attend ta réponse` : `${needs.length} cartes attendent ta réponse`;
+  $('alertText').textContent = needs.length === 1 ? T`“${cname(needs[0])}” is waiting for your answer` : T`${needs.length} cards are waiting for your answer`;
   $('alertGo').onclick = () => openSheet(needs[0].id);
 }
 
 function nowHTML(c, cls = '') {
   const n = c.session?.now; if (!live(c) || !n || !(n.text || n.busy)) return '';
-  return `<div class="now ${cls} ${working(c) ? 'work' : idle(c) ? 'idle' : ''}">${working(c) ? EQ : c.needs_you ? '<span class="dot run"></span>' : '<span class="dot idle"></span>'}<span>${n.text ? md(n.text).replace(/<\/?p>/g, ' ') : 'Réfléchit…'}${n.busy ? `<span class="busy">${esc(n.busy)}</span>` : ''}</span></div>`;
+  return `<div class="now ${cls} ${working(c) ? 'work' : idle(c) ? 'idle' : ''}">${working(c) ? EQ : c.needs_you ? '<span class="dot run"></span>' : '<span class="dot idle"></span>'}<span>${n.text ? md(n.text).replace(/<\/?p>/g, ' ') : T('Thinking…')}${n.busy ? `<span class="busy">${esc(n.busy)}</span>` : ''}</span></div>`;
 }
 // The short id the agent's session is named after ("#d786 …" on the agterm tab, in Claude and on Smalt's pill).
-function sidTitle(c) { const cid = c.session?.claude_id; return `Session #${c.id.slice(0, 4)} · carte ${c.id}${cid ? ' · Claude ' + cid : ''}`; }
+function sidTitle(c) { const cid = c.session?.claude_id; return T`Session #${c.id.slice(0, 4)} · card ${c.id}${cid ? ' · Claude ' + cid : ''}`; }
 // A card's short name (a few words, generated by a dispatcher or set by hand), else its title.
 function cname(c) { return c.name || c.title; }
 function longTitle(c) { const t = c.title || ''; return t.length > 64 || t.endsWith('…'); }
@@ -1307,21 +1330,21 @@ function cardHTML(c) {
   const la = lastAgent(c), n = (c.comments || []).length;
   let state = '';
   if (moving(c)) state = `<span class="pill"><span class="dot run"></span>⇢ ${esc(hostLabel(c.session.move.to))}</span>`;
-  else if (c.needs_you) state = `<span class="pill needs"><span class="dot run"></span>besoin de toi</span>`;
-  else if (loginWait(c)) state = `<span class="pill idle" title="Claude est déconnecté sur ce Mac : la carte reprendra seule après /login"><span class="dot idle"></span>en pause : connexion</span>`;
-  else if (working(c)) state = `<span class="pill work" title="L’agent travaille en ce moment">${EQ}${c.session.status === 'starting' ? 'démarre' : 'au travail'} · ${ago(c.session.started || c.session.claimed)}</span>`;
-  else if (live(c) && c.column !== 'done') state = `<span class="pill idle" title="La session est ouverte, mais l’agent ne fait rien en ce moment"><span class="dot idle"></span>session ouverte · inactive</span>`;
-  else if (c.column === 'done' && c.release) state = `<span class="tag rel" title="Livrée ${c.released ? clock(c.released) : ''}">${esc(c.release)}</span>`;
-  else if (c.column === 'done' && c.norelease) state = `<span class="pill">✓ fait · sans release</span>`;
-  else if (c.column === 'done' && inRelease(c)) state = `<span class="pill rel">⟳ release en cours</span>`;
-  else if (c.column === 'done') state = `<span class="pill ok">✓ fait</span>`;
-  else if (c.column === 'todo') state = `<span class="pill">en file</span>`;
+  else if (c.needs_you) state = `<span class="pill needs"><span class="dot run"></span>${T`needs you`}</span>`;
+  else if (loginWait(c)) state = `<span class="pill idle" title="${T`Claude is logged out on this Mac: the card resumes on its own after /login`}"><span class="dot idle"></span>${T`paused: login`}</span>`;
+  else if (working(c)) state = `<span class="pill work" title="${T`The agent is working right now`}">${EQ}${c.session.status === 'starting' ? T('starting') : T('working')} · ${ago(c.session.started || c.session.claimed)}</span>`;
+  else if (live(c) && c.column !== 'done') state = `<span class="pill idle" title="${T`The session is open, but the agent is doing nothing right now`}"><span class="dot idle"></span>${T`session open · idle`}</span>`;
+  else if (c.column === 'done' && c.release) state = `<span class="tag rel" title="${T`Released ${c.released ? clock(c.released) : ''}`}">${esc(c.release)}</span>`;
+  else if (c.column === 'done' && c.norelease) state = `<span class="pill">${T`✓ done · no release`}</span>`;
+  else if (c.column === 'done' && inRelease(c)) state = `<span class="pill rel">${T`⟳ release in progress`}</span>`;
+  else if (c.column === 'done') state = `<span class="pill ok">${T`✓ done`}</span>`;
+  else if (c.column === 'todo') state = `<span class="pill">${T`queued`}</span>`;
   const pick = selOn && c.column === 'done';
   return `<div class="card ${c.needs_you ? 'needs' : working(c) ? 'working sweep' : idle(c) ? 'idle' : ''} ${c.column === 'done' ? 'done' : ''} ${pick ? 'selectable' : ''} ${pick && sel.has(c.id) ? 'sel' : ''}" data-id="${c.id}" draggable="true" role="button" tabindex="0"${pick ? ` aria-pressed="${sel.has(c.id)}"` : ''}>
     ${pick ? '<span class="ck">✓</span>' : ''}<div class="card-title">${esc(cname(c))}</div>${c.name ? `<div class="card-sub">${esc(c.column === 'backlog' && c.details ? c.details : c.title)}</div>` : ''}
     ${live(c) && c.session?.now?.text ? nowHTML(c) : la && c.column !== 'backlog' ? `<div class="snippet">${esc(plain(la.text))}</div>` : (c.details && c.column === 'backlog' && !c.name ? `<div class="snippet">${esc(c.details)}</div>` : '')}
-    <div class="card-meta">${c.kind === 'release' ? '<span class="tag rel">release</span>' : ''}${c.kind === 'release' ? (c.project ? `<span class="tag proj" style="--h:${hue(c.project)}">${esc(c.project)}</span>` : '') : c.project ? `<button class="tag proj pmove" data-pmove="${c.id}" style="--h:${hue(c.project)}" title="Ouvrir ou déplacer vers un autre projet">${esc(c.project)}</button>` : `<button class="tag pmove ghost" data-pmove="${c.id}" title="Mettre dans un projet">+ projet</button>`}${(c.labels || []).map(l => `<button class="tag lab lfilt ${filt.includes('l:' + l) ? 'on' : ''}" data-lfilt="${esc(l)}" style="--h:${hue(l)}" title="${filt.includes('l:' + l) ? 'Retirer le filtre' : 'Voir les cartes « ' + esc(l) + ' »'}">${esc(l)}</button>`).join('')}${multi() && hostOf(c) ? `<span class="machine" title="Tourne sur le ${esc(hostLabel(hostOf(c)))}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></svg>${esc(hostLabel(hostOf(c)))}</span>` : ''}${state}
-      <span class="right"><span class="sid" title="${esc(sidTitle(c))}">#${esc(c.id.slice(0, 4))}</span>${(c.files || []).length ? `<span>📎 ${c.files.length}</span>` : ''}${n ? `<span>💬 ${n}</span>` : ''}${cardWhen(c)}</span><button class="pinbtn ${c.pinned ? 'on' : ''}" data-pin="${c.id}" aria-label="${c.pinned ? 'Désépingler' : 'Épingler'}" aria-pressed="${!!c.pinned}" title="${c.pinned ? 'Désépingler' : 'Épingler : toujours en vue en haut du board'}">${PIN_ICON}</button><button class="tagbtn" data-tag="${c.id}" aria-label="Libellés" title="Libellés"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg></button></div>
+    <div class="card-meta">${c.kind === 'release' ? '<span class="tag rel">release</span>' : ''}${c.kind === 'release' ? (c.project ? `<span class="tag proj" style="--h:${hue(c.project)}">${esc(c.project)}</span>` : '') : c.project ? `<button class="tag proj pmove" data-pmove="${c.id}" style="--h:${hue(c.project)}" title="${T`Open, or move to another project`}">${esc(c.project)}</button>` : `<button class="tag pmove ghost" data-pmove="${c.id}" title="${T`Put in a project`}">${T`+ project`}</button>`}${(c.labels || []).map(l => `<button class="tag lab lfilt ${filt.includes('l:' + l) ? 'on' : ''}" data-lfilt="${esc(l)}" style="--h:${hue(l)}" title="${filt.includes('l:' + l) ? T('Remove the filter') : T('Show the “{0}” cards', esc(l))}">${esc(l)}</button>`).join('')}${multi() && hostOf(c) ? `<span class="machine" title="${T`Runs on ${esc(hostLabel(hostOf(c)))}`}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></svg>${esc(hostLabel(hostOf(c)))}</span>` : ''}${state}
+      <span class="right"><span class="sid" title="${esc(sidTitle(c))}">#${esc(c.id.slice(0, 4))}</span>${(c.files || []).length ? `<span>📎 ${c.files.length}</span>` : ''}${n ? `<span>💬 ${n}</span>` : ''}${cardWhen(c)}</span><button class="pinbtn ${c.pinned ? 'on' : ''}" data-pin="${c.id}" aria-label="${c.pinned ? T('Unpin') : T('Pin')}" aria-pressed="${!!c.pinned}" title="${c.pinned ? T('Unpin') : T('Pin: always in view at the top of the board')}">${PIN_ICON}</button><button class="tagbtn" data-tag="${c.id}" aria-label="${T`Labels`}" title="${T`Labels`}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg></button></div>
   </div>`;
 }
 
@@ -1330,12 +1353,12 @@ const inProj = c => !proj || (proj === NOPROJ ? !c.project : c.project === proj)
 // State filters ('s:…' in filt): one tap shows only the cards in that state. Several states add up (or), and
 // they combine with the project and label chips (and): "En cours" + "atelier" = atelier's cards in progress.
 const STATES = [
-  ['needs', 'Besoin de toi', c => c.needs_you && c.column !== 'done', 'Les cartes qui attendent ta réponse'],
-  ['work', 'Au travail', working, 'Un agent travaille dessus en ce moment'],
-  ['doing', 'En cours', c => c.column === 'doing', 'Toutes les cartes de la colonne En cours'],
-  ['idle', 'Inactives', c => idle(c) && c.column !== 'done', 'Session ouverte, mais l’agent ne fait rien'],
-  ['todo', 'En file', c => c.column === 'todo', 'En attente d’un agent'],
-  ['today', 'Aujourd’hui', c => Date.now() / 1000 - (c.updated || c.created || 0) < 86400, 'Modifiées ces dernières 24 h'],
+  ['needs', T('Needs you'), c => c.needs_you && c.column !== 'done', T('Cards waiting for your answer')],
+  ['work', T('Working'), working, T('An agent is working on it right now')],
+  ['doing', T('In progress'), c => c.column === 'doing', T('Every card in the In progress column')],
+  ['idle', T('Idle'), c => idle(c) && c.column !== 'done', T('Session open, but the agent is doing nothing')],
+  ['todo', T('Queued'), c => c.column === 'todo', T('Waiting for an agent')],
+  ['today', T('Today'), c => Date.now() / 1000 - (c.updated || c.created || 0) < 86400, T('Changed in the last 24 h')],
 ];
 const stateOk = c => { const on = STATES.filter(([k]) => filt.includes('s:' + k)); return !on.length || on.some(([, , f]) => f(c)); };
 // Projects add up (or), labels add up (or), and the two combine (and): "atelier" + "bug" = atelier's bugs
@@ -1355,7 +1378,7 @@ function renderFilters() {
   const scoped = S.cards.filter(c => !c.archived && inProj(c));
   const sts = STATES.map(([k, t, f, h]) => ({ k: 's:' + k, id: k, t, h, n: scoped.filter(f).length })).filter(x => x.n || filt.includes(x.k));
   const html = keys.length < 2 && !sts.length && !filt.length ? '' :
-    `<button class="fchip ${filt.length ? '' : 'on'}" data-f="">Tout</button>` +
+    `<button class="fchip ${filt.length ? '' : 'on'}" data-f="">${T`All`}</button>` +
     sts.map(x => `<button class="fchip st ${filt.includes(x.k) ? 'on' : ''}" data-f="${x.k}" title="${esc(x.h)}" aria-pressed="${filt.includes(x.k)}"><span class="dot ${x.id}"></span>${esc(x.t)}<span class="n">${x.n}</span></button>`).join('') +
     (sts.length && keys.length ? '<span class="fsep" aria-hidden="true"></span>' : '') +
     keys.map((k, i) => (i && k[0] !== keys[i - 1][0] ? '<span class="fsep" aria-hidden="true"></span>' : '') + `<button class="fchip ${k[0] === 'l' ? 'lab' : ''} ${work[k] ? 'work' : ''} ${filt.includes(k) ? 'on' : ''}" data-f="${esc(k)}" style="--h:${hue(k.slice(2))}"${work[k] ? ` title="${nAgents(work[k])}"` : ''}><span class="sw"></span>${esc(k.slice(2))}<span class="n">${count[k]}</span>${work[k] ? `<span class="wk">${EQ}${work[k]}</span>` : ''}</button>`).join('');
@@ -1381,17 +1404,17 @@ function renderBoard() {
   by.done = doneAll.filter(doneOk);
   renderFilters();
   const nArch = S.cards.filter(c => c.archived).length;
-  const dseg = doneAll.length ? `<div class="dseg" role="group" aria-label="Filtrer Done">${DONE_F.map(([k, t]) =>
+  const dseg = doneAll.length ? `<div class="dseg" role="group" aria-label="${T`Filter Done`}">${DONE_F.map(([k, t]) =>
     `<button class="${doneF === k ? 'on' : ''}" data-done="${k}" aria-pressed="${doneF === k}">${t}<span class="n">${k === 'rel' ? nRel : k ? doneAll.length - nRel : doneAll.length}</span></button>`).join('')}</div>` : '';
   const nWork = by.doing.filter(working).length;
   $('tabs').innerHTML = COLS.map(c => `<button class="tab ${tab === c.id ? 'active' : ''}" data-tab="${c.id}">${c.name}<span class="n">${by[c.id].length}</span>${c.id === 'doing' && nWork ? EQ : ''}</button>`).join('');
   const allSel = by.done.length && by.done.every(c => sel.has(c.id));
-  const doneTools = `<button class="col-act" data-act="sel">${selOn ? 'Annuler' : 'Sélectionner'}</button>${selOn ? `<button class="col-act" data-act="selall" title="⌘A">${allSel ? 'Tout désélectionner' : 'Tout sélectionner'}</button>` : `<button class="col-act" data-act="archall">${doneF || filt.length || qWords().length ? 'Archiver ces ' + by.done.length : 'Tout archiver'}</button>`}`;
+  const doneTools = `<button class="col-act" data-act="sel">${selOn ? T('Cancel') : T('Select')}</button>${selOn ? `<button class="col-act" data-act="selall" title="⌘A">${allSel ? T('Deselect all') : T('Select all')}</button>` : `<button class="col-act" data-act="archall">${doneF || filt.length || qWords().length ? T('Archive these {0}', by.done.length) : T('Archive all')}</button>`}`;
   const html = COLS.map(col => {
     const list = order(by[col.id], col.id);
     return `<section class="col ${tab === col.id ? 'active' : ''}" data-col="${col.id}">
-      <div class="col-head"><span class="col-title">${col.name}</span><span class="col-n">${list.length}</span>${col.id === 'doing' && nWork ? `<span class="col-live" title="Agents qui travaillent en ce moment">${EQ}${nAgents(nWork)}</span>` : ''}<span class="col-hint">${col.hint}</span>${col.id === 'done' && list.length ? doneTools : ''}</div>
-      <div class="col-body" data-col="${col.id}">${col.id === 'done' && doneAll.length ? `<div class="done-bar">${dseg}${list.length ? `<div class="col-tools">${doneTools}</div>` : ''}</div>` : ''}${list.length ? list.map(cardHTML).join('') : `<div class="empty">${col.id === 'done' && doneAll.length ? (doneF === 'rel' ? 'Aucune carte livrée pour l’instant.' : 'Tout est livré.') : emptyText(col.id)}</div>`}${col.id === 'done' ? `<button class="arch-link" id="archOpen">${ARCH_ICON} Archives${nArch ? ' · ' + nArch : ''}</button>` : ''}</div>
+      <div class="col-head"><span class="col-title">${col.name}</span><span class="col-n">${list.length}</span>${col.id === 'doing' && nWork ? `<span class="col-live" title="${T`Agents working right now`}">${EQ}${nAgents(nWork)}</span>` : ''}<span class="col-hint">${col.hint}</span>${col.id === 'done' && list.length ? doneTools : ''}</div>
+      <div class="col-body" data-col="${col.id}">${col.id === 'done' && doneAll.length ? `<div class="done-bar">${dseg}${list.length ? `<div class="col-tools">${doneTools}</div>` : ''}</div>` : ''}${list.length ? list.map(cardHTML).join('') : `<div class="empty">${col.id === 'done' && doneAll.length ? (doneF === 'rel' ? T('No shipped card yet.') : T('Everything is shipped.')) : emptyText(col.id)}</div>`}${col.id === 'done' ? `<button class="arch-link" id="archOpen">${ARCH_ICON} Archives${nArch ? ' · ' + nArch : ''}</button>` : ''}</div>
     </section>`;
   }).join('');
   const scroll = [...document.querySelectorAll('.col-body')].map(b => b.scrollTop);
@@ -1421,11 +1444,11 @@ function flip(before) {  // cards slide from where they were; a card that change
   prevCol = Object.fromEntries(S.cards.map(c => [c.id, c.column]));
 }
 function emptyText(col) {
-  return { backlog: 'Rien en réserve. Note une idée en bas.', todo: 'Glisse une carte ici pour qu’un agent la prenne.', doing: 'Aucun agent au travail.', done: 'Rien de terminé pour l’instant.' }[col];
+  return { backlog: T('Nothing in reserve. Jot down an idea below.'), todo: T('Drag a card here for an agent to take it.'), doing: T('No agent at work.'), done: T('Nothing finished yet.') }[col];
 }
 
 /* Projects: an overview of every project (what's queued, running, waiting on you), and a way in. */
-const projName = p => p === NOPROJ ? 'Sans projet' : p;
+const projName = p => p === NOPROJ ? T('No project') : p;
 function projStats() {
   const m = new Map();
   for (const c of S.cards) {
@@ -1444,20 +1467,20 @@ function projStats() {
 }
 function projTile(p) {
   const total = p.cards.length, cols = ['backlog', 'todo', 'doing', 'done'];
-  const names = { backlog: 'idées', todo: 'en file', doing: 'en cours', done: 'faites' };
+  const names = { backlog: T('backlog'), todo: T('queued'), doing: T('in progress'), done: T('done') };
   const bar = cols.filter(k => p.n[k]).map(k => `<span class="${k}" style="flex:${p.n[k]}" title="${p.n[k]} ${names[k]}"></span>`).join('');
   const lines = [
-    ...p.needs.map(c => `<div class="pj-line needs"><span class="dot run"></span><span class="t">${esc(cname(c))} <span class="s">· besoin de toi</span></span></div>`),
+    ...p.needs.map(c => `<div class="pj-line needs"><span class="dot run"></span><span class="t">${esc(cname(c))} <span class="s">${T`· needs you`}</span></span></div>`),
     ...p.work.map(c => { const now = c.session?.now?.text; return `<div class="pj-line work">${EQ}<span class="t">${esc(cname(c))}${now ? ` <span class="s">· ${esc(plain(now))}</span>` : ''}</span></div>`; }),
-    ...p.live.filter(c => !p.work.includes(c)).map(c => `<div class="pj-line idle"><span class="dot idle"></span><span class="t">${esc(cname(c))} <span class="s">· session ouverte, inactive</span></span></div>`),
+    ...p.live.filter(c => !p.work.includes(c)).map(c => `<div class="pj-line idle"><span class="dot idle"></span><span class="t">${esc(cname(c))} <span class="s">${T`· session open, idle`}</span></span></div>`),
   ];
-  let live = lines.slice(0, 3).join('') + (lines.length > 3 ? `<div class="pj-more">+ ${lines.length - 3} autre${lines.length > 4 ? 's' : ''}</div>` : '');
+  let live = lines.slice(0, 3).join('') + (lines.length > 3 ? `<div class="pj-more">${T("+ {0} more", lines.length - 3, lines.length > 4 ? 's' : '')}</div>` : '');
   if (!lines.length) {
     const last = [...p.cards].sort((a, b) => (b.moved || b.updated) - (a.moved || a.updated))[0];
     if (last) live = `<div class="pj-line past"><span class="t">${last.column === 'done' ? '✓ ' : ''}${esc(cname(last))}</span></div>`;
   }
   return `<button class="pj ${p.needs.length ? 'needs' : ''} ${p.work.length ? 'working sweep' : ''}" data-proj="${esc(p.name)}">
-    <div class="pj-top"><span class="sw" style="--h:${hue(p.name)}${p.name === NOPROJ ? ';background:var(--border-2)' : ''}"></span><span class="nm ${p.name === NOPROJ ? 'none' : ''}">${esc(projName(p.name))}</span>${p.work.length ? `<span class="pj-badge" title="Agents qui travaillent en ce moment">${EQ}${nAgents(p.work.length)}</span>` : ''}<span class="ago">${ago(p.last)}</span>${p.name === NOPROJ ? '' : `<span class="ed" role="button" tabindex="0" data-pedit="${esc(p.name)}" title="Renommer ou supprimer" aria-label="Renommer ou supprimer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span>`}</div>
+    <div class="pj-top"><span class="sw" style="--h:${hue(p.name)}${p.name === NOPROJ ? ';background:var(--border-2)' : ''}"></span><span class="nm ${p.name === NOPROJ ? 'none' : ''}">${esc(projName(p.name))}</span>${p.work.length ? `<span class="pj-badge" title="${T`Agents working right now`}">${EQ}${nAgents(p.work.length)}</span>` : ''}<span class="ago">${ago(p.last)}</span>${p.name === NOPROJ ? '' : `<span class="ed" role="button" tabindex="0" data-pedit="${esc(p.name)}" title="${T`Rename or delete`}" aria-label="${T`Rename or delete`}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span>`}</div>
     <div class="pj-bar">${bar}</div>
     <div class="pj-cnt">${cols.map(k => `<div class="${k} ${p.n[k] ? '' : 'zero'}"><b>${p.n[k]}</b><small>${names[k]}</small></div>`).join('')}</div>
     ${live ? `<div class="pj-live">${live}</div>` : ''}
@@ -1466,7 +1489,7 @@ function projTile(p) {
 // A total in the Projets header or a project's bar is a button for its state filter (STATES): see stateFocus
 function sfBtn(k, inner, cls = '') {
   const on = filt.includes('s:' + k), h = STATES.find(x => x[0] === k)?.[3] || '';
-  return `<button class="sf ${cls} ${on ? 'on' : ''}" data-sf="${k}" aria-pressed="${on}" title="${on ? 'Retirer le filtre' : 'Voir seulement : ' + esc(h.toLowerCase())}">${inner}</button>`;
+  return `<button class="sf ${cls} ${on ? 'on' : ''}" data-sf="${k}" aria-pressed="${on}" title="${on ? T('Remove the filter') : T('Show only: {0}', esc(h.toLowerCase()))}">${inner}</button>`;
 }
 function stateFocus(k) {  // show only the cards in state k (other state filters go), or clear it if it is on
   const key = 's:' + k, on = filt.includes(key);
@@ -1479,15 +1502,15 @@ function stateFocus(k) {  // show only the cards in state k (other state filters
 function pjHead(all, extra = '') {  // Projets: the totals, the Tuiles / Cartes switch, + Projet (extra: Cartes' fold-all)
   const running = all.reduce((n, p) => n + p.work.length, 0), open = all.reduce((n, p) => n + p.live.length, 0) - running, needs = all.reduce((n, p) => n + p.needs.length, 0);
   const queued = all.reduce((n, p) => n + p.n.todo, 0), active = all.filter(p => p.name !== NOPROJ).length;
-  const seg = [['projects', 'Tuiles', 'Un résumé par projet'], ['lanes', 'Cartes', 'Les cartes de tous les projets, une ligne par projet']]
+  const seg = [['projects', T('Tiles'), T('One summary per project')], ['lanes', T('Cards'), T('Every project’s cards, one row per project')]]
     .map(([k, t, h]) => `<button class="${view === k ? 'on' : ''}" data-pjmode="${k}" aria-pressed="${view === k}" title="${h}">${t}</button>`).join('');
-  return `<div class="pj-head"><h2>Projets</h2><div class="pj-seg" role="group" aria-label="Affichage">${seg}</div>${extra}<span class="pj-sum"><span><b>${active}</b> projet${active > 1 ? 's' : ''}</span>${running ? sfBtn('work', `${EQ}<span><b>${running}</b> agent${running > 1 ? 's' : ''} au travail</span>`, 'live') : '<span>aucun agent au travail</span>'}${open ? sfBtn('idle', `<span><b>${open}</b> session${open > 1 ? 's' : ''} inactive${open > 1 ? 's' : ''}</span>`) : ''}${queued ? sfBtn('todo', `<span><b>${queued}</b> en file</span>`) : ''}${needs ? sfBtn('needs', `<span><b class="hot">${needs}</b> attend${needs > 1 ? 'ent' : ''} ta réponse</span>`, 'hot') : ''}</span><button class="pj-add" id="pjAdd" title="Créer un projet">+ Projet</button></div>`;
+  return `<div class="pj-head"><h2>${T`Projects`}</h2><div class="pj-seg" role="group" aria-label="${T`View`}">${seg}</div>${extra}<span class="pj-sum"><span><b>${active}</b>${T` project${active !== 1 ? 's' : ''}`}</span>${running ? sfBtn('work', T`${EQ}<span><b>${running}</b> agent${running !== 1 ? 's' : ''} working</span>`, 'live') : T('<span>no agent at work</span>')}${open ? sfBtn('idle', T`<span><b>${open}</b> idle session${open !== 1 ? 's' : ''}</span>`) : ''}${queued ? sfBtn('todo', T`<span><b>${queued}</b> queued</span>`) : ''}${needs ? sfBtn('needs', T("<span><b class=\"hot\">{0}</b> waiting for your answer</span>", needs, needs > 1 ? 'ent' : ''), 'hot') : ''}</span><button class="pj-add" id="pjAdd" title="${T`Create a project`}">${T`+ Project`}</button></div>`;
 }
 function renderProjects() {
   const w = qWords(), all = projStats();
   const list = w.length ? all.filter(p => w.every(x => fold(projName(p.name)).includes(x)) || p.cards.some(qMatch)) : all;
   $('projects').innerHTML = `${pjHead(all)}
-    ${list.length ? `<div class="pj-grid">${list.map(projTile).join('')}</div>` : `<div class="pj-empty">${w.length ? 'Aucun projet ne correspond.' : 'Aucun projet pour l’instant. Crée-en un avec « + Projet ».'}</div>`}`;
+    ${list.length ? `<div class="pj-grid">${list.map(projTile).join('')}</div>` : `<div class="pj-empty">${w.length ? T('No project matches.') : T('No project yet. Create one with “+ Project”.')}</div>`}`;
 }
 /* Cartes (lanes): every project at once, one row per project and the four columns side by side, with the real cards.
    Drag a card to another column, or to another project's row: it moves there. On a phone the tabs pick the column. */
@@ -1513,27 +1536,27 @@ function renderLanes() {
   const cell = (l, col) => {
     const list = order(l.by[col], col), cap = LANE_CAP[col] || Infinity, more = list.length - cap;
     return `<div class="col-body lane-cell ${col} ${tab === col ? 'on' : ''}" data-col="${col}" data-proj="${esc(l.p.name)}">${list.slice(0, cap).map(cardHTML).join('')}${more > 0
-      ? `<button class="ln-more" data-lane="${esc(l.p.name)}" data-lane-tab="${col}">+ ${more} autre${more > 1 ? 's' : ''}</button>` : ''}</div>`;
+      ? `<button class="ln-more" data-lane="${esc(l.p.name)}" data-lane-tab="${col}">${T("+ {0} more", more, more > 1 ? 's' : '')}</button>` : ''}</div>`;
   };
   const lane = l => {
-    const p = l.p, st = [p.needs.length ? `<span class="hot"><b>${p.needs.length}</b> besoin de toi</span>` : '', p.work.length ? `<span class="pj-badge" title="Agents qui travaillent en ce moment">${EQ}${nAgents(p.work.length)}</span>` : '',
-      `<span class="wide">${p.n.todo} en file · ${p.n.done} faite${p.n.done > 1 ? 's' : ''}</span>`].join('');
+    const p = l.p, st = [p.needs.length ? `<span class="hot"><b>${p.needs.length}</b>${T` needs you`}</span>` : '', p.work.length ? `<span class="pj-badge" title="${T`Agents working right now`}">${EQ}${nAgents(p.work.length)}</span>` : '',
+      `<span class="wide">${T("{0} queued · {1} done", p.n.todo, p.n.done, p.n.done > 1 ? 's' : '')}</span>`].join('');
     const f = folded.has(p.name), nt = l.by[tab]?.length || 0;
-    const cnt = f ? `<span class="lane-n"><span class="wide">${l.n} carte${l.n > 1 ? 's' : ''}</span><span class="narrow">${nt} carte${nt > 1 ? 's' : ''}</span></span>` : '';
+    const cnt = f ? `<span class="lane-n"><span class="wide">${T`${l.n} card${l.n !== 1 ? 's' : ''}`}</span><span class="narrow">${T`${nt} card${nt !== 1 ? 's' : ''}`}</span></span>` : '';
     return `<section class="lane ${p.needs.length ? 'needs' : ''} ${nt ? '' : 'none-here'} ${f ? 'folded' : ''}">
-      <div class="lane-hd" data-fold="${esc(p.name)}"><button class="lane-fold" data-fold="${esc(p.name)}" aria-expanded="${!f}" title="${f ? 'Déplier' : 'Replier'} ce projet">${CHEV_DOWN}</button><button class="lane-nm" data-lane="${esc(p.name)}" title="Ouvrir le projet"><span class="sw" style="--h:${hue(p.name)}${p.name === NOPROJ ? ';background:var(--border-2)' : ''}"></span><span class="${p.name === NOPROJ ? 'none' : ''}">${esc(projName(p.name))}</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><span class="lane-st">${st}</span>${cnt}</div>
+      <div class="lane-hd" data-fold="${esc(p.name)}"><button class="lane-fold" data-fold="${esc(p.name)}" aria-expanded="${!f}" title="${f ? T('Expand this project') : T('Collapse this project')}">${CHEV_DOWN}</button><button class="lane-nm" data-lane="${esc(p.name)}" title="${T`Open the project`}"><span class="sw" style="--h:${hue(p.name)}${p.name === NOPROJ ? ';background:var(--border-2)' : ''}"></span><span class="${p.name === NOPROJ ? 'none' : ''}">${esc(projName(p.name))}</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><span class="lane-st">${st}</span>${cnt}</div>
       <div class="lane-row">${COLS.map(c => cell(l, c.id)).join('')}</div>
     </section>`;
   };
   const filtered = filt.length || qWords().length, noneHere = !lanes.some(l => l.by[tab]?.length);
   laneNames = lanes.map(l => l.p.name);
   const allF = lanes.length && lanes.every(l => folded.has(l.p.name));
-  const foldAll = lanes.length > 1 ? `<button class="pj-fold" data-foldall title="${allF ? 'Déplier tous les projets' : 'Replier tous les projets : une ligne chacun'}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${allF ? '<path d="m7 15 5 5 5-5M7 9l5-5 5 5"/>' : '<path d="m7 20 5-5 5 5M7 4l5 5 5-5"/>'}</svg>${allF ? 'Tout déplier' : 'Tout replier'}</button>` : '';
+  const foldAll = lanes.length > 1 ? `<button class="pj-fold" data-foldall title="${allF ? T('Expand every project') : T('Collapse every project: one line each')}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${allF ? '<path d="m7 15 5 5 5-5M7 9l5-5 5 5"/>' : '<path d="m7 20 5-5 5 5M7 4l5 5 5-5"/>'}</svg>${allF ? T('Expand all') : T('Collapse all')}</button>` : '';
   const html = `${pjHead(all, foldAll)}
     <div class="ln-cols">${COLS.map(c => `<div><span class="col-title">${c.name}</span><span class="col-n">${tot[c.id]}</span>${c.id === 'done' && S.cards.some(x => !x.archived && x.column === 'done' && laneMatch(x))
-      ? `<div class="dseg" role="group" aria-label="Filtrer Done">${DONE_F.map(([k, t]) => `<button class="${doneF === k ? 'on' : ''}" data-done="${k}" aria-pressed="${doneF === k}">${t}</button>`).join('')}</div>` : ''}</div>`).join('')}</div>
-    ${lanes.length ? lanes.map(lane).join('') + (noneHere ? `<div class="ln-none">${filtered ? 'Aucune carte ne correspond ici.' : emptyText(tab)}</div>` : '')
-      : `<div class="pj-empty">${filtered ? 'Aucune carte ne correspond.' : 'Aucune carte pour l’instant. Note une idée en bas.'}</div>`}`;
+      ? `<div class="dseg" role="group" aria-label="${T`Filter Done`}">${DONE_F.map(([k, t]) => `<button class="${doneF === k ? 'on' : ''}" data-done="${k}" aria-pressed="${doneF === k}">${t}</button>`).join('')}</div>` : ''}</div>`).join('')}</div>
+    ${lanes.length ? lanes.map(lane).join('') + (noneHere ? `<div class="ln-none">${filtered ? T('No card matches here.') : emptyText(tab)}</div>` : '')
+      : `<div class="pj-empty">${filtered ? T('No card matches.') : T('No card yet. Jot down an idea below.')}</div>`}`;
   const b = $('board'), top = b.scrollTop;
   const before = new Map([...document.querySelectorAll('#board .card')].map(el => [el.dataset.id, el.getBoundingClientRect()]));
   b.innerHTML = html; b.scrollTop = top;
@@ -1545,16 +1568,16 @@ function renderScope() {
   const cs = S.cards.filter(c => !c.archived && inProj(c));
   const running = cs.filter(working).length, open = cs.filter(idle).length, needs = cs.filter(c => c.needs_you && c.column !== 'done').length;
   const todo = cs.filter(c => c.column === 'todo').length, done = cs.filter(c => c.column === 'done').length;
-  const html = `<button class="back" id="scopeBack" title="Tous les projets"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Projets</button>
-    <label class="nm" title="Changer de projet"><span class="sw" style="--h:${hue(proj)}${proj === NOPROJ ? ';background:var(--border-2)' : ''}"></span><span class="pn">${esc(projName(proj))}</span><select id="scopeSel" aria-label="Changer de projet">${switchList().map(x => `<option value="${esc(x.k)}" ${x.k === proj ? 'selected' : ''}>${esc(x.k === proj ? projName(x.k) : x.label)}</option>`).join('')}</select><svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></label>
-    <span class="st">${needs ? sfBtn('needs', `<span><b>${needs}</b> besoin de toi</span>`) : ''}${running ? sfBtn('work', `${EQ}<span><b>${running}</b> au travail</span>`, 'live') : ''}${open ? sfBtn('idle', `${open} inactive${open > 1 ? 's' : ''}`, 'wide') : ''}<span class="wide">${todo ? sfBtn('todo', `${todo} en file`) : '0 en file'} · ${done} faite${done > 1 ? 's' : ''}</span></span>
-    ${proj === NOPROJ ? '' : `<button class="ed" data-pedit="${esc(proj)}" title="Renommer ou supprimer le projet" aria-label="Renommer ou supprimer le projet"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>`}
-    <button class="x" id="scopeX" title="Voir tout le board" aria-label="Voir tout le board">×</button>`;
+  const html = `<button class="back" id="scopeBack" title="${T`Every project`}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>${T`Projects`}</button>
+    <label class="nm" title="${T`Switch project`}"><span class="sw" style="--h:${hue(proj)}${proj === NOPROJ ? ';background:var(--border-2)' : ''}"></span><span class="pn">${esc(projName(proj))}</span><select id="scopeSel" aria-label="${T`Switch project`}">${switchList().map(x => `<option value="${esc(x.k)}" ${x.k === proj ? 'selected' : ''}>${esc(x.k === proj ? projName(x.k) : x.label)}</option>`).join('')}</select><svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></label>
+    <span class="st">${needs ? sfBtn('needs', `<span><b>${needs}</b>${T` needs you`}</span>`) : ''}${running ? sfBtn('work', `${EQ}<span><b>${running}</b>${T` working`}</span>`, 'live') : ''}${open ? sfBtn('idle', T("{0} idle", open, open > 1 ? 's' : ''), 'wide') : ''}<span class="wide">${todo ? sfBtn('todo', T`${todo} queued`) : T('0 queued')} ${T("· {0} done", done, done > 1 ? 's' : '')}</span></span>
+    ${proj === NOPROJ ? '' : `<button class="ed" data-pedit="${esc(proj)}" title="${T`Rename or delete the project`}" aria-label="${T`Rename or delete the project`}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>`}
+    <button class="x" id="scopeX" title="${T`Show the whole board`}" aria-label="${T`Show the whole board`}">×</button>`;
   el.hidden = false;
   if (el.dataset.sig !== html && document.activeElement?.id !== 'scopeSel') { el.innerHTML = html; el.dataset.sig = html; }
 }
 function switchList() {  // the projects (created ones, and those with cards), busiest first
-  const tag = p => p.needs.length ? ' · besoin de toi' : p.work.length ? ` · ${nAgents(p.work.length)}` : p.live.length ? ` · ${p.live.length} ouverte${p.live.length > 1 ? 's' : ''}` : '';
+  const tag = p => p.needs.length ? T(' · needs you') : p.work.length ? ` · ${nAgents(p.work.length)}` : p.live.length ? T(" · {0} open", p.live.length, p.live.length > 1 ? 's' : '') : '';
   const list = projStats().map(p => ({ k: p.name, label: projName(p.name) + tag(p) }));
   if (proj && !list.some(x => x.k === proj)) list.unshift({ k: proj, label: projName(proj) });
   return list;
@@ -1593,14 +1616,14 @@ function knownProjects() {
   return [...new Set([...(S.settings.projects || []), ...S.cards.filter(c => !c.archived && c.project).map(c => c.project)])];
 }
 async function newProject(name) {  // ask for a name (unless given), keep it on the board -> the name, or null
-  let n = (name ?? prompt('Nom du projet (son dossier dans ~/dev) :') ?? '').trim().replace(/^~?\/?(dev\/)?/, '').replace(/\/+$/, '');
+  let n = (name ?? prompt(T('Project name (its folder in ~/dev):')) ?? '').trim().replace(/^~?\/?(dev\/)?/, '').replace(/\/+$/, '');
   if (!n) return null;
-  if (n.includes('/') || n.startsWith('.')) { toast('Un nom de dossier, sans /'); return null; }
+  if (n.includes('/') || n.startsWith('.')) { toast(T('A folder name, without /')); return null; }
   n = (S.projects || []).find(x => x.toLowerCase() === n.toLowerCase()) || n;  // the folder's own spelling
   if (!(S.settings.projects || []).includes(n)) {
-    try { S.settings = await api('PUT', 'settings', { projects: [...(S.settings.projects || []), n] }); } catch (e) { toast('Échec : ' + e.message); return null; }
+    try { S.settings = await api('PUT', 'settings', { projects: [...(S.settings.projects || []), n] }); } catch (e) { toast(T('Failed: ') + e.message); return null; }
   }
-  toast(`Projet ${n} créé` + ((S.projects || []).includes(n) ? '' : ' · pas encore de dossier ~/dev/' + n));
+  toast(T`Project ${n} created` + ((S.projects || []).includes(n) ? '' : T(' · no ~/dev/{0} folder yet', n)));
   lastSig = ''; render();
   return n;
 }
@@ -1610,9 +1633,9 @@ function openProjPop(name, anchor) {
   ppName = name; const p = $('projpop'), r = anchor.getBoundingClientRect();
   const n = S.cards.filter(c => c.project === name).length, run = S.cards.filter(c => c.project === name && live(c)).length;
   $('ppIn').value = name;
-  $('ppHint').textContent = (n ? `${n} carte${n > 1 ? 's' : ''} suivr${n > 1 ? 'ont' : 'a'} le nouveau nom.` : 'Aucune carte dans ce projet.')
-    + (run ? ` ${run} en cours : son agent reste dans ~/dev/${name}.` : '') + ' Le dossier ~/dev n’est pas touché.';
-  $('ppDel').textContent = 'Supprimer le projet'; $('ppDel').classList.remove('del-arm');
+  $('ppHint').textContent = (n ? pl(n, T`${n} card will follow the new name.`, T`${n} cards will follow the new name.`) : T('No card in this project.'))
+    + (run ? T` ${run} in progress: its agent stays in ~/dev/${name}.` : '') + T(' The ~/dev folder is left alone.');
+  $('ppDel').textContent = T('Delete the project'); $('ppDel').classList.remove('del-arm');
   p.hidden = false;
   const left = Math.min(window.innerWidth - 258, Math.max(8, r.right - 250));
   const top = r.bottom + 6 + p.offsetHeight > window.innerHeight ? Math.max(8, r.top - 6 - p.offsetHeight) : r.bottom + 6;
@@ -1623,19 +1646,19 @@ function closeProjPop() { ppName = null; $('projpop').hidden = true; }
 async function renameProject(from, to) {
   closeProjPop();
   if (to === from) return;
-  let r; try { r = await api('POST', 'projects/rename', { from, to }); } catch (e) { return toast('Échec : ' + e.message); }
+  let r; try { r = await api('POST', 'projects/rename', { from, to }); } catch (e) { return toast(T('Failed: ') + e.message); }
   S.settings = r.settings;
   filt = filt.map(k => k === 'p:' + from ? (to ? 'p:' + to : null) : k).filter(Boolean);
   try { localStorage.setItem('atelier.filter', JSON.stringify(filt)); } catch {}
   if (proj === from) { proj = to; store.set('atelier.proj', to); if (!to) setView(overview()); }
-  const k = r.cards ? ` · ${r.cards} carte${r.cards > 1 ? 's' : ''}${to ? '' : ' sans projet'}` : '';
-  toast((to ? `Projet ${from} → ${to}` : `Projet ${from} supprimé`) + k);
+  const k = r.cards ? T` · ${r.cards} card${r.cards !== 1 ? 's' : ''}${to ? '' : T(' without a project')}` : '';
+  toast((to ? T`Project ${from} → ${to}` : T`Project ${from} deleted`) + k);
   await refresh(); lastSig = ''; render();
 }
 function submitProjPop() {
   let v = $('ppIn').value.trim().replace(/^~?\/?(dev\/)?/, '').replace(/\/+$/, '');
   if (!v) return;
-  if (v.includes('/') || v.startsWith('.')) return toast('Un nom de dossier, sans /');
+  if (v.includes('/') || v.startsWith('.')) return toast(T('A folder name, without /'));
   v = (S.projects || []).find(x => x.toLowerCase() === v.toLowerCase()) || v;  // the folder's own spelling
   renameProject(ppName, v);
 }
@@ -1647,15 +1670,15 @@ $('ppIn').addEventListener('keydown', e => {
 $('ppDel').onclick = () => {
   const b = $('ppDel'), n = S.cards.filter(c => c.project === ppName).length;
   if (!b.classList.contains('del-arm')) {
-    b.classList.add('del-arm'); b.textContent = n ? `Confirmer : ${n} carte${n > 1 ? 's' : ''} passe${n > 1 ? 'nt' : ''} sans projet` : 'Confirmer la suppression';
-    setTimeout(() => { b.classList.remove('del-arm'); b.textContent = 'Supprimer le projet'; }, 3500); return;
+    b.classList.add('del-arm'); b.textContent = n ? T("Confirm: {0} card{1} will have no project", n, n !== 1 ? 's' : '', n > 1 ? 'nt' : '') : T('Confirm deletion');
+    setTimeout(() => { b.classList.remove('del-arm'); b.textContent = T('Delete the project'); }, 3500); return;
   }
   renameProject(ppName, '');
 };
 document.addEventListener('pointerdown', e => { if (!$('projpop').hidden && !$('projpop').contains(e.target) && !e.target.closest('[data-pedit]')) closeProjPop(); });
 function projectOptions(sel, current, blank) {
   const list = [...new Set([...knownProjects(), ...(current ? [current] : [])])].sort((a, b) => a.localeCompare(b));
-  const html = `<option value="">${blank}</option>` + list.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join('') + '<option value="__newproj">+ Nouveau projet…</option>';
+  const html = `<option value="">${blank}</option>` + list.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join('') + T('<option value="__newproj">+ New project…</option>');
   if (sel.dataset.sig !== html) { sel.innerHTML = html; sel.dataset.sig = html; }
   sel.value = current || '';
 }
@@ -1674,10 +1697,10 @@ function render() {
   claudeOptions($('qaClaude'), claudes().includes(store.get('atelier.claude', '')) ? store.get('atelier.claude', '') : '');
   modelOptions($('qaModel'), $('qaModel').value);
   const ql = $('qaLabel'), allL = allLabelsList();
-  const lhtml = '<option value="">+ Libellé</option>' + allL.map(l => `<option value="${esc(l)}">#${esc(l)}</option>`).join('') + '<option value="__new">Nouveau…</option>';
+  const lhtml = T('<option value="">+ Label</option>') + allL.map(l => `<option value="${esc(l)}">#${esc(l)}</option>`).join('') + T('<option value="__new">New…</option>');
   if (ql.dataset.sig !== lhtml) { ql.innerHTML = lhtml; ql.dataset.sig = lhtml; }
   const qp = $('qaProject');
-  if (document.activeElement !== qp) { projectOptions(qp, qaProjectNow(), 'Sans projet'); qaHint(); }
+  if (document.activeElement !== qp) { projectOptions(qp, qaProjectNow(), T('No project')); qaHint(); }
   renderSel();
   if (openId) renderSheet(false);
   renderArchives();
@@ -1685,8 +1708,15 @@ function render() {
   renderSettings();
 }
 
+function langSync() {  // the board's language (settings.lang), kept on this device too so the page opens in it
+  const want = S.settings?.lang === 'fr' ? 'fr' : 'en';
+  if (want === LANG) return false;
+  store.set('atelier.lang', want);
+  if (store.get('atelier.lang', 'en') !== want) return false;  // no storage here (private mode): never reload in a loop
+  location.reload(); return true;
+}
 async function refresh() {
-  try { S = await api('GET', 'state'); if (!pageVer) pageVer = S.version; else if (S.version && S.version !== pageVer) return location.reload(); render(); loaded = true; } catch (e) { $('stext').textContent = 'board injoignable'; return; }
+  try { S = await api('GET', 'state'); if (!pageVer) pageVer = S.version; else if (S.version && S.version !== pageVer) return location.reload(); if (langSync()) return; render(); loaded = true; } catch (e) { $('stext').textContent = T('board unreachable'); return; }
   if (deepLink) { deepLink = false; openFromHash(); }
 }
 
@@ -1701,7 +1731,7 @@ function findCard(id) {
 function openFromHash() {
   const id = hashCard(); if (!id) { if (openId) closeSheet(); return; }
   const c = findCard(id);
-  if (!c) { toast(`Carte #${id} introuvable`); return setHash(''); }
+  if (!c) { toast(T`Card #${id} not found`); return setHash(''); }
   if (openId !== c.id) openSheet(c.id); else setHash(c.id);
 }
 function setHash(id) {
@@ -1749,7 +1779,7 @@ $('board').addEventListener('click', async e => {
     const done = shownDone();
     done.forEach(c => c.archived = Date.now() / 1000); lastSig = ''; render();
     await Promise.all(done.map(c => api('PATCH', 'cards/' + c.id, { archived: true })));
-    toast(done.length + ' carte' + (done.length > 1 ? 's archivées' : ' archivée')); return refresh();
+    toast(pl(done.length, T('{0} card archived', done.length), T('{0} cards archived', done.length))); return refresh();
   }
   const c = e.target.closest('.card'); if (!c) return;
   const card = S.cards.find(x => x.id === c.dataset.id);
@@ -1760,17 +1790,17 @@ $('board').addEventListener('click', async e => {
 /* Pinned cards: the strip above the board shows them all, whatever the view, filters, project or column */
 function pinState(c) {  // [class, html] of the short state a pinned card shows
   const w = t => `<span class="pw">${t}</span>`;  // the words, dropped on a phone where the mark says it
-  if (c.archived) return ['arch', w('archivée')];
-  if (c.needs_you) return ['needs', '<span class="dot"></span>' + w('besoin de toi')];
-  if (working(c)) return ['work', EQ + w('au travail')];
-  if (live(c) && c.column !== 'done') return ['idle', '<span class="dot idle"></span>' + w('inactive')];
-  if (c.column === 'done') return ['done ok', c.release ? esc(c.release) : '✓' + w(' fait')];
-  return ['', w(c.column === 'todo' ? 'en file' : c.column === 'doing' ? 'en cours' : 'backlog')];
+  if (c.archived) return ['arch', w(T('archived'))];
+  if (c.needs_you) return ['needs', '<span class="dot"></span>' + w(T('needs you'))];
+  if (working(c)) return ['work', EQ + w(T('working'))];
+  if (live(c) && c.column !== 'done') return ['idle', '<span class="dot idle"></span>' + w(T('idle'))];
+  if (c.column === 'done') return ['done ok', c.release ? esc(c.release) : '✓' + w(T(' done'))];
+  return ['', w(c.column === 'todo' ? T('queued') : c.column === 'doing' ? T('in progress') : 'backlog')];
 }
 function renderPins() {
   const ps = S.cards.filter(c => c.pinned).sort((a, b) => a.pinned - b.pinned);
-  const html = ps.length ? `<span class="pins-ico" title="Cartes épinglées">${PIN_ICON}</span>` + ps.map(c => { const [k, st] = pinState(c);
-    return `<div class="pinc ${k} ${c.project ? '' : 'noproj'}" data-open="${c.id}" role="button" tabindex="0" style="--h:${hue(c.project || '')}" title="${esc(c.title)}${c.project ? ' · ' + esc(c.project) : ''}"><span class="pn">${esc(cname(c))}</span><span class="ps">${st}</span><button class="unpin" data-unpin="${c.id}" aria-label="Désépingler" title="Désépingler">×</button></div>`; }).join('') : '';
+  const html = ps.length ? `<span class="pins-ico" title="${T`Pinned cards`}">${PIN_ICON}</span>` + ps.map(c => { const [k, st] = pinState(c);
+    return `<div class="pinc ${k} ${c.project ? '' : 'noproj'}" data-open="${c.id}" role="button" tabindex="0" style="--h:${hue(c.project || '')}" title="${esc(c.title)}${c.project ? ' · ' + esc(c.project) : ''}"><span class="pn">${esc(cname(c))}</span><span class="ps">${st}</span><button class="unpin" data-unpin="${c.id}" aria-label="${T`Unpin`}" title="${T`Unpin`}">×</button></div>`; }).join('') : '';
   const el = $('pins');
   el.hidden = !ps.length;
   if (el.dataset.sig !== html) { el.innerHTML = html; el.dataset.sig = html; }
@@ -1779,8 +1809,8 @@ async function togglePin(id) {
   const c = S.cards.find(x => x.id === id); if (!c) return;
   const on = !c.pinned; c.pinned = on ? Date.now() / 1000 : 0;
   lastSig = ''; render();
-  try { await api('PATCH', 'cards/' + id, { pinned: on }); } catch (e) { toast('Échec : ' + e.message); }
-  toast(on ? 'Carte épinglée : elle reste en haut du board' : 'Carte désépinglée');
+  try { await api('PATCH', 'cards/' + id, { pinned: on }); } catch (e) { toast(T('Failed: ') + e.message); }
+  toast(on ? T('Card pinned: it stays at the top of the board') : T('Card unpinned'));
   refresh();
 }
 $('pins').addEventListener('click', e => {
@@ -1820,8 +1850,8 @@ function verCheck(projs) {  // {v, err}: the version the release will get, or wh
   const cur = projs.length === 1 ? curVersion(projs[0]) : '';
   if (!selVer) return { v: cur ? bumpOf(cur, selBump) : '', cur };
   const v = selVer.trim().replace(/^v/, '');
-  if (!SEMVER.test(v)) return { err: 'pas une version semver : x.y.z, ex. 1.4.0 ou 2.0.0-rc.1', cur };
-  if (cur && semverCmp(v, cur) <= 0) return { err: `doit venir après ${cur}`, cur };
+  if (!SEMVER.test(v)) return { err: T('not a semver version: x.y.z, e.g. 1.4.0 or 2.0.0-rc.1'), cur };
+  if (cur && semverCmp(v, cur) <= 0) return { err: T`must come after ${cur}`, cur };
   return { v, cur };
 }
 const inRelease = c => S.cards.find(r => r.kind === 'release' && !r.archived && r.column !== 'done' && (r.cards || []).includes(c.id));
@@ -1834,7 +1864,6 @@ function selAll() {  // tick every card Done shows, or untick them when they all
   selOn = true; selStep = 0; lastSig = ''; render();
 }
 function toggleSel(id) { selOn = true; selStep = 0; sel.has(id) ? sel.delete(id) : sel.add(id); lastSig = ''; render(); }
-const plural = (n, w) => `${n} ${w}${n > 1 ? 's' : ''}`;
 function renderSel() {
   for (const id of sel) { const c = S.cards.find(x => x.id === id); if (!c || c.column !== 'done' || c.archived) sel.delete(id); }
   document.body.classList.toggle('selecting', selOn);
@@ -1844,12 +1873,12 @@ function renderSel() {
   const projs = [...new Set(ok.map(c => c.project))];
   if (!ok.length) selStep = 0;
   $('selbar').classList.toggle('step1', selStep === 1);
-  const why = cs.length > ok.length ? `${cs.length - ok.length} non livrable${cs.length - ok.length > 1 ? 's' : ''} : sans projet, sans release, déjà livrée ou en release` : '';
+  const why = cs.length > ok.length ? T("{0} not shippable: no project, no release, already shipped or in a release", cs.length - ok.length, cs.length - ok.length > 1 ? 's' : '') : '';
   const vc = verCheck(projs);
   $('selTxt').innerHTML = selStep === 1
-    ? `${projs.length > 1 ? plural(projs.length, 'release') + ' : ' : 'Release '}${projs.map(esc).join(', ')} · ${plural(ok.length, 'carte')}<small>${
-      vc.err ? esc(selVer.trim()) + ' : ' + esc(vc.err) : vc.v ? `${vc.cur ? esc(vc.cur) + ' → ' : ''}${esc(vc.v)}${selVer ? ' (choisie)' : ''}` : projs.length > 1 ? 'Version suivante de chaque projet (' + selBump + ')' : 'Version actuelle inconnue : ' + selBump + ' depuis la dernière'}</small>`
-    : cs.length ? `${plural(cs.length, 'carte')}${projs.length ? ' · ' + projs.map(esc).join(', ') : ''}${why ? `<small>${esc(why)}</small>` : ''}` : 'Coche des cartes Done<small>⌘-clic sur une carte marche aussi</small>';
+    ? `${projs.length > 1 ? T`${projs.length} releases: ` : 'Release '}${projs.map(esc).join(', ')} · ${pl(ok.length, T`${ok.length} card`, T`${ok.length} cards`)}<small>${
+      vc.err ? esc(selVer.trim()) + ' : ' + esc(vc.err) : vc.v ? `${vc.cur ? esc(vc.cur) + ' → ' : ''}${esc(vc.v)}${selVer ? T(' (picked)') : ''}` : projs.length > 1 ? T('Next version of each project ({0})', selBump) : T('Current version unknown: {0} from the latest', selBump)}</small>`
+    : cs.length ? `${pl(cs.length, T`${cs.length} card`, T`${cs.length} cards`)}${projs.length ? ' · ' + projs.map(esc).join(', ') : ''}${why ? `<small>${esc(why)}</small>` : ''}` : T('Tick Done cards<small>⌘-click on a card works too</small>');
   $('selBump').hidden = selStep !== 1;
   $('selBump').querySelectorAll('button').forEach(b => b.classList.toggle('on', !selVer && b.dataset.bump === selBump));
   const vi = $('selVer');
@@ -1861,8 +1890,8 @@ function renderSel() {
   $('selNo').disabled = !ok.length;
   $('selArch').disabled = !cs.length;
   $('selShip').disabled = !ok.length || (selStep === 1 && !!vc.err);
-  $('selShip').textContent = selStep === 1 ? 'Lancer' : ok.length && ok.length < cs.length ? `Livrer ${ok.length}` : 'Livrer';
-  $('selX').setAttribute('aria-label', selStep === 1 ? 'Retour' : 'Annuler');
+  $('selShip').textContent = selStep === 1 ? T('Start') : ok.length && ok.length < cs.length ? T`Ship ${ok.length}` : T('Ship');
+  $('selX').setAttribute('aria-label', selStep === 1 ? T('Back') : T('Cancel'));
 }
 $('selBump').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { selBump = b.dataset.bump; selVer = ''; renderSel(); } });
 $('selVer').addEventListener('input', e => { selVer = e.target.value.trim(); renderSel(); });
@@ -1877,22 +1906,22 @@ $('selShip').onclick = async () => {
     const vc = verCheck([...new Set(ok.map(c => c.project))]);
     if (vc.err) { $('selShip').disabled = false; return; }
     const rs = await api('POST', 'releases', { cards: ok.map(c => c.id), bump: selBump, ...(selVer ? { version: vc.v } : {}) });
-    toast(rs.length > 1 ? `${rs.length} releases en To do` : `Release ${rs[0].project}${rs[0].version ? ' ' + rs[0].version : ''} en To do`);
+    toast(rs.length > 1 ? T`${rs.length} releases in To do` : T`Release ${rs[0].project}${rs[0].version ? ' ' + rs[0].version : ''} in To do`);
     setSel(false);
-  } catch (err) { toast('Échec : ' + err.message); $('selShip').disabled = false; }
+  } catch (err) { toast(T('Failed: ') + err.message); $('selShip').disabled = false; }
   refresh();
 };
 $('selNo').onclick = async () => {
   const cs = [...sel].map(id => S.cards.find(x => x.id === id)).filter(c => c && shippable(c));
   cs.forEach(c => c.norelease = true); setSel(false);
   await Promise.all(cs.map(c => api('PATCH', 'cards/' + c.id, { norelease: true })));
-  toast(cs.length + ' carte' + (cs.length > 1 ? 's' : '') + ' sans release'); refresh();
+  toast(pl(cs.length, T('{0} card with no release', cs.length), T('{0} cards with no release', cs.length))); refresh();
 };
 $('selArch').onclick = async () => {
   const cs = [...sel].map(id => S.cards.find(x => x.id === id)).filter(Boolean);
   cs.forEach(c => c.archived = Date.now() / 1000); setSel(false);
   await Promise.all(cs.map(c => api('PATCH', 'cards/' + c.id, { archived: true })));
-  toast(cs.length + ' carte' + (cs.length > 1 ? 's archivées' : ' archivée')); refresh();
+  toast(pl(cs.length, T('{0} card archived', cs.length), T('{0} cards archived', cs.length))); refresh();
 };
 let tagCard = null, editing = null;
 function allLabelsList() { return [...new Set(S.cards.flatMap(x => [...(x.labels || []), ...(x.project ? [x.project] : [])]))].sort((a, b) => a.localeCompare(b)); }
@@ -1904,8 +1933,8 @@ function renderTagPop() {
   const isLabel = l => S.cards.some(x => (x.labels || []).includes(l));
   $('tagList').innerHTML = list.map(l => editing === l
       ? `<div class="opt edit" style="--h:${hue(l)}"><span class="sw"></span><input class="ren" data-from="${esc(l)}" value="${esc(l)}"></div>`
-      : `<div class="optrow"><button class="opt" data-l="${esc(l)}" style="--h:${hue(l)}"><span class="sw"></span>${esc(l)}${(c.labels || []).includes(l) || c.project === l ? '<span class="ck">✓</span>' : ''}</button>${isLabel(l) ? `<button class="mini" data-ren="${esc(l)}" title="Renommer partout">✎</button><button class="mini" data-del="${esc(l)}" title="Supprimer partout">🗑</button>` : ''}</div>`).join('')
-    + (q && !list.some(l => l.toLowerCase() === q) ? `<button class="opt" data-l="${esc($('tagIn').value.trim())}" style="--h:${hue($('tagIn').value.trim())}"><span class="sw"></span>Créer « ${esc($('tagIn').value.trim())} »</button>` : '');
+      : `<div class="optrow"><button class="opt" data-l="${esc(l)}" style="--h:${hue(l)}"><span class="sw"></span>${esc(l)}${(c.labels || []).includes(l) || c.project === l ? '<span class="ck">✓</span>' : ''}</button>${isLabel(l) ? `<button class="mini" data-ren="${esc(l)}" title="${T`Rename everywhere`}">✎</button><button class="mini" data-del="${esc(l)}" title="${T`Delete everywhere`}">🗑</button>` : ''}</div>`).join('')
+    + (q && !list.some(l => l.toLowerCase() === q) ? `<button class="opt" data-l="${esc($('tagIn').value.trim())}" style="--h:${hue($('tagIn').value.trim())}"><span class="sw"></span>${T`Create “${esc($('tagIn').value.trim())}”`}</button>` : '');
 }
 function openTagPop(id, anchor) {
   tagCard = id; const p = $('tagpop'), r = anchor.getBoundingClientRect();
@@ -1938,7 +1967,7 @@ async function renameLabel(from, to) {
   const r = await api('POST', 'labels/rename', { from, to });
   filt = filt.map(k => k === 'l:' + from ? (to ? 'l:' + to : null) : k).filter(Boolean);
   try { localStorage.setItem('atelier.filter', JSON.stringify(filt)); } catch {}
-  toast(to ? `« ${from} » → « ${to} » sur ${r.cards} carte${r.cards > 1 ? 's' : ''}` : `« ${from} » supprimé de ${r.cards} carte${r.cards > 1 ? 's' : ''}`);
+  toast(to ? T`“${from}” → “${to}” on ${r.cards} card${r.cards !== 1 ? 's' : ''}` : T`“${from}” removed from ${r.cards} card${r.cards !== 1 ? 's' : ''}`);
   await refresh(); lastSig = ''; render(); renderTagPop();
 }
 $('tagList').addEventListener('click', e => {
@@ -1946,7 +1975,7 @@ $('tagList').addEventListener('click', e => {
   if (ren) { editing = ren.dataset.ren; renderTagPop(); const i = $('tagList').querySelector('.ren'); i.focus(); i.select(); return; }
   const del = e.target.closest('[data-del]');
   if (del) {
-    if (!del.classList.contains('del-arm')) { del.classList.add('del-arm'); del.title = 'Cliquer encore pour supprimer partout'; setTimeout(() => del.classList.remove('del-arm'), 3000); return; }
+    if (!del.classList.contains('del-arm')) { del.classList.add('del-arm'); del.title = T('Click again to delete everywhere'); setTimeout(() => del.classList.remove('del-arm'), 3000); return; }
     return renameLabel(del.dataset.del, '');
   }
   const b = e.target.closest('button.opt'); if (b) toggleLabel(tagCard, b.dataset.l);
@@ -1962,59 +1991,60 @@ const smaltOn = () => !!S.settings?.integrations?.smalt;
 function renderSettings() {
   if (!$('settings').classList.contains('show')) return;
   $('mpVal').textContent = S.settings.max_parallel || 10;
+  $('langSeg').querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.lang === LANG));
   $('setPause').setAttribute('aria-checked', !!S.settings.paused);
   $('setCloseDone').setAttribute('aria-checked', S.settings.close_on_done !== false);
   // Connecter une machine: the other Mac must reach this board. On 127.0.0.1 it can't: share it on Tailscale first.
   const local = ['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname);
   const base = S.shared_url || location.origin + location.pathname.replace(/\/(index\.html)?$/, '');
   if (local && !S.shared_url) {
-    $('connectIntro').innerHTML = 'Ce board n’est visible que depuis ce Mac. Pour qu’un autre Mac s’y connecte, mets-le sur ton réseau <b>Tailscale</b> (installé et connecté sur les deux Mac, même compte). Sur <b>ce</b> Mac, dans un terminal :';
+    $('connectIntro').innerHTML = T('This board can only be seen from this Mac. For another Mac to connect to it, put it on your <b>Tailscale</b> network (installed and signed in on both Macs, same account). On <b>this</b> Mac, in a terminal:');
     $('connectCmd').textContent = 'atelier share';
-    $('connectAfter').innerHTML = 'Seul ton compte Tailscale y a accès. Ensuite, ouvre le board à sa nouvelle adresse (<code>atelier open</code>) : la commande pour l’autre Mac s’affichera ici. Pour revenir en arrière : <code>atelier unshare</code>.';
+    $('connectAfter').innerHTML = T('Only your Tailscale account can reach it. Then open the board at its new address (<code>atelier open</code>): the command for the other Mac will show here. To go back: <code>atelier unshare</code>.');
   } else {
-    $('connectIntro').innerHTML = (S.shared_url ? `Ce board est sur ton réseau Tailscale : <code>${esc(S.shared_url)}</code>. Sur l’autre Mac (Tailscale connecté, même compte), avec Claude Code et agterm ou tmux, dans un terminal :`
-      : 'Sur l’autre Mac (avec Claude Code, et agterm ou tmux), dans un terminal :');
-    $('connectCmd').textContent = `mkdir -p ~/.atelier && curl -fsSL https://github.com/ne0r0mancer/atelier/releases/latest/download/atelier.tar.gz | tar -xz --strip-components 1 -C ~/.atelier\n~/.atelier/bin/atelier init --url ${base} --label "Nom du Mac" --projects ~/dev\n~/.atelier/bin/atelier install-agent`;
-    $('connectAfter').innerHTML = 'Elle apparaît ici en quelques secondes. Le nom (« Nom du Mac ») se change dans <code>~/.config/atelier/env</code> sur cette machine.';
+    $('connectIntro').innerHTML = (S.shared_url ? T`This board is on your Tailscale network: <code>${esc(S.shared_url)}</code>. On the other Mac (Tailscale signed in, same account), with Claude Code and agterm or tmux, in a terminal:`
+      : T('On the other Mac (with Claude Code, and agterm or tmux), in a terminal:'));
+    $('connectCmd').textContent = `mkdir -p ~/.atelier && curl -fsSL https://github.com/ne0r0mancer/atelier/releases/latest/download/atelier.tar.gz | tar -xz --strip-components 1 -C ~/.atelier\n~/.atelier/bin/atelier init --url ${base} --label "${T`Mac name`}" --projects ~/dev\n~/.atelier/bin/atelier install-agent`;
+    $('connectAfter').innerHTML = T('It shows up here within seconds. Its name (“Mac name”) is changed in <code>~/.config/atelier/env</code> on that machine.');
   }
   $('boardVer').textContent = S.version ? '· board v' + S.version : '';
-  $('newsSum').textContent = S.version ? `Atelier ${S.version} · ce qui a changé à chaque version` : 'ce qui a changé à chaque version';
+  $('newsSum').textContent = S.version ? T`Atelier ${S.version} · what changed in each version` : T('what changed in each version');
   renderVersion();
   const ms = Object.entries(S.dispatchers || {}).sort((a, b) => (a[1].label || a[0]).localeCompare(b[1].label || b[0]));
   const msig = JSON.stringify([ms.map(([id, d]) => [id, d.label, Date.now() / 1000 - d.at < 30, d.smalt, d.launchers, d.launcher, d.version]), S.settings.launchers, S.version]);
   if ($('machinesList').dataset.sig !== msig) {
     $('machinesList').dataset.sig = msig;
     $('machinesList').innerHTML = ms.length ? ms.map(([id, d]) => { const on = Date.now() / 1000 - d.at < 30;
-      return `<div class="mrow"><span class="dot ${on ? 'on' : ''}"></span><div class="grow"><b>${esc(d.label || id)}</b><small>${esc(id)} · ${on ? 'en ligne' : 'vu ' + ago(d.at)} · ${d.version ? 'v' + esc(d.version) + (S.version && d.version !== S.version ? ' (board v' + esc(S.version) + ')' : '') : 'version inconnue'}${d.smalt ? ' · Smalt' : ''}</small></div>${on ? launcherSelect(id, d) : `<button class="danger" data-forget="${esc(id)}">Oublier</button>`}</div>`; }).join('')
-      : '<div class="mrow"><span class="dot"></span><div class="grow"><b>Aucune machine</b><small>lance « atelier install-agent » sur un Mac</small></div></div>';
+      return `<div class="mrow"><span class="dot ${on ? 'on' : ''}"></span><div class="grow"><b>${esc(d.label || id)}</b><small>${esc(id)} · ${on ? T('online') : T('seen {0}', ago(d.at))} · ${d.version ? 'v' + esc(d.version) + (S.version && d.version !== S.version ? ' (board v' + esc(S.version) + ')' : '') : T('version unknown')}${d.smalt ? ' · Smalt' : ''}</small></div>${on ? launcherSelect(id, d) : `<button class="danger" data-forget="${esc(id)}">${T`Forget`}</button>`}</div>`; }).join('')
+      : T('<div class="mrow"><span class="dot"></span><div class="grow"><b>No machine</b><small>run “atelier install-agent” on a Mac</small></div></div>');
   }
   renderClaudes();
   renderModelSetting();
   const bk = S.settings.backup || {};
   $('setBk').setAttribute('aria-checked', !!bk.enabled);
-  $('bkSum').textContent = bk.enabled ? `${bk.every === 'week' ? 'chaque semaine' : 'chaque jour'}, ${bk.keep || 7} copies gardées` : 'désactivée';
+  $('bkSum').textContent = bk.enabled ? T`${bk.every === 'week' ? T('every week') : T('every day')}, ${bk.keep || 7} copies kept` : T('off');
   $('bkOpts').classList.toggle('off', !bk.enabled);
   $('bkEvery').querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.every === (bk.every || 'day')));
   $('bkKeep').textContent = bk.keep || 7;
   if (document.activeElement !== $('bkDir')) { $('bkDir').value = bk.dir || ''; $('bkDir').placeholder = bk.default_dir || ''; }
   $('bkStatus').classList.toggle('err', !!bk.error);
-  $('bkStatus').textContent = bk.error ? 'Échec de la dernière sauvegarde : ' + bk.error
-    : bk.last ? `Dernière sauvegarde : ${clock(bk.last)} · ${(bk.last_file || '').split('/').pop()}` : 'Aucune sauvegarde pour l’instant.';
+  $('bkStatus').textContent = bk.error ? T('Last backup failed: {0}', bk.error)
+    : bk.last ? T`Last backup: ${clock(bk.last)} · ${(bk.last_file || '').split('/').pop()}` : T('No backup yet.');
   smaltOn.list = Object.entries(S.dispatchers || {}).filter(([, d]) => d.smalt).map(([h]) => hostLabel(h));
   const avail = smaltOn.list.length > 0, on = smaltOn();
   $('intg').innerHTML = `<div class="set-row ${avail || on ? '' : 'off'}"><span class="intg-logo">🎙</span><div><b>Smalt</b><small>${avail
-      ? `Smalt est une app Mac de dictée qui parle aussi avec tes agents Claude. Activée, elle ajoute aux cartes un bouton Parler (l’agent se connecte à Smalt et tu lui parles). Installée sur ${smaltOn.list.map(esc).join(' et ')}. <a href="https://getsmalt.com" target="_blank" rel="noopener">getsmalt.com</a>`
-      : 'Smalt est une app Mac de dictée qui parle aussi avec tes agents Claude : avec elle, tu parles à un agent depuis sa carte. Elle n’est installée sur aucune machine du board. <a href="https://getsmalt.com" target="_blank" rel="noopener">getsmalt.com</a>'}</small></div>
+      ? T`Smalt is a Mac dictation app that also talks with your Claude agents. When it is on, cards get a Talk button (the agent connects to Smalt and you talk to it). Installed on ${smaltOn.list.map(esc).join(T(' and '))}. <a href="https://getsmalt.com" target="_blank" rel="noopener">getsmalt.com</a>`
+      : T('Smalt is a Mac dictation app that also talks with your Claude agents: with it, you talk to an agent from its card. It is not installed on any of the board’s machines. <a href="https://getsmalt.com" target="_blank" rel="noopener">getsmalt.com</a>')}</small></div>
     <button class="switch" id="setSmalt" role="switch" aria-checked="${on}" ${avail || on ? '' : 'disabled'}></button></div>`;
 }
 // Where a machine opens its agents' sessions. Only what is installed on it is offered.
-const LAUNCHER_NAMES = { agterm: 'agterm', terminal: 'Terminal', iterm: 'iTerm', tmux: 'En fond (tmux)' };
+const LAUNCHER_NAMES = { agterm: 'agterm', terminal: 'Terminal', iterm: 'iTerm', tmux: T('In the background (tmux)') };
 function launcherSelect(id, d) {
   const avail = d.launchers || [];
   if (!avail.length) return '';  // an older dispatcher: agterm only
   const set = (S.settings.launchers || {})[id] || '';
   const auto = LAUNCHER_NAMES[avail[0]] || avail[0];
-  return `<select class="chip" data-launcher="${esc(id)}" aria-label="Où s’ouvrent les sessions des agents" title="Où s’ouvrent les sessions des agents">
+  return `<select class="chip" data-launcher="${esc(id)}" aria-label="${T`Where the agents’ sessions open`}" title="${T`Where the agents’ sessions open`}">
     <option value="">Auto (${esc(auto)})</option>${avail.map(k => `<option value="${esc(k)}" ${k === set ? 'selected' : ''}>${esc(LAUNCHER_NAMES[k] || k)}</option>`).join('')}</select>`;
 }
 // Claude commands (claude, claude-2: another account, an alias from ~/.zshrc). With two or more,
@@ -2024,7 +2054,7 @@ const claudeDefault = () => S.settings?.claude_default || claudes()[0] || '';
 function claudeOptions(sel, current) {
   const list = claudes(), def = claudeDefault();
   const extra = current && !list.includes(current) ? [current] : [];
-  const html = [...list, ...extra].map(k => `<option value="${esc(k)}">${esc(k)}${k === def ? ' (défaut)' : ''}</option>`).join('');
+  const html = [...list, ...extra].map(k => `<option value="${esc(k)}">${esc(k)}${k === def ? T(' (default)') : ''}</option>`).join('');
   if (sel.dataset.sig !== html) { sel.innerHTML = html; sel.dataset.sig = html; }
   sel.hidden = list.length < 2 && !extra.length;
   if (document.activeElement !== sel) sel.value = current || def;
@@ -2037,7 +2067,7 @@ const modelLabel = m => MODELS[m] || m;
 function modelOptions(sel, current) {
   const def = modelDefault();
   const list = [...Object.keys(MODELS), ...(current && !MODELS[current] ? [current] : [])].filter(m => m !== def);
-  const html = `<option value="">${def ? esc(modelLabel(def)) + ' (défaut)' : 'Modèle par défaut'}</option>`
+  const html = `<option value="">${def ? esc(modelLabel(def)) + T(' (default)') : T('Default model')}</option>`
     + list.map(m => `<option value="${esc(m)}">${esc(modelLabel(m))}</option>`).join('');
   if (sel.dataset.sig !== html) { sel.innerHTML = html; sel.dataset.sig = html; }
   if (document.activeElement !== sel) sel.value = current === def ? '' : current || '';
@@ -2045,9 +2075,9 @@ function modelOptions(sel, current) {
 }
 function renderModelSetting() {
   const def = modelDefault(), sel = $('setModel');
-  const html = '<option value="">Celui de Claude Code</option>'
+  const html = T('<option value="">Claude Code’s own</option>')
     + [...Object.keys(MODELS), ...(def && !MODELS[def] ? [def] : [])].map(m => `<option value="${esc(m)}">${esc(modelLabel(m))}</option>`).join('')
-    + '<option value="__other">Autre…</option>';
+    + T('<option value="__other">Other…</option>');
   if (sel.dataset.sig !== html) { sel.innerHTML = html; sel.dataset.sig = html; }
   if (document.activeElement !== sel) sel.value = def;
 }
@@ -2057,8 +2087,8 @@ function renderClaudes() {
   if ($('claudesList').dataset.sig === sig) return;
   $('claudesList').dataset.sig = sig;
   $('claudesList').innerHTML = (list.length ? list : ['claude']).map(k => `<div class="mrow"><div class="grow"><b style="font-family:var(--mono)">${esc(k)}</b>${
-    k === def || !list.length ? '<small>par défaut</small>' : ''}</div>${list.length > 1 && k !== def ? `<button class="chip" data-cdef="${esc(k)}">Par défaut</button>` : ''}${
-    list.length ? `<button class="danger" data-cdel="${esc(k)}">Retirer</button>` : ''}</div>`).join('');
+    k === def || !list.length ? T('<small>default</small>') : ''}</div>${list.length > 1 && k !== def ? `<button class="chip" data-cdef="${esc(k)}">${T`Make default`}</button>` : ''}${
+    list.length ? `<button class="danger" data-cdel="${esc(k)}">${T`Remove`}</button>` : ''}</div>`).join('');
 }
 function openSettings() { $('settings').classList.add('show'); $('scrim').classList.add('show'); $('settings').setAttribute('aria-hidden', 'false'); renderSettings(); }
 function closeSettings() { closeNews(); $('settings').classList.remove('show'); if (!openId && !$('arch').classList.contains('show') && !histShown()) $('scrim').classList.remove('show'); $('settings').setAttribute('aria-hidden', 'true'); }
@@ -2071,26 +2101,27 @@ $('claudeAdd').onsubmit = e => {
   if (!v) return;
   const list = claudes().length ? claudes() : ['claude'];
   putSettings({ claudes: [...list.filter(k => k !== v), v] })
-    .then(() => { $('claudeNew').value = ''; toast(`${v} ajouté`); })
-    .catch(() => toast('Commande invalide : lettres, chiffres, . _ / ~ - seulement'));
+    .then(() => { $('claudeNew').value = ''; toast(T`${v} added`); })
+    .catch(() => toast(T('Invalid command: letters, digits, . _ / ~ - only')));
 };
 $('setModel').onchange = e => {
   const v = e.target.value;
   $('modelOther').hidden = v !== '__other';
   if (v === '__other') { $('modelNew').value = modelDefault(); return $('modelNew').focus(); }
-  putSettings({ model_default: v }).then(() => toast(v ? `${modelLabel(v)} par défaut` : 'Le modèle de Claude Code par défaut'));
+  putSettings({ model_default: v }).then(() => toast(v ? T`${modelLabel(v)} by default` : T('Claude Code’s model by default')));
 };
 $('modelOther').onsubmit = e => {
   e.preventDefault();
   const v = $('modelNew').value.trim();
   putSettings({ model_default: v })
-    .then(() => { $('modelOther').hidden = true; toast(v ? `${v} par défaut` : 'Le modèle de Claude Code par défaut'); })
-    .catch(() => toast('Modèle invalide : lettres, chiffres, . _ - seulement'));
+    .then(() => { $('modelOther').hidden = true; toast(v ? T`${v} by default` : T('Claude Code’s model by default')); })
+    .catch(() => toast(T('Invalid model: letters, digits, . _ - only')));
 };
 $('setClose').onclick = closeSettings;
+$('langSeg').onclick = e => { const b = e.target.closest('[data-lang]'); if (b && b.dataset.lang !== LANG) putSettings({ lang: b.dataset.lang }).then(langSync).catch(err => toast(T('Failed: ') + err.message)); };
 $('settings').addEventListener('change', e => {
   const ls = e.target.closest('[data-launcher]');
-  if (ls) putSettings({ launchers: { [ls.dataset.launcher]: ls.value } }).then(() => toast('Les prochaines sessions s’ouvriront là'));
+  if (ls) putSettings({ launchers: { [ls.dataset.launcher]: ls.value } }).then(() => toast(T('The next sessions will open there')));
 
 });
 $('settings').addEventListener('click', e => {
@@ -2100,7 +2131,7 @@ $('settings').addEventListener('click', e => {
   if (e.target.closest('#setCloseDone')) return putSettings({ close_on_done: S.settings.close_on_done === false });
   if (e.target.closest('#setSmalt')) return putSettings({ integrations: { smalt: !smaltOn() } });
   const cd = e.target.closest('[data-cdef]');
-  if (cd) return putSettings({ claude_default: cd.dataset.cdef }).then(() => toast(`${cd.dataset.cdef} par défaut`));
+  if (cd) return putSettings({ claude_default: cd.dataset.cdef }).then(() => toast(T`${cd.dataset.cdef} by default`));
   const cx = e.target.closest('[data-cdel]');
   if (cx) return putSettings({ claudes: claudes().filter(k => k !== cx.dataset.cdel) });
   const bk = S.settings.backup || {};
@@ -2110,17 +2141,17 @@ $('settings').addEventListener('click', e => {
   const kp = e.target.closest('[data-keep]');
   if (kp) return putSettings({ backup: { keep: Math.max(1, (bk.keep || 7) + Number(kp.dataset.keep)) } });
   if (e.target.closest('#bkNow')) {
-    const b = $('bkNow'); b.disabled = true; b.textContent = 'Sauvegarde…';
-    api('POST', 'backup').then(st => { S.settings = st; renderSettings(); toast(st.backup?.error ? 'Échec de la sauvegarde' : 'Sauvegardé'); })
-      .catch(err => toast('Échec : ' + err.message)).finally(() => { b.disabled = false; b.textContent = 'Sauvegarder maintenant'; });
+    const b = $('bkNow'); b.disabled = true; b.textContent = T('Backing up…');
+    api('POST', 'backup').then(st => { S.settings = st; renderSettings(); toast(st.backup?.error ? T('Backup failed') : T('Backed up')); })
+      .catch(err => toast(T('Failed: ') + err.message)).finally(() => { b.disabled = false; b.textContent = T('Back up now'); });
     return;
   }
   const fg = e.target.closest('[data-forget]');
   if (fg) { api('DELETE', 'machines/' + fg.dataset.forget).then(refresh); return; }
   const cp = e.target.closest('.copy');
-  if (cp) { navigator.clipboard.writeText($(cp.dataset.copyEl).textContent).then(() => toast('Copié')); }
+  if (cp) { navigator.clipboard.writeText($(cp.dataset.copyEl).textContent).then(() => toast(T('Copied'))); }
 });
-$('bkDir').addEventListener('change', e => { const v = e.target.value.trim(); if (v !== (S.settings.backup?.dir || '')) putSettings({ backup: { dir: v } }).then(() => toast('Dossier enregistré')); });
+$('bkDir').addEventListener('change', e => { const v = e.target.value.trim(); if (v !== (S.settings.backup?.dir || '')) putSettings({ backup: { dir: v } }).then(() => toast(T('Folder saved'))); });
 $('bkDir').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) e.target.blur(); });
 // Réglages › Nouveautés: the CHANGELOG.md of the version this board runs, one block per version, newest first.
 function changelog(text, here) {
@@ -2135,17 +2166,17 @@ function changelog(text, here) {
     else if (raw.trim()) { cur.items.push(raw.trim()); last = null; }
     else last = null;
   }
-  const day = d => { const t = new Date(d + 'T12:00:00'); return isNaN(t) ? d : t.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }); };
-  return vs.filter(x => x.items.length).map(x => `<section class="news-v"><h3>${esc(x.v === 'Unreleased' ? 'À venir' : x.v)}${x.date ? `<small>${esc(day(x.date))}</small>` : ''}${x.v === here ? '<span class="here">installée</span>' : ''}</h3>
+  const day = d => { const t = new Date(d + 'T12:00:00'); return isNaN(t) ? d : t.toLocaleDateString(LOCALE, { day: 'numeric', month: 'long', year: 'numeric' }); };
+  return vs.filter(x => x.items.length).map(x => `<section class="news-v"><h3>${esc(x.v === 'Unreleased' ? T('Coming next') : x.v)}${x.date ? `<small>${esc(day(x.date))}</small>` : ''}${x.v === here ? '<span class="here">${T`installed`}</span>' : ''}</h3>
     <ul>${x.items.map(i => '<li>' + md(i).replace(/^<p>|<\/p>$/g, '') + '</li>').join('')}</ul></section>`).join('');
 }
 async function openNews() {
   $('news').classList.add('show'); $('news').setAttribute('aria-hidden', 'false');
   try {
     const r = await api('GET', 'changelog'), html = changelog(r.text, r.version);
-    $('newsList').innerHTML = (html || '<p class="news-empty">Pas de journal des changements sur ce board.</p>')
-      + `<p class="news-foot">Toutes les versions publiées : <a href="${esc(r.releases)}" target="_blank" rel="noopener">GitHub</a></p>`;
-  } catch (e) { $('newsList').innerHTML = `<p class="news-empty">Impossible de charger les nouveautés : ${esc(e.message)}</p>`; }
+    $('newsList').innerHTML = (html || T('<p class="news-empty">No changelog on this board.</p>'))
+      + `<p class="news-foot">${T`Every published version: `}<a href="${esc(r.releases)}" target="_blank" rel="noopener">GitHub</a></p>`;
+  } catch (e) { $('newsList').innerHTML = `<p class="news-empty">${T`Could not load what’s new: ${esc(e.message)}`}</p>`; }
 }
 function closeNews() { $('news').classList.remove('show'); $('news').setAttribute('aria-hidden', 'true'); }
 const newsOpen = () => $('news').classList.contains('show');
@@ -2158,7 +2189,7 @@ function renderArchives() {
   const q = $('archQ').value.trim().toLowerCase();
   const list = S.cards.filter(c => c.archived).filter(c => !q || [c.name, c.title, c.details, c.project, ...(c.comments || []).map(m => m.text)].join(' ').toLowerCase().includes(q))
     .sort((a, b) => b.archived - a.archived);
-  $('archList').innerHTML = list.length ? list.map(cardHTML).join('') : `<div class="empty">${q ? 'Rien ne correspond.' : 'Aucune carte archivée.'}</div>`;
+  $('archList').innerHTML = list.length ? list.map(cardHTML).join('') : `<div class="empty">${q ? T('Nothing matches.') : T('No archived card.')}</div>`;
 }
 $('archQ').addEventListener('input', renderArchives);
 $('archHead').onclick = openArchives;
@@ -2175,16 +2206,16 @@ function histEvents() {
   const ev = [];
   for (const c of S.cards) {
     const h = c.history || [], born = c.created || h[0]?.at;
-    if (born) ev.push({ c, at: born, k: 'add', t: (c.kind === 'release' ? 'release créée' : c.fork ? 'forkée depuis #' + c.fork.from.slice(0, 4) + ',' : 'ajoutée') + ' dans ' + (COLNAME[h[0]?.col] || COLNAME[c.column] || '—') + (c.who && c.who !== 'agent' && c.who !== 'moi' ? ' par ' + c.who : '') });
+    if (born) ev.push({ c, at: born, k: 'add', t: (c.kind === 'release' ? T('release created') : c.fork ? T('forked from #{0},', c.fork.from.slice(0, 4)) : T('added')) + T(' to ') + (COLNAME[h[0]?.col] || COLNAME[c.column] || '—') + (c.who && c.who !== 'agent' && c.who !== 'moi' ? T(' by ') + c.who : '') });
     if (histMode === 'add') continue;
     h.slice(1).forEach((x, i) => { if (x.col === h[i].col) return;
-      ev.push({ c, at: x.at, k: x.col === 'done' ? 'done' : 'move', t: x.col === 'doing' && h[i].col === 'todo' ? 'démarrée → En cours' : x.col === 'done' ? 'terminée → Done' : '→ ' + (COLNAME[x.col] || x.col) }); });
+      ev.push({ c, at: x.at, k: x.col === 'done' ? 'done' : 'move', t: x.col === 'doing' && h[i].col === 'todo' ? T('started → In progress') : x.col === 'done' ? T('finished → Done') : '→ ' + (COLNAME[x.col] || x.col) }); });
     for (const m of c.comments || []) {
       if (m.forked) continue;  // a fork's copy of the original's thread: those events are the original's
-      if (m.kind === 'question') ev.push({ c, at: m.at, k: 'ask', t: 'question de l’agent' });
-      else if (!m.agent && m.who !== 'agent' && m.at) ev.push({ c, at: m.at, k: 'msg', t: 'message de ' + (m.who && m.who !== 'moi' ? m.who : 'toi') });
+      if (m.kind === 'question') ev.push({ c, at: m.at, k: 'ask', t: T('the agent’s question') });
+      else if (!m.agent && m.who !== 'agent' && m.at) ev.push({ c, at: m.at, k: 'msg', t: T('message from {0}', m.who && m.who !== 'moi' ? m.who : T('you')) });
     }
-    if (c.archived > 1) ev.push({ c, at: c.archived, k: 'arch', t: 'archivée' });
+    if (c.archived > 1) ev.push({ c, at: c.archived, k: 'arch', t: T('archived') });
   }
   const q = $('histQ').value.trim().toLowerCase();
   return ev.filter(e => e.at && (!q || [e.c.id, e.c.name, e.c.title, e.c.project].join(' ').toLowerCase().includes(q))).sort((a, b) => b.at - a.at);
@@ -2192,23 +2223,23 @@ function histEvents() {
 function histDay(ts) {
   const d = new Date(ts * 1000), t = new Date(); t.setHours(0, 0, 0, 0);
   const n = Math.round((t - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5);
-  if (n === 0) return 'Aujourd’hui'; if (n === 1) return 'Hier';
-  return d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', ...(d.getFullYear() !== t.getFullYear() ? { year: 'numeric' } : {}) });
+  if (n === 0) return T('Today'); if (n === 1) return T('Yesterday');
+  return d.toLocaleDateString(LOCALE, { weekday: 'long', day: 'numeric', month: 'long', ...(d.getFullYear() !== t.getFullYear() ? { year: 'numeric' } : {}) });
 }
 function renderHist() {
   if (!histShown()) return;
   document.querySelectorAll('#histSeg button').forEach(b => b.classList.toggle('active', b.dataset.hist === histMode));
   const ev = histEvents(), shown = ev.slice(0, histMax);
-  $('histN').textContent = ev.length ? ev.length + ' événement' + (ev.length > 1 ? 's' : '') : '';
+  $('histN').textContent = ev.length ? pl(ev.length, T('{0} event', ev.length), T('{0} events', ev.length)) : '';
   let day = '', out = '';
   for (const e of shown) {
     const dd = histDay(e.at);
     if (dd !== day) { out += `<div class="hist-day">${esc(dd)}</div>`; day = dd; }
-    const tm = new Date(e.at * 1000).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+    const tm = new Date(e.at * 1000).toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit' });
     out += `<button class="hist-ev ${e.k}" data-id="${e.c.id}"><span class="t">${tm}</span><span class="rail"></span><span class="what"><b class="${e.c.archived ? 'gone' : ''}">${esc(cname(e.c))}</b><span class="act">${esc(e.t)}${e.c.project ? `<span class="tag proj" style="--h:${hue(e.c.project)}">${esc(e.c.project)}</span>` : ''}</span></span></button>`;
   }
-  if (ev.length > shown.length) out += `<button class="hist-more" id="histMore">Voir les ${Math.min(150, ev.length - shown.length)} suivants</button>`;
-  const html = out || `<div class="empty">${$('histQ').value.trim() ? 'Rien ne correspond.' : 'Aucun événement pour l’instant.'}</div>`;
+  if (ev.length > shown.length) out += `<button class="hist-more" id="histMore">${T`Show the next ${Math.min(150, ev.length - shown.length)}`}</button>`;
+  const html = out || `<div class="empty">${$('histQ').value.trim() ? T('Nothing matches.') : T('No event yet.')}</div>`;
   if ($('histList').dataset.sig !== html) { $('histList').innerHTML = html; $('histList').dataset.sig = html; }
 }
 function openHist() { histMax = 150; $('hist').classList.add('show'); $('scrim').classList.add('show'); $('hist').setAttribute('aria-hidden', 'false'); renderHist(); }
@@ -2227,8 +2258,8 @@ function openForkPop() {
   const c = S.cards.find(x => x.id === openId); if (!c) return;
   const p = $('forkpop'), r = $('sFork').getBoundingClientRect();
   $('fkIn').value = '';
-  const what = ['projet', 'libellés', 'pièces jointes', 'fil'].join(', ');
-  $('fkHint').textContent = `Copie : ${what}.` + (c.session?.claude_id ? ' L’agent repart d’une copie de la conversation Claude de cette carte, sur la branche atelier/' + c.id + '.' : ' Vide = même titre.');
+  const what = [T('project'), T('labels'), T('attachments'), T('thread')].join(', ');
+  $('fkHint').textContent = T`Copies: ${what}.` + (c.session?.claude_id ? T(' The agent starts from a copy of this card’s Claude conversation, on the branch atelier/{0}.', c.id) : T(' Empty = same title.'));
   p.hidden = false;
   p.style.left = Math.min(window.innerWidth - 298, Math.max(8, r.right - 290)) + 'px'; p.style.top = (r.bottom + 6) + 'px';
   if (!('ontouchend' in document)) $('fkIn').focus();
@@ -2239,8 +2270,8 @@ async function forkCard(column) {
   const text = $('fkIn').value.trim(); closeForkPop();
   let title = text, details = '';
   if (text.length > 120) { title = text.slice(0, 100).replace(/\s+\S*$/, '') + '…'; details = text; }
-  let c; try { c = await api('POST', `cards/${id}/fork`, { title, details, column }); } catch (e) { return toast('Échec : ' + e.message); }
-  toast(`Fork #${c.id.slice(0, 4)} créé` + (column === 'todo' ? ' · un agent va le prendre' : ' en Backlog'));
+  let c; try { c = await api('POST', `cards/${id}/fork`, { title, details, column }); } catch (e) { return toast(T('Failed: ') + e.message); }
+  toast(T`Fork #${c.id.slice(0, 4)} created` + (column === 'todo' ? T(' · an agent will take it') : T(' in Backlog')));
   await refresh(); lastSig = ''; render(); openSheet(c.id);
 }
 $('sFork').onclick = e => { e.stopPropagation(); $('forkpop').hidden ? openForkPop() : closeForkPop(); };
@@ -2256,7 +2287,7 @@ $('sArch').onclick = async () => {
   const c = S.cards.find(x => x.id === openId); if (!c) return;
   const archived = !c.archived; c.archived = archived ? Date.now() / 1000 : 0;
   await api('PATCH', 'cards/' + c.id, { archived });
-  toast(archived ? 'Carte archivée' : 'Carte remise sur le board');
+  toast(archived ? T('Card archived') : T('Card back on the board'));
   closeSheet(); lastSig = ''; refresh();
 };
 $('board').addEventListener('dragstart', e => { const c = e.target.closest('.card'); if (!c) return; dragId = c.dataset.id; c.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move';
@@ -2284,7 +2315,7 @@ async function moveToProject(id, to, quiet) {  // quiet: a drag between lanes, t
   if ((c.project || '') === p) return;
   c.project = p; lastSig = ''; render();
   await api('PATCH', 'cards/' + id, { project: p });
-  toast(`Déplacée vers ${projName(to)}` + (live(c) ? ' · l’agent finit dans l’ancien dossier' : ''));
+  toast(T`Moved to ${projName(to)}` + (live(c) ? T(' · the agent finishes in the old folder') : ''));
   if (!quiet) refresh();
 }
 // Tap a card's project tag: pick another project (or none, or a new one) and the card moves there.
@@ -2297,9 +2328,9 @@ function renderMovePop() {
   const name = raw.replace(/^~?\/?(dev\/)?/, '').replace(/\/+$/, '');
   const create = name && !all.some(k => k !== NOPROJ && k.toLowerCase() === name.toLowerCase());
   const go = c.project && !(view === 'board' && proj === c.project);  // a way into the card's project, unless already in it
-  $('moveGo').innerHTML = go ? `<button class="go" data-go="${esc(c.project)}" title="N’afficher que les cartes de ce projet">Ouvrir <b>${esc(c.project)}</b><span class="ar">→</span></button>` : '';
+  $('moveGo').innerHTML = go ? `<button class="go" data-go="${esc(c.project)}" title="${T`Show only this project’s cards`}">${T`Open `}<b>${esc(c.project)}</b><span class="ar">→</span></button>` : '';
   $('moveList').innerHTML = list.map(k => `<button class="opt" data-to="${esc(k)}" style="--h:${hue(k)}"><span class="sw${k === NOPROJ ? ' none' : ''}"></span>${esc(projName(k))}${k === cur ? '<span class="ck">✓</span>' : ''}</button>`).join('')
-    + (create ? `<button class="opt" data-new="${esc(name)}" style="--h:${hue(name)}"><span class="sw"></span>Nouveau projet « ${esc(name)} »</button>` : '');
+    + (create ? `<button class="opt" data-new="${esc(name)}" style="--h:${hue(name)}"><span class="sw"></span>${T`New project “${esc(name)}”`}</button>` : '');
 }
 function openMovePop(id, anchor) {
   closeTagPop(); moveCard = id; const p = $('movepop'), r = anchor.getBoundingClientRect();
@@ -2334,7 +2365,7 @@ async function move(id, col) {
   const c = S.cards.find(x => x.id === id); if (!c || c.column === col) { lastSig = ''; return render(); }
   c.column = col; c.moved = Date.now() / 1000; lastSig = ''; render();
   await api('PATCH', 'cards/' + id, { column: col });
-  if (col === 'todo') toast('En file : un agent va la prendre');
+  if (col === 'todo') toast(T('Queued: an agent will take it'));
   refresh();
 }
 
@@ -2342,7 +2373,7 @@ $('pause').onclick = async () => {
   const paused = !S.settings.paused;
   S.settings.paused = paused; renderHeader();
   await api('PUT', 'settings', { paused });
-  toast(paused ? 'En pause : aucune nouvelle session' : 'C’est reparti');
+  toast(paused ? T('Paused: no new session') : T('Running again'));
 };
 
 /* Quick add */
@@ -2364,13 +2395,13 @@ $('qaProject').onchange = async e => {
   if (e.target.value === '__newproj') {
     const n = await newProject();
     if (!n) { e.target.value = qaProjectNow(); return qaHint(); }
-    projectOptions(e.target, n, 'Sans projet');
+    projectOptions(e.target, n, T('No project'));
   }
   const v = viewProject();
   scopePick = e.target.value === v ? null : { on: v, p: e.target.value };
   qaHint(); };
 function machineOptions(sel, current) {
-  const html = '<option value="">N’importe quelle machine</option>' + machines().map(([id, l]) => `<option value="${esc(id)}">${esc(l)}</option>`).join('');
+  const html = T('<option value="">Any machine</option>') + machines().map(([id, l]) => `<option value="${esc(id)}">${esc(l)}</option>`).join('');
   if (sel.dataset.sig !== html) { sel.innerHTML = html; sel.dataset.sig = html; }
   sel.hidden = !multi();
   if (document.activeElement !== sel) sel.value = machines().some(m => m[0] === current) ? current : '';
@@ -2380,19 +2411,19 @@ function machineOptions(sel, current) {
 const MOVING = ['requested', 'packing', 'ready', 'unpacking'];
 const moving = c => MOVING.includes(c.session?.move?.status);
 const movable = c => multi() && c.column === 'doing' && !!c.session?.claude_id;
-const moveText = c => { const m = c.session.move, to = hostLabel(m.to); return { requested: `départ vers ${to}…`, packing: `départ vers ${to}…`, ready: `en route vers ${to}…`, unpacking: `reprise sur ${to}…` }[m.status]; };
+const moveText = c => { const m = c.session.move, to = hostLabel(m.to); return { requested: T`leaving for ${to}…`, packing: T`leaving for ${to}…`, ready: T`on the way to ${to}…`, unpacking: T`resuming on ${to}…` }[m.status]; };
 function moveOptions(sel, c) {
   const m = c.session?.move || {}, src = c.session?.machine || hostOf(c);
   const packaged = m.status === 'failed' && m.packaged;  // the package waits on the board: any machine can take it
   let html;
   if (moving(c)) html = `<option value="">⇢ ${esc(moveText(c))}</option>`;
-  else html = (packaged ? '<option value="">Choisir une machine…</option>' : `<option value="${esc(src)}">${esc(hostLabel(src))} · déplacer…</option>`) + machines().filter(([id]) => packaged || id !== src).map(([id, l]) => {
+  else html = (packaged ? T('<option value="">Pick a machine…</option>') : `<option value="${esc(src)}">${T`${esc(hostLabel(src))} · move…`}</option>`) + machines().filter(([id]) => packaged || id !== src).map(([id, l]) => {
     const d = S.dispatchers[id] || {}, off = Date.now() / 1000 - (d.at || 0) > 30, noProj = c.project && !(d.projects || []).includes(c.project);
-    return `<option value="${esc(id)}" ${off || noProj ? 'disabled' : ''}>⇢ Déplacer vers ${esc(l)}${off ? ' (hors ligne)' : noProj ? ` (pas de ${esc(c.project)})` : ''}</option>`;
+    return `<option value="${esc(id)}" ${off || noProj ? 'disabled' : ''}>${T`⇢ Move to ${esc(l)}`}${off ? T(' (offline)') : noProj ? T` (no ${esc(c.project)})` : ''}</option>`;
   }).join('');
   if (sel.dataset.sig !== html) { sel.innerHTML = html; sel.dataset.sig = html; }
   sel.hidden = false; sel.disabled = moving(c);
-  sel.title = moving(c) ? 'Déplacement en cours' : 'Déplacer la session vers un autre Mac';
+  sel.title = moving(c) ? T('Moving') : T('Move the session to another Mac');
   if (document.activeElement !== sel) sel.value = moving(c) || packaged ? '' : src;
 }
 $('qaHost').onchange = e => store.set('atelier.host', e.target.value);
@@ -2419,7 +2450,7 @@ $('composer').onsubmit = async e => {
   qa.value = ''; grow(qa); $('qaSend').disabled = true;
   const project = $('qaProject').value, model = $('qaModel').value;
   $('qaModel').value = ''; $('qaModel').classList.remove('set');  // the next card: back to the default model
-  scopePick = null; projectOptions($('qaProject'), viewProject(), 'Sans projet'); qaHint();  // the next card: back to the screen's project
+  scopePick = null; projectOptions($('qaProject'), viewProject(), T('No project')); qaHint();  // the next card: back to the screen's project
   // With files, the card waits in the backlog until they are all on it, so the agent never starts without them.
   const c = await api('POST', 'cards', { title, details: rest.join('\n').trim(), project, host: $('qaHost').value, claude: $('qaClaude').hidden || $('qaClaude').value === claudeDefault() ? '' : $('qaClaude').value, model, labels, column: files.length ? 'backlog' : column });
   if (files.length && c?.id) {
@@ -2427,7 +2458,7 @@ $('composer').onsubmit = async e => {
     if (column !== 'backlog') await api('PATCH', `cards/${c.id}`, { column });
   }
   tab = column; store.set('atelier.tab', tab);
-  toast(todoNow ? 'Ajoutée et mise en file' : 'Ajoutée au backlog');
+  toast(todoNow ? T('Added and queued') : T('Added to the backlog'));
   refresh();
 };
 
@@ -2437,7 +2468,7 @@ function openSheet(id) {
   syncRFiles();
   renderSheet(true);
   $('sheet').classList.add('show'); $('scrim').classList.add('show'); $('sheet').setAttribute('aria-hidden', 'false');
-  $('sDel').classList.remove('armed'); $('sDel').textContent = 'Supprimer';
+  $('sDel').classList.remove('armed'); $('sDel').textContent = T('Delete');
 }
 function closeSheet() {
   closeViewer(); closeForkPop();
@@ -2449,7 +2480,7 @@ $('sId').onclick = async () => {
   if (!openId) return; const url = cardLink(openId);
   try { await navigator.clipboard.writeText(url); }
   catch { const t = document.createElement('textarea'); t.value = url; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
-  toast('Lien de la carte copié');
+  toast(T('Card link copied'));
 };
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (newsOpen()) closeNews(); else if (selOn && !openId) setSel(false); else if (openId) closeSheet(); else if ($('settings').classList.contains('show')) closeSettings(); else if (histShown()) closeHist(); else closeArchives(); } });
 $('sheet').addEventListener('click', async e => {
@@ -2460,7 +2491,7 @@ $('sheet').addEventListener('click', async e => {
   if (!text) return;
   try { await navigator.clipboard.writeText(text); }
   catch { const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
-  b.classList.add('ok'); setTimeout(() => b.classList.remove('ok'), 1200); toast('Copié');
+  b.classList.add('ok'); setTimeout(() => b.classList.remove('ok'), 1200); toast(T('Copied'));
 });
 $('sPin').onclick = e => {
   e.preventDefault(); e.stopPropagation();
@@ -2478,21 +2509,21 @@ function renderSheet(full) {
   const c = S.cards.find(x => x.id === openId); if (!c) return closeSheet();
   $('sId').textContent = '#' + c.id;
   if (true) {
-    $('sLabels').innerHTML = (c.norelease ? `<span class="tag" title="Rien à livrer">sans release<button data-norel="1" aria-label="À livrer finalement">×</button></span>` : '') + (c.release ? `<span class="tag rel" title="Livrée ${c.released ? clock(c.released) : ''}">${esc(c.release)}<button data-unrel="1" aria-label="Retirer le tag de release">×</button></span>` : '') + (c.project ? `<span class="tag proj" style="--h:${hue(c.project)}"><button class="goproj" data-goproj="${esc(c.project)}" title="Ouvrir le projet ${esc(c.project)}">${esc(c.project)}</button><button data-rmproj="1" aria-label="Retirer le projet">×</button></span>` : '') + (c.labels || []).map(l => `<span class="tag lab" style="--h:${hue(l)}">${esc(l)}<button data-rm="${esc(l)}" aria-label="Retirer">×</button></span>`).join('') +
-      `<button class="tagbtn tagadd" data-tag="${c.id}">${TAG_ICON}<span>Libellé</span></button>`;
+    $('sLabels').innerHTML = (c.norelease ? `<span class="tag" title="${T`Nothing to ship`}">${T`no release`}<button data-norel="1" aria-label="${T`Ship it after all`}">×</button></span>` : '') + (c.release ? `<span class="tag rel" title="${T`Released ${c.released ? clock(c.released) : ''}`}">${esc(c.release)}<button data-unrel="1" aria-label="${T`Remove the release tag`}">×</button></span>` : '') + (c.project ? `<span class="tag proj" style="--h:${hue(c.project)}"><button class="goproj" data-goproj="${esc(c.project)}" title="${T`Open the project ${esc(c.project)}`}">${esc(c.project)}</button><button data-rmproj="1" aria-label="${T`Remove the project`}">×</button></span>` : '') + (c.labels || []).map(l => `<span class="tag lab" style="--h:${hue(l)}">${esc(l)}<button data-rm="${esc(l)}" aria-label="${T`Remove`}">×</button></span>`).join('') +
+      `<button class="tagbtn tagadd" data-tag="${c.id}">${TAG_ICON}<span>${T`Label`}</span></button>`;
     const all = allLabelsList().filter(l => !(c.labels || []).includes(l));
     $('allLabels').innerHTML = all.map(l => `<option value="${esc(l)}">`).join('');
   }
-  $('sArch').querySelector('span').textContent = c.archived ? 'Désarchiver' : 'Archiver';
+  $('sArch').querySelector('span').textContent = c.archived ? T('Unarchive') : T('Archive');
   $('sFork').hidden = c.kind === 'release';
   const fkLink = id => { const o = S.cards.find(x => x.id === id);
-    return o ? `<button type="button" data-open="${esc(id)}" title="${esc(o.name || o.title)}">#${esc(id.slice(0, 4))}</button>` : `<span class="gone" title="Carte supprimée">#${esc(id.slice(0, 4))}</span>`; };
-  setHTML($('sForkLine'), (c.fork ? `<span>⑂ Forkée depuis ${fkLink(c.fork.from)} « ${esc(c.fork.title || '')} »</span>` : '')
-    + ((c.forks || []).length ? `<span>⑂ Forks : ${c.forks.map(fkLink).join(' ')}</span>` : ''));
-  $('sPinCard').querySelector('span').textContent = c.pinned ? 'Épinglée' : 'Épingler';
+    return o ? `<button type="button" data-open="${esc(id)}" title="${esc(o.name || o.title)}">#${esc(id.slice(0, 4))}</button>` : `<span class="gone" title="${T`Card deleted`}">#${esc(id.slice(0, 4))}</span>`; };
+  setHTML($('sForkLine'), (c.fork ? `<span>${T`⑂ Forked from ${fkLink(c.fork.from)} “${esc(c.fork.title || '')}”`}</span>` : '')
+    + ((c.forks || []).length ? `<span>${T`⑂ Forks: ${c.forks.map(fkLink).join(' ')}`}</span>` : ''));
+  $('sPinCard').querySelector('span').textContent = c.pinned ? T('Pinned') : T('Pin');
   $('sPinCard').classList.toggle('on', !!c.pinned);
-  $('sPinCard').title = c.pinned ? 'Désépingler' : 'Épingler : la carte reste en vue en haut du board';
-  $('sPinCard').setAttribute('aria-label', c.pinned ? 'Désépingler' : 'Épingler'); $('sPinCard').setAttribute('aria-pressed', !!c.pinned);
+  $('sPinCard').title = c.pinned ? T('Unpin') : T('Pin: the card stays in view at the top of the board');
+  $('sPinCard').setAttribute('aria-label', c.pinned ? T('Unpin') : T('Pin')); $('sPinCard').setAttribute('aria-pressed', !!c.pinned);
   const named = !!c.name || longTitle(c);
   $('sName').hidden = !named; $('sTitle').classList.toggle('long', named);
   if (full || document.activeElement !== $('sName')) $('sName').value = c.name || '';
@@ -2516,15 +2547,15 @@ function renderSheet(full) {
   if (sh.dataset.mode) moveOptions(sh, c); else { sh.disabled = false; sh.title = ''; machineOptions(sh, hostOf(c)); }
   claudeOptions($('sClaude'), c.claude || '');
   modelOptions($('sModel'), c.model || '');
-  if (document.activeElement !== $('sProject')) projectOptions($('sProject'), c.project, 'Sans projet');
+  if (document.activeElement !== $('sProject')) projectOptions($('sProject'), c.project, T('No project'));
   let st = '';
   if (moving(c)) st = `<span class="dot run"></span>${esc(moveText(c))}`;
-  else if (c.needs_you) st = '<span class="dot run"></span>attend ta réponse';
-  else if (loginWait(c)) st = '<span class="dot idle"></span>en pause : connexion (reprend seule après /login)';
-  else if (working(c)) st = `${EQ}${c.session.status === 'starting' ? 'session en démarrage' : 'au travail'} · ${ago(c.session.started || c.session.claimed)}`;
-  else if (live(c)) st = `<span class="dot idle"></span>session ouverte · inactive · ${ago(c.session.started || c.session.claimed)}`;
-  else if (c.session?.status === 'closed') st = 'session fermée';
-  else if (c.session?.status === 'finished') st = '✓ terminée';
+  else if (c.needs_you) st = T('<span class="dot run"></span>waiting for your answer');
+  else if (loginWait(c)) st = T('<span class="dot idle"></span>paused: login (resumes on its own after /login)');
+  else if (working(c)) st = `${EQ}${c.session.status === 'starting' ? T('session starting') : T('working')} · ${ago(c.session.started || c.session.claimed)}`;
+  else if (live(c)) st = T`<span class="dot idle"></span>session open · idle · ${ago(c.session.started || c.session.claimed)}`;
+  else if (c.session?.status === 'closed') st = T('session closed');
+  else if (c.session?.status === 'finished') st = T('✓ finished');
   $('sState').innerHTML = st; $('sState').className = 'pill' + (c.needs_you ? ' needs' : working(c) ? ' work' : idle(c) ? ' idle' : c.session?.status === 'finished' ? ' ok' : '');
   const cid = c.session?.claude_id;
   $('sResume').hidden = !cid;
@@ -2541,11 +2572,11 @@ function renderSheet(full) {
   const asked = c.session?.talk && c.session.talk !== c.session.talk_done;
   // voice uses the microphone of the Mac the agent runs on: from another Mac the button is off, and says where to go
   const on = c.session?.machine || hostOf(c), away = !!(S.here && on && on !== S.here);
-  tk.textContent = asked ? '🎙 Appel en cours…' : away ? `🎙 Parler · sur ${hostLabel(on)}` : '🎙 Parler'; tk.disabled = !!asked || away;
-  tk.title = away ? `L’agent tourne sur ${hostLabel(on)} : la voix passe par le micro de ce Mac-là. Parle-lui depuis ${hostLabel(on)}, ou déplace la carte ici.` : '';
+  tk.textContent = asked ? T('🎙 Call in progress…') : away ? T`🎙 Talk · on ${hostLabel(on)}` : T('🎙 Talk'); tk.disabled = !!asked || away;
+  tk.title = away ? T`The agent runs on ${hostLabel(on)}: voice goes through that Mac’s microphone. Talk to it from ${hostLabel(on)}, or move the card here.` : '';
   const rc = $('sRemote'); rc.hidden = !c.session?.remote; if (c.session?.remote) rc.href = c.session.remote;
   const tail = c.session?.tail;
-  setHTML($('sTail'), tail ? esc(tail) : `<span class="term-empty">${(c.session?.agterm || c.session?.tmux) ? 'Rien pour l’instant.' : 'Le terminal de l’agent apparaîtra ici quand il aura démarré.'}</span>`);
+  setHTML($('sTail'), tail ? esc(tail) : `<span class="term-empty">${(c.session?.agterm || c.session?.tmux) ? T('Nothing yet.') : T('The agent’s terminal will show here once it has started.')}</span>`);
   $('sTailAt').textContent = c.session?.tail_at ? '· ' + ago(c.session.tail_at) : '';
   const t = $('sTail'), atBottom = t.scrollHeight - t.scrollTop - t.clientHeight < 30;
   if (atBottom || full) t.scrollTop = t.scrollHeight;
@@ -2559,13 +2590,13 @@ function renderSheet(full) {
     // you edit the details or read higher up (the screen used to jump to the bottom under your fingers).
     const sb = $('sBody'), follow = sb.scrollHeight - sb.scrollTop - sb.clientHeight < 80;
     const lastCopied = msgs.findLastIndex(m => m.forked);
-    const sep = c.fork ? `<div class="fork-sep">⑂ ${lastCopied >= 0 ? 'Fil copié de #' + esc(c.fork.from.slice(0, 4)) + ' · ' : ''}forkée ${ago(c.fork.at || c.created)}</div>` : '';
+    const sep = c.fork ? `<div class="fork-sep">⑂ ${lastCopied >= 0 ? T('Thread copied from #{0} · ', esc(c.fork.from.slice(0, 4))) : ''}${T`forked ${ago(c.fork.at || c.created)}`}</div>` : '';
     tl.innerHTML = msgs.length ? msgs.map((m, i) => `<div class="msg ${m.agent ? 'agent' : 'me'} ${m.kind}${m.forked ? ' forked' : ''}">
-      <span class="who">${m.agent ? (m.kind === 'question' ? 'agent · question' : m.kind === 'done' ? 'agent · rapport final' : 'agent') : esc(m.who)} · ${ago(m.at)}${!m.agent && live(c) ? (m.delivered ? ' · transmis' : ' · en route') : ''}</span>${m.text ? md(m.text) : ''}${msgFiles(c, m)}<button class="copy" data-copy="${esc(m.id)}" aria-label="Copier">${COPY_ICON}</button></div>${i === lastCopied ? sep : ''}`).join('') + (lastCopied < 0 ? sep : '')
-      : sep || '<div class="nomsg">Les notes de l’agent et tes retours s’afficheront ici.</div>';
+      <span class="who">${m.agent ? (m.kind === 'question' ? 'agent · question' : m.kind === 'done' ? T('agent · final report') : 'agent') : m.who === 'moi' ? T('me') : esc(m.who)} · ${ago(m.at)}${!m.agent && live(c) ? (m.delivered ? T(' · delivered') : T(' · on its way')) : ''}</span>${m.text ? md(m.text) : ''}${msgFiles(c, m)}<button class="copy" data-copy="${esc(m.id)}" aria-label="Copier">${COPY_ICON}</button></div>${i === lastCopied ? sep : ''}`).join('') + (lastCopied < 0 ? sep : '')
+      : sep || T('<div class="nomsg">The agent’s notes and your feedback will show here.</div>');
     if (!full && follow) sb.scrollTop = sb.scrollHeight;
   }
-  $('replyHint').textContent = live(c) ? 'Ton retour sera tapé directement dans la session de l’agent.' : c.column === 'done' ? ((c.session?.agterm || c.session?.tmux) && c.session?.claude_id && ['finished', 'closed'].includes(c.session?.status) ? 'Ton retour relance le même agent, avec tout son contexte.' : 'Remets la carte en To do pour relancer un agent avec ton retour.') : '';
+  $('replyHint').textContent = live(c) ? T('Your feedback is typed straight into the agent’s session.') : c.column === 'done' ? ((c.session?.agterm || c.session?.tmux) && c.session?.claude_id && ['finished', 'closed'].includes(c.session?.status) ? T('Your feedback restarts the same agent, with all its context.') : T('Move the card back to To do to restart an agent with your feedback.')) : '';
 }
 function grow2(t) { fitHeight(t, Infinity); }
 $('sTitle').addEventListener('input', e => grow2(e.target));
@@ -2591,7 +2622,7 @@ $('sPrompt').addEventListener('click', async e => {
   const pr = S.cards.find(x => x.id === openId)?.session?.prompt;
   const sig = pr ? JSON.stringify([pr.kind, pr.text, pr.options]) : '';
   await api('PATCH', 'cards/' + openId, { session: { answer: { key: b.dataset.key, sig, at: Date.now() } } });
-  toast('Réponse envoyée à l’agent'); refresh();
+  toast(T('Answer sent to the agent')); refresh();
 });
 async function setLabels(list) {
   const c = S.cards.find(x => x.id === openId); if (!c) return;
@@ -2623,7 +2654,7 @@ $('sLabels').addEventListener('change', e => {
 });
 $('sTalk').onclick = async () => {
   await api('PATCH', 'cards/' + openId, { session: { talk: Date.now() } });
-  toast('L’agent va se connecter à Smalt'); refresh();
+  toast(T('The agent will connect to Smalt')); refresh();
 };
 $('sHost').onchange = async e => {
   const sel = e.target, c = S.cards.find(x => x.id === openId);
@@ -2631,24 +2662,24 @@ $('sHost').onchange = async e => {
   const to = sel.value, src = c.session?.machine || hostOf(c);
   if (!to || (to === src && !c.session?.move?.packaged)) return;
   sel.disabled = true;
-  try { await api('POST', `cards/${openId}/move`, { to }); toast(`Déplacement vers ${hostLabel(to)} demandé`); }
-  catch (err) { toast('Échec : ' + err.message); }
+  try { await api('POST', `cards/${openId}/move`, { to }); toast(T`Move to ${hostLabel(to)} requested`); }
+  catch (err) { toast(T('Failed: ') + err.message); }
   sel.dataset.sig = ''; refresh();
 };
 $('sClaude').onchange = e => { api('PATCH', 'cards/' + openId, { claude: e.target.value }).then(refresh); };
 $('sModel').onchange = e => {
   const c = S.cards.find(x => x.id === openId), v = e.target.value;
   api('PATCH', 'cards/' + openId, { model: v }).then(refresh);
-  toast(`${v ? modelLabel(v) : 'Modèle par défaut'}${c && live(c) ? ' : pris au prochain lancement de la session' : ''}`);
+  toast(`${v ? modelLabel(v) : T('Default model')}${c && live(c) ? T(': used from the next start of the session') : ''}`);
 };
 $('sProject').onchange = async e => {
-  if (e.target.value === '__newproj') { const n = await newProject(); if (!n) { e.target.value = S.cards.find(c => c.id === openId)?.project || ''; return; } projectOptions(e.target, n, 'Sans projet'); }
+  if (e.target.value === '__newproj') { const n = await newProject(); if (!n) { e.target.value = S.cards.find(c => c.id === openId)?.project || ''; return; } projectOptions(e.target, n, T('No project')); }
   moveToProject(openId, e.target.value || NOPROJ); };
 $('sCols').addEventListener('click', e => { const b = e.target.closest('button'); if (b) move(openId, b.dataset.col); });
 $('sDel').onclick = async () => {
   const b = $('sDel');
-  if (!b.classList.contains('armed')) { b.classList.add('armed'); b.textContent = 'Confirmer ?'; setTimeout(() => { b.classList.remove('armed'); b.textContent = 'Supprimer'; }, 3000); return; }
-  const id = openId; closeSheet(); await api('DELETE', 'cards/' + id); toast('Carte supprimée'); refresh();
+  if (!b.classList.contains('armed')) { b.classList.add('armed'); b.textContent = T('Confirm?'); setTimeout(() => { b.classList.remove('armed'); b.textContent = T('Delete'); }, 3000); return; }
+  const id = openId; closeSheet(); await api('DELETE', 'cards/' + id); toast(T('Card deleted')); refresh();
 };
 const rt = $('rText');
 // Files for the message being written: uploaded to the card when it is sent, and shown in the message.
@@ -2658,7 +2689,7 @@ function renderRFiles() {
   const box = $('rFiles');
   box.querySelectorAll('img').forEach(i => URL.revokeObjectURL(i.src));
   box.classList.toggle('has', rPending.length > 0);
-  box.innerHTML = rPending.map((x, i) => `<span class="qa-file" title="${esc(x.rel)}">${/^image\//.test(x.file.type) ? `<img src="${URL.createObjectURL(x.file)}" alt="">` : `<span class="ico">${fileIcon(x.file.name)}</span>`}<span class="nm">${esc(x.rel)}</span><button type="button" data-rrm="${i}" aria-label="Retirer ${esc(x.rel)}">×</button></span>`).join('');
+  box.innerHTML = rPending.map((x, i) => `<span class="qa-file" title="${esc(x.rel)}">${/^image\//.test(x.file.type) ? `<img src="${URL.createObjectURL(x.file)}" alt="">` : `<span class="ico">${fileIcon(x.file.name)}</span>`}<span class="nm">${esc(x.rel)}</span><button type="button" data-rrm="${i}" aria-label="${T`Remove ${esc(x.rel)}`}">×</button></span>`).join('');
   canSend();
 }
 function addRFiles(items) {
@@ -2699,8 +2730,8 @@ function msgFiles(c, m) {
   const imgs = names.map(byName).filter(f => f?.image);
   return `<div class="msg-att">${names.map(n => {
     const f = byName(n);
-    if (!f) return `<span class="mfile gone" title="Pièce jointe retirée"><span>${fileIcon(n)}</span><span class="nm">${esc(n)}</span></span>`;
-    if (f.image) return `<button type="button" class="mthumb${imgs.length === 1 ? ' solo' : ''}" data-mview="${esc(m.id)}" data-i="${imgs.indexOf(f)}" title="${esc(f.name)}" aria-label="Voir ${esc(f.name)}"><img src="${fileURL(c.id, f)}" alt="${esc(f.name)}" loading="lazy" draggable="false"></button>`;
+    if (!f) return `<span class="mfile gone" title="${T`Attachment removed`}"><span>${fileIcon(n)}</span><span class="nm">${esc(n)}</span></span>`;
+    if (f.image) return `<button type="button" class="mthumb${imgs.length === 1 ? ' solo' : ''}" data-mview="${esc(m.id)}" data-i="${imgs.indexOf(f)}" title="${esc(f.name)}" aria-label="${T`View ${esc(f.name)}`}"><img src="${fileURL(c.id, f)}" alt="${esc(f.name)}" loading="lazy" draggable="false"></button>`;
     return `<a class="mfile" href="${fileURL(c.id, f)}" ${f.dir ? `download="${esc(f.name)}.zip"` : 'target="_blank" rel="noopener"'} title="${esc(f.name)}"><span>${f.dir ? '📁' : fileIcon(f.name)}</span><span class="nm">${esc(f.name)}${f.dir ? '/' : ''}</span></a>`;
   }).join('')}</div>`;
 }
@@ -2827,11 +2858,11 @@ async function openDoc(id, f) {
     body.innerHTML = `<iframe src="${url}" title="${esc(f.name)}" ${kind === 'html' ? 'sandbox=""' : ''}></iframe>`; return;
   }
   if (kind === 'video' || kind === 'audio') { body.innerHTML = `<${kind} src="${url}" controls playsinline preload="metadata"></${kind}>`; return; }
-  body.innerHTML = '<p class="dv-msg">Chargement…</p>';
+  body.innerHTML = T('<p class="dv-msg">Loading…</p>');
   let text = '';
   try {
     const r = await fetch(url);
-    if (!r.ok) throw new Error(r.status === 404 ? 'fichier introuvable' : 'erreur ' + r.status);
+    if (!r.ok) throw new Error(r.status === 404 ? T('file not found') : T('error ') + r.status);
     if (!big || !r.body) text = await r.text();
     else {  // a huge log: read its beginning only
       const rd = r.body.getReader(), dec = new TextDecoder();
@@ -2839,15 +2870,15 @@ async function openDoc(id, f) {
       rd.cancel().catch(() => {});
     }
   } catch (e) {
-    if (doc?.seq === seq) body.innerHTML = `<div class="dv-msg">Impossible d’afficher ce fichier (${esc(e.message)}).<br><a href="${dlURL(id, f)}" download="${esc(f.name)}">Télécharger</a></div>`;
+    if (doc?.seq === seq) body.innerHTML = `<div class="dv-msg">${T`Could not show this file (${esc(e.message)}).`}<br><a href="${dlURL(id, f)}" download="${esc(f.name)}">${T`Download`}</a></div>`;
     return;
   }
   if (doc?.seq !== seq) return;  // closed, or another file opened meanwhile
-  const note = big ? `<div class="dv-note">Aperçu des ${kb(MAX_PREVIEW)} premiers : télécharge le fichier pour le lire en entier.</div>` : '';
+  const note = big ? `<div class="dv-note">${T`Preview of the first ${kb(MAX_PREVIEW)}: download the file to read all of it.`}</div>` : '';
   if (kind === 'md') body.innerHTML = note + `<article class="dv-doc">${mdDoc(text)}</article>`;
   else if (kind === 'csv') {
     const rows = csvRows(text, ext(f.name) === 'tsv' ? '\t' : (text.split('\n')[0].split(';').length > text.split('\n')[0].split(',').length ? ';' : ',')).filter(r => r.some(Boolean));
-    const [head = [], ...rest] = rows, more = rest.length > 2000 ? `<p>… ${esc(String(rest.length - 2000))}+ lignes de plus : télécharge le fichier.</p>` : '';
+    const [head = [], ...rest] = rows, more = rest.length > 2000 ? `<p>${T`… ${esc(String(rest.length - 2000))}+ more rows: download the file.`}</p>` : '';
     body.innerHTML = note + `<article class="dv-doc" style="max-width:none"><div class="tbl"><table><thead><tr>${head.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rest.slice(0, 2000).map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${more}</article>`;
   } else {
     if (kind === 'json') try { text = JSON.stringify(JSON.parse(text), null, 2); } catch {}
@@ -2864,7 +2895,7 @@ document.addEventListener('keydown', e => {  // capture: Esc closes the viewer o
   if (!doc || e.key !== 'Escape') return;
   e.preventDefault(); e.stopImmediatePropagation(); closeDoc();
 }, true);
-const kb = n => n < 1024 ? n + ' o' : n < 1048576 ? Math.round(n / 1024) + ' Ko' : (n / 1048576).toFixed(n < 10485760 ? 1 : 0).replace('.', ',') + ' Mo';
+const kb = n => n < 1024 ? n + T(' B') : n < 1048576 ? Math.round(n / 1024) + T(' KB') : (n / 1048576).toFixed(n < 10485760 ? 1 : 0).replace('.', LANG === 'fr' ? ',' : '.') + T(' MB');
 const fileIcon = n => /\.(pdf)$/i.test(n) ? '📕' : /\.(zip|tar|gz|tgz|7z|rar)$/i.test(n) ? '🗜' : /\.(mov|mp4|m4v|webm)$/i.test(n) ? '🎞' : /\.(mp3|m4a|wav|aac|ogg)$/i.test(n) ? '🎵' : /\.(csv|xlsx?|numbers|parquet)$/i.test(n) ? '📊' : /\.(txt|md|json|log|ya?ml|py|js|ts|swift|html|css)$/i.test(n) ? '📄' : '📎';
 let uploading = [];
 function renderFiles(c, full) {
@@ -2877,11 +2908,11 @@ function renderFiles(c, full) {
   const imgs = files.filter(f => f.image), rest = files.filter(f => !f.image);
   box._view = { id: c.id, imgs, files };
   const by = f => f.who === 'agent' ? '<span class="by">agent</span>' : '';
-  const thumb = (f, i) => `<div class="thumb"><button type="button" class="view" data-view="${i}" title="${esc(f.name)}" aria-label="Voir ${esc(f.name)}"><img src="${fileURL(c.id, f)}" alt="${esc(f.name)}" loading="lazy" draggable="false"></button>${by(f)}${imgs.length > 1 ? `<span class="nth">${i + 1}/${imgs.length}</span>` : ''}<button class="rm" data-rmfile="${esc(f.name)}" aria-label="Retirer ${esc(f.name)}">×</button></div>`;
+  const thumb = (f, i) => `<div class="thumb"><button type="button" class="view" data-view="${i}" title="${esc(f.name)}" aria-label="${T`View ${esc(f.name)}`}"><img src="${fileURL(c.id, f)}" alt="${esc(f.name)}" loading="lazy" draggable="false"></button>${by(f)}${imgs.length > 1 ? `<span class="nth">${i + 1}/${imgs.length}</span>` : ''}<button class="rm" data-rmfile="${esc(f.name)}" aria-label="${T`Remove ${esc(f.name)}`}">×</button></div>`;
   // A document opens in the viewer; anything else (a folder comes as a .zip) is downloaded.
   const item = f => { const pv = !f.dir && docKind(f.name);
-    return `<a class="file${pv ? ' has-dl' : ''}" href="${pv ? fileURL(c.id, f) : dlURL(c.id, f)}" ${pv ? `data-doc="${esc(f.name)}"` : `download="${esc(f.name)}${f.dir ? '.zip' : ''}"`} title="${esc(pv ? 'Aperçu de ' + f.name : 'Télécharger ' + f.name)}"><span class="ico">${f.dir ? '📁' : fileIcon(f.name)}</span><span><span class="nm">${esc(f.name)}${f.dir ? '/' : ''}</span><small>${f.dir ? f.count + ' fichier' + (f.count > 1 ? 's' : '') + ' · ' : ''}${kb(f.size || 0)}${f.who === 'agent' ? ' · agent' : ''}</small></span>${pv ? `<span class="dl" role="button" tabindex="0" data-dlfile="${esc(f.name)}" title="Télécharger" aria-label="Télécharger ${esc(f.name)}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></span>` : ''}<button class="rm" data-rmfile="${esc(f.name)}" aria-label="Retirer ${esc(f.name)}">×</button></a>`; };
-  const up = uploading.map(n => `<div class="file up"><span class="ico">⏳</span><span><span class="nm">${esc(n)}</span><small>envoi…</small></span></div>`).join('');
+    return `<a class="file${pv ? ' has-dl' : ''}" href="${pv ? fileURL(c.id, f) : dlURL(c.id, f)}" ${pv ? `data-doc="${esc(f.name)}"` : `download="${esc(f.name)}${f.dir ? '.zip' : ''}"`} title="${esc(pv ? T('Preview {0}', f.name) : T('Download {0}', f.name))}"><span class="ico">${f.dir ? '📁' : fileIcon(f.name)}</span><span><span class="nm">${esc(f.name)}${f.dir ? '/' : ''}</span><small>${f.dir ? pl(f.count, T('{0} file', f.count), T('{0} files', f.count)) + ' · ' : ''}${kb(f.size || 0)}${f.who === 'agent' ? ' · agent' : ''}</small></span>${pv ? `<span class="dl" role="button" tabindex="0" data-dlfile="${esc(f.name)}" title="${T`Download`}" aria-label="${T`Download ${esc(f.name)}`}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></span>` : ''}<button class="rm" data-rmfile="${esc(f.name)}" aria-label="${T`Remove ${esc(f.name)}`}">×</button></a>`; };
+  const up = uploading.map(n => `<div class="file up"><span class="ico">⏳</span><span><span class="nm">${esc(n)}</span><small>${T`uploading…`}</small></span></div>`).join('');
   box.innerHTML = (imgs.length ? `<div class="thumbs${imgs.length === 1 ? ' solo' : ''}">${imgs.map(thumb).join('')}</div>` : '') + (rest.length || up ? `<div class="flist">${rest.map(item).join('')}${up}</div>` : '');
 }
 $('sFiles').addEventListener('click', async e => {
@@ -2894,9 +2925,9 @@ $('sFiles').addEventListener('click', async e => {
   if (d && !e.metaKey && !e.ctrlKey && !e.shiftKey) { e.preventDefault(); return openDoc(id, byName(d.dataset.doc)); }
   const b = e.target.closest('[data-rmfile]'); if (!b) return;
   e.preventDefault(); e.stopPropagation();
-  if (!b.classList.contains('armed')) { b.classList.add('armed'); b.textContent = '✓'; b.title = 'Toucher encore pour retirer'; setTimeout(() => { b.classList.remove('armed'); b.textContent = '×'; }, 3000); return; }
+  if (!b.classList.contains('armed')) { b.classList.add('armed'); b.textContent = '✓'; b.title = T('Tap again to remove'); setTimeout(() => { b.classList.remove('armed'); b.textContent = '×'; }, 3000); return; }
   await api('DELETE', `cards/${openId}/files/${encodeURIComponent(b.dataset.rmfile)}`);
-  toast('Pièce jointe retirée'); refresh();
+  toast(T('Attachment removed')); refresh();
 });
 // The photo viewer: open in the page, swipe / ← → for the next one, Esc closes it and leaves the card open.
 let viewer = null;
@@ -2942,7 +2973,7 @@ document.addEventListener('keydown', e => {  // capture: Esc closes the viewer o
 }, true);
 function stamp() { const d = new Date(), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}.${p(d.getMinutes())}.${p(d.getSeconds())}`; }
 // A pasted screenshot is always called "image.png": give it a name that says what and when.
-const named = f => !f.name || /^image\.(png|jpe?g|gif|webp|heic)$/i.test(f.name) ? new File([f], `Capture ${stamp()}.${(f.type.split('/')[1] || 'png').replace('jpeg', 'jpg')}`, { type: f.type }) : f;
+const named = f => !f.name || /^image\.(png|jpe?g|gif|webp|heic)$/i.test(f.name) ? new File([f], `${T`Screenshot ${stamp()}`}.${(f.type.split('/')[1] || 'png').replace('jpeg', 'jpg')}`, { type: f.type }) : f;
 const one = f => { const n = named(f); return { file: n, rel: n.name }; };
 // Returns the names the card stored them under (the top folder for a folder). announce: false when a message shows them.
 async function uploadFiles(id, items, { announce = true } = {}) {
@@ -2953,7 +2984,7 @@ async function uploadFiles(id, items, { announce = true } = {}) {
   let ok = 0, err = '';
   const saved = [];
   for (const [i, { file, rel }] of items.entries()) {
-    if (items.length > 1) toast(`Envoi ${i + 1}/${items.length}…`);
+    if (items.length > 1) toast(T`Uploading ${i + 1}/${items.length}…`);
     try {
       const r = await fetch(`api/cards/${id}/files?path=${encodeURIComponent(rel)}`, { method: 'POST', headers: { 'X-Atelier': '1', 'Content-Type': file.type || 'application/octet-stream' }, body: file });
       const j = await r.json().catch(() => ({}));
@@ -2966,8 +2997,8 @@ async function uploadFiles(id, items, { announce = true } = {}) {
   await refresh();
   const c = S.cards.find(x => x.id === id);
   if (announce && ok && c && live(c))  // the agent is at work: tell it, its session gets this like any comment
-    await api('POST', `cards/${id}/comments`, { kind: 'reply', text: `📎 ${tops.length > 1 ? 'Pièces jointes ajoutées' : 'Pièce jointe ajoutée'} : ${tops.join(', ')} (board show ${id} les télécharge)` }).then(refresh);
-  toast(err ? `Échec de l’envoi : ${err}` : ok > 1 ? `${tops.length > 1 ? tops.length + ' pièces jointes' : tops[0]} ajouté${tops.length > 1 ? 'es' : ''}` : 'Pièce jointe ajoutée');
+    await api('POST', `cards/${id}/comments`, { kind: 'reply', text: T`📎 ${tops.length > 1 ? T('Attachments added') : T('Attachment added')}: ${tops.join(', ')} (board show ${id} downloads them)` }).then(refresh);
+  toast(err ? T`Upload failed: ${err}` : ok > 1 ? T("{0} added", tops.length > 1 ? T('{0} attachments', tops.length) : tops[0], tops.length > 1 ? 'es' : '') : T('Attachment added'));
   return saved;
 }
 // Files and whole folders out of a drop (folders keep their tree: "dossier/sous/fichier").
@@ -2990,7 +3021,7 @@ $('sDrop').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key ===
 $('rClip').onclick = () => $('rFileIn').click();
 $('sFileIn').onchange = e => { const id = openId; uploadFiles(id, [...e.target.files].map(one)); e.target.value = ''; };
 $('sDirIn').onchange = e => { const id = openId; uploadFiles(id, [...e.target.files].filter(f => !f.webkitRelativePath.split('/').some(x => x.startsWith('.'))).map(f => ({ file: f, rel: f.webkitRelativePath || f.name }))); e.target.value = ''; };
-if ('ontouchend' in document) $('sDrop').querySelector('span').innerHTML = '<b>Joindre</b> une photo, une capture ou un fichier';
+if ('ontouchend' in document) $('sDrop').querySelector('span').innerHTML = T('<b>Attach</b> a photo, a screenshot or a file');
 let dragDepth = 0;
 $('sheet').addEventListener('dragenter', e => { if (!hasFiles(e)) return; e.preventDefault(); dragDepth++; $('sheet').classList.add('dragging'); });
 $('sheet').addEventListener('dragleave', e => { if (!hasFiles(e)) return; if (--dragDepth <= 0) { dragDepth = 0; $('sheet').classList.remove('dragging'); } });
@@ -3029,13 +3060,13 @@ function renderQaFiles() {
   const box = $('qaFiles');
   box.querySelectorAll('img').forEach(i => URL.revokeObjectURL(i.src));
   box.classList.toggle('has', qaPending.length > 0);
-  box.innerHTML = qaPending.map((x, i) => `<span class="qa-file" title="${esc(x.rel)}">${/^image\//.test(x.file.type) ? `<img src="${URL.createObjectURL(x.file)}" alt="">` : `<span class="ico">${fileIcon(x.file.name)}</span>`}<span class="nm">${esc(x.rel)}</span><button type="button" data-qarm="${i}" aria-label="Retirer ${esc(x.rel)}">×</button></span>`).join('');
+  box.innerHTML = qaPending.map((x, i) => `<span class="qa-file" title="${esc(x.rel)}">${/^image\//.test(x.file.type) ? `<img src="${URL.createObjectURL(x.file)}" alt="">` : `<span class="ico">${fileIcon(x.file.name)}</span>`}<span class="nm">${esc(x.rel)}</span><button type="button" data-qarm="${i}" aria-label="${T`Remove ${esc(x.rel)}`}">×</button></span>`).join('');
 }
 function addQaFiles(items) {
   items = items.filter(x => x.file); if (!items.length) return;
   qaPending.push(...items); renderQaFiles();
   $('composer').classList.add('open');
-  toast(qaPending.length > 1 ? `${qaPending.length} pièces jointes prêtes` : 'Pièce jointe prête');
+  toast(qaPending.length > 1 ? T`${qaPending.length} attachments ready` : T('Attachment ready'));
   qa.focus();
 }
 $('qaFiles').addEventListener('click', e => { const b = e.target.closest('[data-qarm]'); if (!b) return; qaPending.splice(+b.dataset.qarm, 1); renderQaFiles(); qa.focus(); });
@@ -3044,7 +3075,7 @@ $('qaDrop').addEventListener('click', e => { if (e.target.id === 'qaPickDir') re
 $('qaDrop').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('qaFileIn').click(); } });
 $('qaFileIn').onchange = e => { addQaFiles([...e.target.files].map(one)); e.target.value = ''; };
 $('qaDirIn').onchange = e => { addQaFiles([...e.target.files].filter(f => !f.webkitRelativePath.split('/').some(x => x.startsWith('.'))).map(f => ({ file: f, rel: f.webkitRelativePath || f.name }))); e.target.value = ''; };
-if ('ontouchend' in document) $('qaDrop').querySelector('span').innerHTML = '<b>Joindre</b> une photo, une capture ou un fichier';
+if ('ontouchend' in document) $('qaDrop').querySelector('span').innerHTML = T('<b>Attach</b> a photo, a screenshot or a file');
 let qaDepth = 0;
 const qaDragOff = () => { qaDepth = 0; $('composer').classList.remove('dragging'); };
 $('composer').addEventListener('dragenter', e => { if (!hasFiles(e)) return; e.preventDefault(); qaDepth++; $('composer').classList.add('open', 'dragging'); });
@@ -3064,7 +3095,7 @@ document.addEventListener('paste', e => {
 // Theme: 'system' (follows the device, live), 'light' or 'dark'. Header button cycles them, Réglages › Apparence picks one.
 const darkMQ = matchMedia('(prefers-color-scheme: dark)');
 const THEME_MODES = ['system', 'light', 'dark'];
-const THEME_UI = { system: ['◐', 'Système (auto)'], light: ['☀', 'Clair'], dark: ['☾', 'Sombre'] };
+const THEME_UI = { system: ['◐', T('System (auto)')], light: ['☀', T('Light')], dark: ['☾', T('Dark')] };
 function themeMode() {
   const t = store.get('atelier.theme', '');
   if (THEME_MODES.includes(t)) return t;
@@ -3078,7 +3109,7 @@ function applyTheme() {
   else delete r.dataset.theme;  // the CSS media queries follow the device
   const t = themeNow(), next = THEME_MODES[(THEME_MODES.indexOf(m) + 1) % 3];
   $('theme').textContent = THEME_UI[m][0];
-  { const l = `Thème : ${THEME_UI[m][1]} — toucher pour ${THEME_UI[next][1].toLowerCase()}`; $('theme').title = l; $('theme').setAttribute('aria-label', l); }
+  { const l = T`Theme: ${THEME_UI[m][1]} — tap for ${THEME_UI[next][1].toLowerCase()}`; $('theme').title = l; $('theme').setAttribute('aria-label', l); }
   $('themeSeg').querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.themeMode === m));
   document.querySelectorAll('meta[name=theme-color]').forEach(el => el.content = t === 'dark' ? '#16150f' : '#f4f1ec');
 }

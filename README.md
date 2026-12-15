@@ -6,7 +6,7 @@ moves the card to **Done** with a short report. You follow it all from your phon
 
 ![The board](docs/board.png)
 
-- **Backlog → To do → En cours → Done.** Drop an idea in the Backlog from your phone; drag it to To do
+- **Backlog → To do → In progress → Done.** Drop an idea in the Backlog from your phone; drag it to To do
   and an agent starts within seconds, in the right project folder, in its own git worktree.
 - **Follow it live.** Each card shows what the agent is doing right now, a live view of its terminal,
   its notes, and a step timeline.
@@ -15,7 +15,7 @@ moves the card to **Done** with a short report. You follow it all from your phon
   session; a comment on a finished card resumes the same conversation, even after its tab was closed.
 - **Several Macs.** Run agents on as many Macs as you like; each card can name one, or go to whichever
   is free. With a single Mac, nothing about machines shows.
-- **Move a card to another Mac.** On a card in progress, the machine menu offers « Déplacer vers… »: the
+- **Move a card to another Mac.** On a card in progress, the machine menu offers “Move to…”: the
   session stops on the first Mac, its branch `atelier/<id>` (uncommitted work in a WIP commit) and its Claude
   conversation go through the board, and the other Mac resumes the same conversation in a worktree of its own.
   Nothing is pushed to a git remote.
@@ -25,7 +25,8 @@ moves the card to **Done** with a short report. You follow it all from your phon
 
 ![A card](docs/card.png)
 
-The interface is in French.
+The interface is in English, or in French: Settings → Language (the choice is kept by the board, for
+every device).
 
 ## How it works
 
@@ -52,7 +53,7 @@ How the pieces fit together, and why they are built this way: [ARCHITECTURE.md](
     named `atelier-<card>`, shown in a Terminal.app or iTerm window, or left in the background
     (`tmux attach -t atelier-<card>` to look in)
 
-  Pick it per machine in Réglages → Machines (or `ATELIER_LAUNCHER=agterm|terminal|iterm|tmux` in
+  Pick it per machine in Settings → Machines (or `ATELIER_LAUNCHER=agterm|terminal|iterm|tmux` in
   `~/.config/atelier/env`). By default: agterm if it is installed, otherwise Terminal.
   Terminal and iTerm windows are opened with AppleScript: macOS asks once to let the dispatcher
   control them.
@@ -176,7 +177,7 @@ restore one, stop the board and put it in place of `data/board.db`.
 
 **Smalt** (off by default). [Smalt](https://getsmalt.com) is a Mac dictation app that also talks
 with Claude Code agents. Turned on in the board's settings (offered only when a Mac on the board has
-Smalt), cards get a **Parler** button: the agent connects to Smalt and you talk with it, and its
+Smalt), cards get a **Talk** button: the agent connects to Smalt and you talk with it, and its
 voice conversations are summarised on the card. It always talks to the session that works the card
 (typed into it), from any device; a closed session is reopened straight into voice.
 

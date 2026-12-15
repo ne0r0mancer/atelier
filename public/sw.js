@@ -8,7 +8,7 @@ self.addEventListener('fetch', e => {
   e.respondWith(fetch(e.request).catch(() => new Response(
     '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width">' +
     '<title>Atelier</title><body style="font:16px system-ui;padding:24px;background:#f4f1ec;color:#16150f">' +
-    '<h1 style="font-size:20px">Atelier est hors ligne</h1><p>Le Mac qui fait tourner le tableau ne répond pas. ' +
-    'Vérifie qu’il est allumé et que Tailscale est connecté, puis <a href="">recharge</a>.</p>',
+    '<h1 style="font-size:20px">Atelier is offline</h1><p>The Mac that runs the board does not answer. ' +
+    'Check that it is on and that Tailscale is connected, then <a href="">reload</a>.</p>',
     { headers: { 'Content-Type': 'text/html; charset=utf-8' } })));
 });

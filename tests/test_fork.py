@@ -103,7 +103,7 @@ class ForkLaunch(unittest.TestCase):
         D.launch(self.card(claude_id="99999999-2222-3333-4444-555555555555"))
         args = self.cmds[0][-1].split(D.RUN, 1)[1].split()
         self.assertEqual(len(args), 4)  # a plain new session on /board-task
-        self.assertTrue(any(c[0] == "POST" and "introuvable" in c[2]["text"] for c in self.calls))
+        self.assertTrue(any(c[0] == "POST" and "not found" in c[2]["text"] for c in self.calls))
 
     def test_feedback_resumes_the_forks_own_conversation(self):
         c = self.card()

@@ -4,6 +4,12 @@ Each entry becomes the notes of its
 [GitHub release](https://github.com/ne0r0mancer/atelier/releases): one line per change, for the user.
 To release: docs/releasing.md (`VERSION`, an entry `## x.y.z — YYYY-MM-DD` here, then `atelier release`, which pushes the tag; GitHub builds and publishes it).
 
+## Unreleased
+
+- **The board in English**: the whole interface (the page, the server's messages, the dispatcher's notes on cards,
+  the Mac app) is now in English. French is one tap away in Settings › Appearance › Language, kept by the board for
+  every device. What agents write on cards does not change.
+
 ## 0.6.1 — 2026-12-14
 
 - **Shorter ARCHITECTURE.md**: the design document keeps the problem, the principles, the pieces, a card's life,

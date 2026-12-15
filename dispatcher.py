@@ -62,6 +62,11 @@ MODEL = ""  # the board's default, set each tick
 HOST = re.sub(r"[^a-z0-9-]+", "-", (os.environ.get("ATELIER_MACHINE") or os.environ.get("ATELIER_HOST")
                                    or socket.gethostname().split(".")[0]).lower()).strip("-")[:40] or "mac"
 LABEL = (os.environ.get("ATELIER_MACHINE_LABEL") or computer_name() or HOST)[:40]
+LANG = "en"  # the board's language (settings.lang), for what this dispatcher writes on cards; what it types to agents stays as is
+
+
+def tr(en, fr):
+    return fr if LANG == "fr" else en
 TICK = 5
 LIVE = ("starting", "running")
 
@@ -402,8 +407,10 @@ def launch(card, resume_text=None, cwd=None):
         patch["column"] = "doing"
     api("PATCH", f"/api/cards/{card['id']}", patch)
     if (card.get("fork") or {}).get("claude_id") and not fork and not want_cwd and not s.get("claude_id"):
-        note(card["id"], f"Conversation de #{card['fork'].get('from', '')[:4]} introuvable sur ce Mac : "
-                         "nouvelle session, l’agent part du fil copié.")
+        note(card["id"], tr(f"Conversation of #{card['fork'].get('from', '')[:4]} not found on this Mac: "
+                            "new session, the agent starts from the copied thread.",
+                            f"Conversation de #{card['fork'].get('from', '')[:4]} introuvable sur ce Mac : "
+                            "nouvelle session, l’agent part du fil copié."))
     log("forked from " + fork[1] if fork else "resumed" if resume_text else "launched",
         card["id"], card["title"], "in", cwd, "->", sid)
 
@@ -447,8 +454,9 @@ FOOT = re.compile(r"esc to (cancel|exit)", re.I)  # a dialog's last line: "Enter
 def find_prompt(raw):
     """A question Claude is waiting on (folder trust, permission dialog), with its answers."""
     if "Yes, I trust this folder" in raw and "Enter to confirm" in raw:
-        return {"kind": "trust", "text": "Claude demande si tu fais confiance à ce dossier (une fois par projet).",
-                "options": [["trust-yes", "Oui, faire confiance"], ["trust-no", "Non, quitter"]]}
+        return {"kind": "trust", "text": tr("Claude asks whether you trust this folder (once per project).",
+                                            "Claude demande si tu fais confiance à ce dossier (une fois par projet)."),
+                "options": [["trust-yes", tr("Yes, trust it", "Oui, faire confiance")], ["trust-no", tr("No, quit", "Non, quitter")]]}
     lines = raw.splitlines()
     tail = lines[-25:]
     if not any(FOOT.search(l) for l in tail):
@@ -477,7 +485,7 @@ def find_prompt(raw):
     opts = [[b[1], b[2]] for b in block]
     if len(opts) < 2:
         return None
-    return {"kind": "choice", "text": question[:400] or "Claude attend ta réponse.", "options": opts[:6]}
+    return {"kind": "choice", "text": question[:400] or tr("Claude is waiting for your answer.", "Claude attend ta réponse."), "options": opts[:6]}
 
 
 CURSOR = re.compile(r"^(\s*)❯\s+(\S.*?)\s*$")
@@ -522,9 +530,10 @@ def cursor_menu(tail):
     if any("Adding a new directory" in x for x in body):
         k = next(i for i, x in enumerate(body) if "Adding a new directory" in x)
         path = body[k + 1] if k + 1 < len(body) and body[k + 1].startswith(("/", "~")) else ""
-        text = "Claude demande l'accès à un dossier pour cette session" + (f" : {path}" if path else ".")
+        text = tr("Claude asks for access to a folder for this session", "Claude demande l'accès à un dossier pour cette session") + (
+            tr(f": {path}", f" : {path}") if path else ".")
     else:
-        text = " ".join(body[-3:])[:400] or "Claude attend ta réponse."
+        text = " ".join(body[-3:])[:400] or tr("Claude is waiting for your answer.", "Claude attend ta réponse.")
     return {"kind": "choice", "text": text, "options": opts}
 
 
@@ -643,7 +652,8 @@ def card_claude(card):
 
 
 def paused_text():
-    return f"En pause : Claude est déconnecté sur {LABEL}. Lance /login dans une session sur ce Mac, la carte reprendra seule."
+    return tr(f"Paused: Claude is logged out on {LABEL}. Run /login in a session on this Mac, the card will resume on its own.",
+              f"En pause : Claude est déconnecté sur {LABEL}. Lance /login dans une session sur ce Mac, la carte reprendra seule.")
 
 
 def retry_text(card, first, pending):
@@ -733,7 +743,8 @@ def tend(card, live):
             api("PATCH", f"/api/cards/{card['id']}", {"session": {"status": "closed"}})
             api("POST", f"/api/cards/{card['id']}/comments",
                 {"who": "agent", "kind": "question",
-                 "text": "La session s'est fermée avant d'avoir fini. Remets la carte en To do pour relancer."})
+                 "text": tr("The session closed before it was finished. Move the card back to To do to start it again.",
+                            "La session s'est fermée avant d'avoir fini. Remets la carte en To do pour relancer.")})
             log("session gone", card["id"])
         return
     patch = {}
@@ -947,7 +958,7 @@ def send_away(card, live):
                     wt = worktree_of(repo, branch)
                     if wt and git("status", "--porcelain", cwd=wt):
                         git("add", "-A", cwd=wt)
-                        msg = f"WIP Atelier : carte {cid} déplacée vers {to_label}"
+                        msg = f"WIP Atelier: card {cid} moved to {to_label}"
                         if not git_ok("commit", "--no-verify", "-q", "-m", msg, cwd=wt):
                             git("-c", "user.name=Atelier", "-c", "user.email=atelier@localhost",
                                 "commit", "--no-verify", "-q", "-m", msg, cwd=wt)
@@ -960,10 +971,13 @@ def send_away(card, live):
                     put_handoff(cid, "branch.bundle", open(bundle, "rb").read())
                 else:
                     dirty = git("status", "--porcelain", cwd=repo, check=False)
-                    info["warnings"].append(f"pas de branche {branch} dans {proj} : le code n'a pas été transféré"
-                                            + (" (et le dossier du projet a des changements non commités ici)" if dirty else ""))
+                    info["warnings"].append(tr(f"no branch {branch} in {proj}: the code was not carried over",
+                                               f"pas de branche {branch} dans {proj} : le code n'a pas été transféré")
+                                            + (tr(" (and the project folder has uncommitted changes here)",
+                                                  " (et le dossier du projet a des changements non commités ici)") if dirty else ""))
             elif proj:
-                info["warnings"].append(f"{proj} n'est pas un dépôt git ici : le code n'a pas été transféré")
+                info["warnings"].append(tr(f"{proj} is not a git repository here: the code was not carried over",
+                                           f"{proj} n'est pas un dépôt git ici : le code n'a pas été transféré"))
             # The conversation, so the other Mac resumes the very same Claude session.
             conv = None
             if re.fullmatch(r"[0-9a-f-]{36}", info["claude_id"]):
@@ -983,12 +997,14 @@ def send_away(card, live):
                 put_handoff(cid, "conversation.tgz", buf.getvalue())
                 info["claude_home"] = os.path.basename(home)
             else:
-                info["warnings"].append("conversation Claude introuvable ici : l'autre Mac repartira de la carte")
+                info["warnings"].append(tr("Claude conversation not found here: the other Mac will start again from the card",
+                                           "conversation Claude introuvable ici : l'autre Mac repartira de la carte"))
             put_handoff(cid, "info.json", json.dumps(info, ensure_ascii=False).encode())
     except Exception as e:
         log("move failed", cid, e)
         set_move(card, status="failed", error=f"{e}"[:300])
-        note(cid, f"Le déplacement vers **{to_label}** a échoué ici : {e}\nLa carte reste sur ce Mac et reprend sa session.", "question")
+        note(cid, tr(f"The move to **{to_label}** failed here: {e}\nThe card stays on this Mac and resumes its session.",
+                     f"Le déplacement vers **{to_label}** a échoué ici : {e}\nLa carte reste sur ce Mac et reprend sa session."), "question")
         if info["claude_id"]:
             launch(card, resume_text=f"Retour de Atelier sur la carte : le déplacement de la carte vers {to_label} a échoué ({e}). "
                                      f"Ta session a été interrompue : reprends où tu en étais, ici.\n\n(Reprise de la carte {cid} avec le skill board-task.)")
@@ -996,9 +1012,10 @@ def send_away(card, live):
     set_move(card, status="ready", packaged=True, from_label=LABEL)
     api("PATCH", f"/api/cards/{cid}", {"host": to, "session": {"status": "moving", "agterm": "", "tmux": "", "prompt": None,
                                                                "now": {}, "remote": ""}})
-    what = [f"branche `{info['branch']}`" + (" (commit WIP ajouté)" if info["wip"] else "")] if info["branch"] else []
-    what += ["conversation Claude"] if conv else []
-    note(cid, f"Déplacée de **{LABEL}** vers **{to_label}** : session arrêtée ici" + (", " + " et ".join(what) + " envoyées." if what else ".")
+    what = [tr(f"branch `{info['branch']}`", f"branche `{info['branch']}`") + (tr(" (WIP commit added)", " (commit WIP ajouté)") if info["wip"] else "")] if info["branch"] else []
+    what += [tr("Claude conversation", "conversation Claude")] if conv else []
+    note(cid, tr(f"Moved from **{LABEL}** to **{to_label}**: session stopped here" + (", " + " and ".join(what) + " sent." if what else "."),
+                 f"Déplacée de **{LABEL}** vers **{to_label}** : session arrêtée ici" + (", " + " et ".join(what) + " envoyées." if what else "."))
          + "".join(f"\n- {w}" for w in info["warnings"]))
     log("handed over", cid, "to", to)
 
@@ -1018,11 +1035,11 @@ def receive(card):
         with tempfile.TemporaryDirectory(prefix="atelier-move-") as tmp:
             if branch:
                 if not repo:
-                    raise RuntimeError("la carte n'a plus de projet : impossible de placer la branche")
+                    raise RuntimeError(tr("the card has no project any more: cannot place the branch", "la carte n'a plus de projet : impossible de placer la branche"))
                 if branch != f"atelier/{cid}":
-                    raise RuntimeError("branche inattendue dans le paquet")
+                    raise RuntimeError(tr("unexpected branch in the package", "branche inattendue dans le paquet"))
                 if not git_ok("rev-parse", "--git-dir", cwd=repo):
-                    raise RuntimeError(f"{proj} n'est pas un dépôt git sur ce Mac")
+                    raise RuntimeError(tr(f"{proj} is not a git repository on this Mac", f"{proj} n'est pas un dépôt git sur ce Mac"))
                 bundle = os.path.join(tmp, "branch.bundle")
                 with open(bundle, "wb") as f:
                     f.write(get_handoff(cid, "branch.bundle"))
@@ -1032,7 +1049,7 @@ def receive(card):
                 wt = worktree_of(repo, branch)
                 if wt:  # the branch is already checked out here (the card came back): bring it forward
                     if git("status", "--porcelain", cwd=wt):
-                        raise RuntimeError(f"{wt} a des changements non commités : je ne l'écrase pas")
+                        raise RuntimeError(tr(f"{wt} has uncommitted changes: not overwriting it", f"{wt} a des changements non commités : je ne l'écrase pas"))
                     git("fetch", "-q", bundle, f"refs/heads/{branch}", cwd=wt)
                     git("merge", "--ff-only", "-q", "FETCH_HEAD", cwd=wt)
                 else:
@@ -1041,7 +1058,7 @@ def receive(card):
                         name = f"{proj}-atelier-{cid}"
                     wt = os.path.join(os.path.dirname(repo), name)
                     if os.path.exists(wt):
-                        raise RuntimeError(f"{wt} existe déjà sur ce Mac sans la branche {branch}")
+                        raise RuntimeError(tr(f"{wt} already exists on this Mac without the branch {branch}", f"{wt} existe déjà sur ce Mac sans la branche {branch}"))
                     git("fetch", "-q", bundle, f"+refs/heads/{branch}:refs/heads/{branch}", cwd=repo)
                     git("worktree", "add", "-q", wt, branch, cwd=repo)
                 cwd_run = repo
@@ -1102,7 +1119,8 @@ def receive(card):
         log("receive failed", cid, e)
         set_move(card, status="failed", error=f"{e}"[:300])
         api("PATCH", f"/api/cards/{cid}", {"session": {"status": "closed"}})
-        note(cid, f"Le déplacement vers **{LABEL}** a échoué : {e}\nLe paquet reste sur le board : choisis à nouveau une machine dans « Machine » pour réessayer.", "question")
+        note(cid, tr(f"The move to **{LABEL}** failed: {e}\nThe package stays on the board: pick a machine again in “Machine” to retry.",
+                     f"Le déplacement vers **{LABEL}** a échoué : {e}\nLe paquet reste sur le board : choisis à nouveau une machine dans « Machine » pour réessayer."), "question")
         return
     set_move(card, status="done", at=int(time.time()), packaged=False)
     api("PATCH", f"/api/cards/{cid}", {"session": {"machine": HOST}, "needs_you": False})
@@ -1110,8 +1128,9 @@ def receive(card):
         raw("DELETE", f"/api/cards/{cid}/files/{HANDOFF}")
     except Exception:
         pass
-    note(cid, f"Reprise sur **{LABEL}**" + (f", worktree `{os.path.basename(wt)}`" if wt else "")
-         + (", même conversation Claude." if resumed else " avec une nouvelle session (pas de conversation à reprendre)."))
+    note(cid, tr(f"Resumed on **{LABEL}**", f"Reprise sur **{LABEL}**") + (f", worktree `{os.path.basename(wt)}`" if wt else "")
+         + (tr(", same Claude conversation.", ", même conversation Claude.") if resumed
+            else tr(" with a new session (no conversation to resume).", " avec une nouvelle session (pas de conversation à reprendre).")))
     log("received", cid, "in", wt or cwd_run)
 
 
@@ -1208,8 +1227,9 @@ def tick():
     requested_update(settings)
     global SMALT_ON
     SMALT_ON = bool((settings.get("integrations") or {}).get("smalt"))
-    global CLOSE_ON_DONE
+    global CLOSE_ON_DONE, LANG
     CLOSE_ON_DONE = settings.get("close_on_done", True) is not False
+    LANG = "fr" if settings.get("lang") == "fr" else "en"
     # Ours: cards for this machine, and open cards whose session this machine started.
     cards = [c for c in st["cards"]
              if c.get("host") == HOST or (not c.get("host") and (c.get("session") or {}).get("machine") == HOST)]

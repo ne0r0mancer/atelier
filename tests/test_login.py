@@ -100,7 +100,7 @@ class Tend(unittest.TestCase):
         D.tend(self.card(), {"agterm": {"abc"}})
         p = self.merged()
         self.assertTrue(p["session"]["auth_out"])
-        self.assertIn("En pause", p["session"]["now"]["text"])
+        self.assertIn("Paused", p["session"]["now"]["text"])
         self.assertNotIn("needs_you", p)       # no "besoin de toi" per card: the banner says it once per Mac
         self.assertNotIn("delivered", p)       # the comment waits for the login
         self.assertEqual(self.typed, [])
