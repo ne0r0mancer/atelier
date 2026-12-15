@@ -4,6 +4,16 @@ A kanban board where every card you move to **To do** is picked up by a Claude C
 your Macs. The agent works on its own, writes its progress on the card, asks you questions there, and
 moves the card to **Done** with a short report. You follow it all from your phone.
 
+```sh
+curl -fsSL https://github.com/ne0r0mancer/atelier/releases/latest/download/install.sh | bash
+```
+
+macOS and Claude Code. About ten seconds, then the board opens. Free and open source (MIT).
+[Website](https://ne0r0mancer.github.io/atelier/) · [Requirements](#requirements) · [How it works](#how-it-works)
+
+**Who it's for:** you already use Claude Code, you keep several tasks going at once, and you're tired of
+juggling terminal tabs or waiting at your desk for an agent to finish.
+
 ![The board](docs/board.png)
 
 - **Backlog → To do → In progress → Done.** Drop an idea in the Backlog from your phone; drag it to To do
