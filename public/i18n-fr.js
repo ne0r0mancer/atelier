@@ -470,5 +470,8 @@ window.FR = {
 "🎙 Call in progress…": "🎙 Appel en cours…",
 "🎙 Talk": "🎙 Parler",
 "🎙 Talk · on {0}": "🎙 Parler · sur {0}",
+"🎙 Talk · via {0}": "🎙 Parler · via {0}",
+"The agent runs on {0}: Smalt on this Mac talks to it there (pair it once in Smalt › Settings › Assistant › Talk to another Mac).": "L’agent tourne sur {0} : le Smalt de ce Mac lui parle là-bas (appaire-le une fois dans Smalt › Réglages › Assistant › Parler à un autre Mac).",
+"The agent will connect to Smalt on {0}": "L’agent va se connecter à Smalt sur {0}",
 "📎 {0}: {1} (board show {2} downloads them)": "📎 {0} : {1} (board show {2} les télécharge)"
 };

@@ -107,7 +107,8 @@ Terminal or iTerm). Three helpers, `term_text`, `term_type` and `term_focus`, hi
 `claude --permission-mode auto --remote-control --session-id <uuid> "/board-task <id>"`. The
 dispatcher picks the uuid and stores it on the card, which is what lets a card be resumed days later
 (`--resume <uuid>`). The tab, the Claude session and Smalt's voice pill share one name,
-built by `session_name()`, which is duplicated in `dispatcher.py` and `bin/board`: keep them in sync.
+built by `session_name()`, which is duplicated in `dispatcher.py`, `bin/board` and the page (`sessionName()`,
+for the `smalt://session` link of « Talk » from another Mac): keep them in sync (`tests/test_smalt_link.py`).
 
 ## The agent (`skills/board-task`, `bin/board`)
 

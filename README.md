@@ -192,6 +192,10 @@ with Claude Code agents. Turned on in the board's settings (offered only when a 
 Smalt), cards get a **Talk** button: the agent connects to Smalt and you talk with it, and its
 voice conversations are summarised on the card. It always talks to the session that works the card
 (typed into it), from any device; a closed session is reopened straight into voice.
+Voice goes through the Mac the agent runs on. Opened on another Mac where Smalt 0.1.41+ is installed
+(and on the agent's Mac too), the button reads **Talk · via <Mac>**: it opens a `smalt://session` link,
+and this Mac's Smalt talks to that Mac's (pair them once in Smalt › Settings › Assistant › Talk to
+another Mac). With an older Smalt on either Mac, the button stays off there and says where the agent runs.
 
 ## Security
 
