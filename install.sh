@@ -90,7 +90,7 @@ cat <<EOF
 
   Put a card in "To do": an agent starts on it within seconds.
   Updates install themselves (checked every hour). By hand: atelier update (atelier version, atelier rollback)
-  Other Macs: atelier share puts the board on your Tailscale network, then Réglages > Connecter une machine.
+  Other Macs: atelier share puts the board on your Tailscale network, then Settings > Connect a machine.
   Later: atelier status | atelier stop | atelier uninstall
   (open a new terminal first, or use $DIR/bin/atelier)
 

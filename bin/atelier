@@ -77,7 +77,7 @@ cmd_init() {
     [ -n "$machine" ] && echo "ATELIER_MACHINE=$machine"
     [ -n "$label" ] && echo "ATELIER_MACHINE_LABEL=$label"
     echo "ATELIER_PROJECTS=${projects:-$HOME/dev}"
-    echo "# The command that starts Claude Code (claude-2: a second account, an alias). Réglages on the board wins."
+    echo "# The command that starts Claude Code (claude-2: a second account, an alias). Settings on the board win."
     [ -n "$claude" ] && echo "ATELIER_CLAUDE=$claude" || echo "# ATELIER_CLAUDE=claude"
     echo "# Board only (atelier install-board): who may use it. See README, Phone access."
     echo "ATELIER_AUTH=none"
@@ -123,7 +123,7 @@ cmd_share() {
   set_conf ATELIER_URL "$url"; set_conf ATELIER_AUTH tailscale; set_conf ALLOWED_LOGINS "$login"
   cmd_restart >/dev/null
   say "The board is on your tailnet: $url  (only $login gets in)"
-  say "Open it there from now on (127.0.0.1 is refused once shared). Réglages > Connecter une machine has the command for other Macs."
+  say "Open it there from now on (127.0.0.1 is refused once shared). Settings > Connect a machine has the command for other Macs."
 }
 cmd_unshare() {
   local port; port="$(conf ATELIER_PORT)"; port="${port:-8904}"

@@ -5,7 +5,7 @@
                                 attachments to ~/.cache/atelier/files/ID/ and prints their paths
   board attach ID FILE…         attach files or folders to the card (a screenshot of the result…)
   board note ID "text"          progress note (shows on the card)
-  board ask ID "question"       question for the user: the card turns "besoin de toi"
+  board ask ID "question"       question for the user: the card turns "needs you"
   board done ID "summary"       final report, card moves to Done
   board project ID NAME         set the card's project label (the ~/dev folder you work in)
   board name ID "short name"    the card's short name on the board (2 to 6 words; "" removes it)
@@ -175,19 +175,19 @@ def main(a):
         c = card(a[1], st)
         smalt = bool((st["settings"].get("integrations") or {}).get("smalt"))
         print(f"#{c['id']} [{c['column']}] {c['title']}")
-        print(f"voice (Smalt integration): {'on, on demand only: no voice_start until the user clicks Parler' if smalt else 'off: do not use Smalt voice tools'}")
+        print(f"voice (Smalt integration): {'on, on demand only: no voice_start until the user clicks Talk' if smalt else 'off: do not use Smalt voice tools'}")
         print(f"session name: {session_name(c)}   (use it as is for voice_start's name)")
         print(f"project: {c.get('project') or '-'}")
         print(f"name: {c['name']}" if c.get("name") else "name: - (none yet: give it one with `board name`)")
         if c.get("kind") == "release":
             print(f"release card: version {c.get('version') or '(next, ' + (c.get('bump') or 'patch') + ')'}, cards {' '.join(c.get('cards') or [])}"
-                  " (follow « Carte release » in the board-task skill)")
+                  " (follow “Release card” in the board-task skill)")
         if c.get("release"):
             print(f"released in: {c['release']}")
         if c.get("fork"):
             f = c["fork"]
             print(f"forked from: #{f.get('from')} « {f.get('title') or ''} » (branch atelier/{f.get('from')}; its thread is"
-                  " copied below; follow « Forked card » in the board-task skill)")
+                  " copied below; follow “Forked card” in the board-task skill)")
         if c.get("forks"):
             print(f"forked into: {' '.join('#' + x for x in c['forks'])}")
         if c.get("details"):

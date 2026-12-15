@@ -15,7 +15,7 @@ B=$(command -v board || echo ~/.atelier/bin/board)
 $B show <id>                 # the task: title, details, project, comments, attachments
 $B attach <id> <file>…       # put files on the card (a screenshot of the result, a report…)
 $B note <id> "…"             # progress note, shows on the card
-$B ask <id> "…"              # question for the user, card turns "besoin de toi"
+$B ask <id> "…"              # question for the user, card turns "needs you" ("besoin de toi")
 $B done <id> "…"             # final report, card moves to Done
 $B project <id> <folder>     # project label: the ~/dev folder the work happens in
 $B name <id> "…"             # the card's short name on the board (2 to 6 words)
@@ -26,10 +26,10 @@ $B name <id> "…"             # the card's short name on the board (2 to 6 word
 1. `$B show <id>` and read it all, comments included (a card sent back to To do carries the user's
    earlier feedback). Read the project's CLAUDE.md if there is one. If the card has attachments,
    `show` downloads them and prints their paths (`~/.cache/atelier/files/<id>/`): open them, a
-   screenshot often says more than the text. A comment "📎 Pièce jointe ajoutée" means the user
+   screenshot often says more than the text. A comment "📎 Attachment added" ("📎 Pièce jointe ajoutée") means the user
    added one while you work: run `$B show <id>` again to get it.
 2. Do not start Smalt voice yourself (no `voice_start`), even when `$B show` says the Smalt
-   integration is on. Voice is on demand only: the user clicks "Parler" on the card (it types
+   integration is on. Voice is on demand only: the user clicks "Talk" ("Parler") on the card (it types
    `/smalt` into this session) or opens the session from a Smalt link. Until then, work silently.
 3. If the card has no project, set it as soon as you know where the work happens:
    `$B project <id> <folder name under ~/dev>` (it becomes the card's label).
@@ -102,7 +102,7 @@ picked them on the board. That card is the explicit request to merge, push and p
    worktrees and branches (`git worktree remove`, `git branch -d`, merged branches only).
 7. `$B done` on the release card: the version, what was merged, where it is published.
 
-Voice (only when the Smalt integration is on, and only once the user asked for it with "Parler" or a
+Voice (only when the Smalt integration is on, and only once the user asked for it with "Talk" ("Parler") or a
 Smalt link): follow the `/smalt` instructions you receive, with one exception: `voice_start`'s `name` is the
 `session name` that `$B show` prints, exactly as is (the agterm tab has the same name). Whenever you talk with the user through
 Smalt, write what was said on the card as soon as the exchange ends:
