@@ -83,6 +83,19 @@ def tailscale_ips():
     return []
 
 
+def smalt_version():
+    """The installed Smalt's version ("" without Smalt, or when unreadable). From 0.1.41 Smalt opens
+    smalt://session links, and sends one for a session on the paired Mac there (Talk to another Mac):
+    the board offers « Parler » from this Mac for a card running on another one only then."""
+    try:
+        import plistlib
+        with open("/Applications/Smalt.app/Contents/Info.plist", "rb") as f:
+            v = str(plistlib.load(f).get("CFBundleShortVersionString") or "")
+        return v if re.fullmatch(r"\d+(\.\d+){1,3}", v) else ""
+    except Exception:
+        return ""
+
+
 IPS = []  # this Mac's Tailscale addresses, re-read every 10 minutes (refresh_ips)
 _ips_at = 0.0
 
@@ -1279,7 +1292,8 @@ def tick():
     running = [c["id"] for c in cards if (c.get("session") or {}).get("status") in LIVE]
     auth = login_report(cards)
     api("POST", "/api/heartbeat", {"auth": auth, "host": HOST, "label": LABEL, "projects": projects(), "running": running,
-                                   "smalt": os.path.isdir("/Applications/Smalt.app"), "version": VERSION, "ips": IPS,
+                                   "smalt": os.path.isdir("/Applications/Smalt.app"), "smalt_version": smalt_version(),
+                                   "version": VERSION, "ips": IPS,
                                    "launchers": available_launchers(), "launcher": LAUNCHER,
                                    "claude": CLAUDE_DEFAULT, "versions": project_versions(cards, st["cards"])})
     if live[new_fam] is None or settings.get("paused"):

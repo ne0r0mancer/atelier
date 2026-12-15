@@ -1988,6 +1988,19 @@ $('tagList').addEventListener('keydown', e => {
 document.addEventListener('pointerdown', e => { if (!$('tagpop').hidden && !$('tagpop').contains(e.target) && !e.target.closest('.tagbtn')) closeTagPop(); });
 $('board').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.classList.contains('card')) openSheet(e.target.dataset.id); });
 const smaltOn = () => !!S.settings?.integrations?.smalt;
+// Smalt 0.1.41+ on Mac <h> (its dispatcher reports the version): it opens smalt://session links, also for the paired Mac
+const smaltLinks = h => { const v = (S.dispatchers?.[h]?.smalt_version || '').split('.').map(Number); return !!S.dispatchers?.[h]?.smalt && (v[0] || 0) * 1e6 + (v[1] || 0) * 1e3 + (v[2] || 0) >= 1041; };
+// The card's session name, as dispatcher.py's session_name() gives it (agterm tab, Smalt pill, voice_start's name)
+function sessionName(c, limit = 32) {
+  const words = (c.title || '').replace(/[^\p{L}\p{N}_\-]/gu, ' ').replace(/_/g, ' ').split(/\s+/).filter(Boolean);
+  let out = '';
+  for (const w of words) { if (out.length + w.length + 1 > limit) break; out = (out + ' ' + w).trim(); }
+  return `#${c.id.slice(0, 4)} ${out || (words.length ? words[0].slice(0, limit) : c.id.slice(0, 8))}`;
+}
+// smalt://session?claude=…&name=…&mac=…: Smalt here takes the pill to that Mac's session (no folder: it never resumes a copy)
+// (encodeURIComponent, not URLSearchParams: Smalt's URLComponents reads "+" as a plus, not a space)
+const smaltLink = (c, mac) => 'smalt://session?' + Object.entries({ claude: c.session?.claude_id || '', name: sessionName(c), mac })
+  .filter(([, v]) => v).map(([k, v]) => k + '=' + encodeURIComponent(v)).join('&');
 function renderSettings() {
   if (!$('settings').classList.contains('show')) return;
   $('mpVal').textContent = S.settings.max_parallel || 10;
@@ -2570,10 +2583,13 @@ function renderSheet(full) {
   }
   const tk = $('sTalk'); tk.hidden = !cid || !smaltOn();
   const asked = c.session?.talk && c.session.talk !== c.session.talk_done;
-  // voice uses the microphone of the Mac the agent runs on: from another Mac the button is off, and says where to go
-  const on = c.session?.machine || hostOf(c), away = !!(S.here && on && on !== S.here);
-  tk.textContent = asked ? T('🎙 Call in progress…') : away ? T`🎙 Talk · on ${hostLabel(on)}` : T('🎙 Talk'); tk.disabled = !!asked || away;
-  tk.title = away ? T`The agent runs on ${hostLabel(on)}: voice goes through that Mac’s microphone. Talk to it from ${hostLabel(on)}, or move the card here.` : '';
+  // voice uses the microphone of the Mac the agent runs on. From another Mac, when both have Smalt 0.1.41+, the button
+  // opens a smalt://session link here: this Mac's Smalt talks to that Mac's (Talk to another Mac). Else it is off and says where to go.
+  const on = c.session?.machine || hostOf(c), away = !!(S.here && on && on !== S.here), via = away && smaltLinks(S.here) && smaltLinks(on);
+  tk.textContent = asked ? T('🎙 Call in progress…') : via ? T`🎙 Talk · via ${hostLabel(on)}` : away ? T`🎙 Talk · on ${hostLabel(on)}` : T('🎙 Talk');
+  tk.disabled = !!asked || (away && !via);
+  tk.title = via ? T`The agent runs on ${hostLabel(on)}: Smalt on this Mac talks to it there (pair it once in Smalt › Settings › Assistant › Talk to another Mac).`
+    : away ? T`The agent runs on ${hostLabel(on)}: voice goes through that Mac’s microphone. Talk to it from ${hostLabel(on)}, or move the card here.` : '';
   const rc = $('sRemote'); rc.hidden = !c.session?.remote; if (c.session?.remote) rc.href = c.session.remote;
   const tail = c.session?.tail;
   setHTML($('sTail'), tail ? esc(tail) : `<span class="term-empty">${(c.session?.agterm || c.session?.tmux) ? T('Nothing yet.') : T('The agent’s terminal will show here once it has started.')}</span>`);
@@ -2653,8 +2669,12 @@ $('sLabels').addEventListener('change', e => {
   if (v && [...$('allLabels').options].some(o => o.value === v) && !(c.labels || []).includes(v)) { e.target.value = ''; setLabels([...(c.labels || []), v]); }
 });
 $('sTalk').onclick = async () => {
+  const c = S.cards.find(x => x.id === openId), on = c && (c.session?.machine || hostOf(c));
+  const via = !!(c && S.here && on && on !== S.here && smaltLinks(S.here) && smaltLinks(on));
+  // the link first, while the click still counts as one: Smalt here goes to that Mac's pill, where the agent shows up
+  if (via) location.href = smaltLink(c, on);
   await api('PATCH', 'cards/' + openId, { session: { talk: Date.now() } });
-  toast(T('The agent will connect to Smalt')); refresh();
+  toast(via ? T`The agent will connect to Smalt on ${hostLabel(on)}` : T('The agent will connect to Smalt')); refresh();
 };
 $('sHost').onchange = async e => {
   const sel = e.target, c = S.cards.find(x => x.id === openId);

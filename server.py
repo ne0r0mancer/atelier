@@ -801,6 +801,7 @@ class H(BaseHTTPRequestHandler):
                     return self.send(400, {"error": "bad machine id"})
                 d["dispatchers"][host] = {"at": now(), "label": clean(b.get("label"), 40) or host,
                                           "smalt": bool(b.get("smalt")),
+                                          "smalt_version": b.get("smalt_version") if re.fullmatch(r"\d+(\.\d+){1,3}", str(b.get("smalt_version") or "")) else "",
                                           "ips": [clean(x, 45) for x in (b.get("ips") or [])[:4] if isinstance(x, str)],
                                           "version": clean(b.get("version"), 40),
                                           "launchers": [x for x in (b.get("launchers") or []) if x in LAUNCHERS],
