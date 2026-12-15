@@ -4,6 +4,8 @@ A kanban board where every card you move to **To do** is picked up by a Claude C
 your Macs. The agent works on its own, writes its progress on the card, asks you questions there, and
 moves the card to **Done** with a short report. You follow it all from your phone.
 
+![A card goes from an idea to Done: written, dragged to To do, the agent works and asks a question, the answer is typed on the card, the report lands in Done](docs/demo.gif)
+
 ```sh
 curl -fsSL https://github.com/ne0r0mancer/atelier/releases/latest/download/install.sh | bash
 ```
