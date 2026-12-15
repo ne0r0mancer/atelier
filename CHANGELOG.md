@@ -4,6 +4,13 @@ Each entry becomes the notes of its
 [GitHub release](https://github.com/ne0r0mancer/atelier/releases): one line per change, for the user.
 To release: docs/releasing.md (`VERSION`, an entry `## x.y.z — YYYY-MM-DD` here, then `atelier release`, which pushes the tag; GitHub builds and publishes it).
 
+## 0.7.1 — 2026-12-15
+
+- **Talk from another Mac**: on a card running on another Mac, « Talk » now opens Smalt on this Mac and switches it
+  to that Mac (`smalt://session` link), when both Macs have Smalt 0.1.41+ and are paired in Smalt › Settings ›
+  Assistant. With an older Smalt or dispatcher the button stays off, as in 0.6.0.
+- **Demo GIF**: a 22-second GIF at the top of the README and on the site shows a card going from idea to Done.
+
 ## 0.7.0 — 2026-12-15
 
 - **The board in English**: the whole interface (the page, the server's messages, the dispatcher's notes on cards,
