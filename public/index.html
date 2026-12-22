@@ -462,12 +462,18 @@ details.live[open] summary .chev { transform: rotate(90deg); }
 .col-act:hover { background: var(--surface-2); color: var(--text-2); }
 .col-act + .col-act { margin-left: 0; }
 .col-tools { display: none; }
-/* Done: Tout / Non livrées / Livrées, by the release tag on each card */
+/* Done: Today / Not shipped / Shipped / All, then the sort button */
 .done-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .dseg { display: flex; gap: 2px; padding: 3px; background: var(--surface-2); border-radius: 10px; }
 .dseg button { height: 26px; padding: 0 9px; border-radius: 7px; font-size: 12px; font-weight: 600; color: var(--text-2);
   display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
 .dseg button .n { font-family: var(--mono); font-size: 10.5px; color: var(--muted); }
+.done-bar .dseg button { padding: 0 6px; gap: 3px; } /* four filters and the sort button on one line, in French too */
+#sortpop { width: max-content; min-width: 200px; } #sortpop .opt { white-space: nowrap; }
+.sortbtn { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; flex: none; color: var(--text-2); background: var(--surface-2); }
+.sortbtn:hover { color: var(--text); }
+.sortbtn.on { color: var(--accent-ink); background: var(--accent-soft); }
+.card-meta .when { white-space: nowrap; }
 .dseg button.on { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
 
 /* Selection in Done, and releases: tick cards, then Livrer (or Archiver) in the bar */
@@ -833,6 +839,7 @@ body.v-lanes .pj-head { margin-bottom: 8px; }
 .ln-cols > div { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .ln-cols .dseg { margin-left: auto; }
 .ln-cols .dseg button { height: 22px; padding: 0 7px; font-size: 11px; }
+.ln-cols .sortbtn { width: 28px; height: 28px; margin-left: -4px; }
 .lane { padding: 12px 0 14px; border-bottom: 1px solid var(--border); }
 .lane-hd { display: flex; align-items: center; gap: 12px; margin: 0 2px 9px; min-width: 0; cursor: pointer; }
 .lane-fold { flex: none; width: 24px; height: 24px; margin: 0 -8px 0 -6px; border-radius: 7px; display: inline-flex; align-items: center; justify-content: center; color: var(--muted); }
@@ -1066,6 +1073,7 @@ try { const q = new URLSearchParams(location.search); let s = q.has('skin') ? q.
 <div class="tagpop projpop forkpop" id="forkpop" hidden><div class="hd">Fork: a new card with this one’s history</div><textarea id="fkIn" placeholder="What should the new card do?" aria-label="The new card’s task" enterkeyhint="go"></textarea><div class="hint" id="fkHint"></div><div class="fkgo"><button id="fkBacklog" type="button">To Backlog</button><button class="ok" id="fkTodo" type="button">Start (To do)</button></div></div>
 <div class="tagpop projpop" id="projpop" hidden><div class="hd">Rename the project</div><div class="row"><input id="ppIn" aria-label="Project name" enterkeyhint="done" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="ok" id="ppOk">OK</button></div><div class="hint" id="ppHint"></div><button class="rm" id="ppDel">Delete the project</button></div>
 <div class="tagpop" id="movepop" hidden><div id="moveGo"></div><input id="moveIn" placeholder="Move to project…" enterkeyhint="done"><div class="list" id="moveList"></div></div>
+<div class="tagpop" id="sortpop" role="menu" hidden></div>
 <div class="tagpop" id="tagpop" hidden><input id="tagIn" placeholder="New label…" enterkeyhint="done"><div class="list" id="tagList"></div></div>
 <aside class="sheet archives" id="settings" aria-hidden="true">
   <div class="sheet-head"><h2 style="font-family:var(--serif);font-weight:400;font-size:28px">Settings</h2><span style="margin-left:auto"></span>
@@ -1188,10 +1196,13 @@ function qaHint() {  // the composer says where the card will go
   $('qaProject').classList.toggle('set', !!p);
 }
 let filt = (() => { try { return JSON.parse(localStorage.getItem('atelier.filter') || '[]'); } catch { return []; } })();
-let doneF = store.get('atelier.done', 'no');  // Done column: 'no' not released (default), 'rel' released, '' all
+let doneF = store.get('atelier.done', 'no');  // Done column: 'no' not released (default), 'rel' released, 'today' finished today (released or not), '' all
 const isReleased = c => !!c.release || c.kind === 'release';
-const DONE_F = [['no', T('Not shipped')], ['rel', T('Shipped')], ['', T('All')]];
-const doneOk = c => !doneF || (doneF === 'rel') === isReleased(c);
+const DONE_F = [['today', T('Today')], ['no', T('Not shipped')], ['rel', T('Shipped')], ['', T('All')]];
+const doneIn = (c, k) => !k || (k === 'today' ? new Date(doneAt(c) * 1000).toDateString() === new Date().toDateString() : (k === 'rel') === isReleased(c));
+const doneOk = c => doneIn(c, doneF);
+const DONE_S = [['new', T('Last finished first')], ['old', T('First finished first')], ['ship', T('Last shipped first')], ['proj', T('By project')]];
+let doneS = store.get('atelier.doneSort', 'new'); if (!DONE_S.some(([k]) => k === doneS)) doneS = 'new';
 let openId = null, todoNow = false, dragId = null, firstPaint = true, prevCol = {}, lastSig = '';
 
 async function api(method, path, body) {
@@ -1244,19 +1255,24 @@ const EQ = '<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>';
 const nAgents = n => T`${n} working`;
 const lastAgent = c => [...(c.comments || [])].reverse().find(m => m.agent);
 
-// Done reads newest first by when the card reached its state: the release date for a shipped card, else
-// the time it came into Done. Later edits (a comment, a label) never move it. Same release: done order.
+// Done reads newest first by when the card came into Done. Later edits (a comment, a label), a release or a pin
+// never move it (pinned cards have their own strip above the board). Another order: the sort button (DONE_S).
 const doneAt = c => c.moved || c.created;
-const doneKey = c => c.released || doneAt(c);
-function order(list, col) {  // pinned cards first, in the order they were pinned
+const DONE_CMP = {
+  new: (a, b) => doneAt(b) - doneAt(a),
+  old: (a, b) => doneAt(a) - doneAt(b),
+  ship: (a, b) => (b.released || 0) - (a.released || 0) || doneAt(b) - doneAt(a),  // not shipped yet: at the end
+  proj: (a, b) => !a.project - !b.project || (a.project || '').localeCompare(b.project || '') || doneAt(b) - doneAt(a),
+};
+function order(list, col) {  // pinned cards first, in the order they were pinned (not in Done)
+  if (col === 'done') return list.sort(DONE_CMP[doneS]);
   const pin = (a, b) => (!!b.pinned - !!a.pinned) || (a.pinned || 0) - (b.pinned || 0);
-  if (col === 'done') return list.sort((a, b) => pin(a, b) || (doneKey(b) - doneKey(a)) || (doneAt(b) - doneAt(a)));
   return list.sort((a, b) => pin(a, b) || (b.needs_you - a.needs_you) || (col === 'todo' ? a.moved - b.moved : (b.moved || b.created) - (a.moved || a.created)));
 }
-// The time a card shows: in Done, the date it is sorted by (livrée / terminée), elsewhere its last change.
+// The time a card shows: in Done, when it finished (the hour today, else the date), elsewhere its last change.
 function cardWhen(c) {
   if (c.column !== 'done') return `<span title="${T`Changed ${clock(c.updated)}`}">${ago(c.updated)}</span>`;
-  return `<span title="${c.released ? T('Released') : T('Finished')} ${clock(doneKey(c))}">${ago(doneKey(c))}</span>`;
+  return `<span class="when" title="${T('Finished')} ${clock(doneAt(c))}${c.released ? ` · ${T('Released')} ${clock(c.released)}` : ''}">${clock(doneAt(c))}</span>`;
 }
 
 // Machines register themselves (each dispatcher's heartbeat). With only one, nothing about machines shows.
@@ -1401,12 +1417,12 @@ $('filters').addEventListener('click', e => {
 function renderBoard() {
   const by = Object.fromEntries(COLS.map(c => [c.id, []]));
   S.cards.filter(c => !c.archived && matches(c)).forEach(c => (by[c.column] || by.backlog).push(c));
-  const doneAll = by.done, nRel = doneAll.filter(isReleased).length;
+  const doneAll = by.done;
   by.done = doneAll.filter(doneOk);
   renderFilters();
   const nArch = S.cards.filter(c => c.archived).length;
   const dseg = doneAll.length ? `<div class="dseg" role="group" aria-label="${T`Filter Done`}">${DONE_F.map(([k, t]) =>
-    `<button class="${doneF === k ? 'on' : ''}" data-done="${k}" aria-pressed="${doneF === k}">${t}<span class="n">${k === 'rel' ? nRel : k ? doneAll.length - nRel : doneAll.length}</span></button>`).join('')}</div>` : '';
+    `<button class="${doneF === k ? 'on' : ''}" data-done="${k}" aria-pressed="${doneF === k}">${t}<span class="n">${doneAll.filter(c => doneIn(c, k)).length}</span></button>`).join('')}</div>${sortBtn()}` : '';
   const nWork = by.doing.filter(working).length;
   $('tabs').innerHTML = COLS.map(c => `<button class="tab ${tab === c.id ? 'active' : ''}" data-tab="${c.id}">${c.name}<span class="n">${by[c.id].length}</span>${c.id === 'doing' && nWork ? EQ : ''}</button>`).join('');
   const allSel = by.done.length && by.done.every(c => sel.has(c.id));
@@ -1415,7 +1431,7 @@ function renderBoard() {
     const list = order(by[col.id], col.id);
     return `<section class="col ${tab === col.id ? 'active' : ''}" data-col="${col.id}">
       <div class="col-head"><span class="col-title">${col.name}</span><span class="col-n">${list.length}</span>${col.id === 'doing' && nWork ? `<span class="col-live" title="${T`Agents working right now`}">${EQ}${nAgents(nWork)}</span>` : ''}<span class="col-hint">${col.hint}</span>${col.id === 'done' && list.length ? doneTools : ''}</div>
-      <div class="col-body" data-col="${col.id}">${col.id === 'done' && doneAll.length ? `<div class="done-bar">${dseg}${list.length ? `<div class="col-tools">${doneTools}</div>` : ''}</div>` : ''}${list.length ? list.map(cardHTML).join('') : `<div class="empty">${col.id === 'done' && doneAll.length ? (doneF === 'rel' ? T('No shipped card yet.') : T('Everything is shipped.')) : emptyText(col.id)}</div>`}${col.id === 'done' ? `<button class="arch-link" id="archOpen">${ARCH_ICON} Archives${nArch ? ' · ' + nArch : ''}</button>` : ''}</div>
+      <div class="col-body" data-col="${col.id}">${col.id === 'done' && doneAll.length ? `<div class="done-bar">${dseg}${list.length ? `<div class="col-tools">${doneTools}</div>` : ''}</div>` : ''}${list.length ? list.map(cardHTML).join('') : `<div class="empty">${col.id === 'done' && doneAll.length ? (doneF === 'today' ? T('Nothing finished today.') : doneF === 'rel' ? T('No shipped card yet.') : T('Everything is shipped.')) : emptyText(col.id)}</div>`}${col.id === 'done' ? `<button class="arch-link" id="archOpen">${ARCH_ICON} Archives${nArch ? ' · ' + nArch : ''}</button>` : ''}</div>
     </section>`;
   }).join('');
   const scroll = [...document.querySelectorAll('.col-body')].map(b => b.scrollTop);
@@ -1426,6 +1442,25 @@ function renderBoard() {
   document.querySelectorAll('.tab').forEach(t => { const n = t.querySelector('.n'); if (counts[t.dataset.tab] !== undefined && counts[t.dataset.tab] !== n.textContent) n.classList.add('bump'); });
   flip(before);
 }
+// Done's order: a small menu outside the board, so a refresh of the board does not close it
+function sortBtn() {
+  const t = DONE_S.find(([k]) => k === doneS)[1];
+  return `<button class="sortbtn ${doneS === 'new' ? '' : 'on'}" data-donesort aria-haspopup="menu" aria-label="${T`Sort Done`}" title="${T`Sort: ${t}`}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M3.5 16.5 7 20l3.5-3.5M13 6h8M13 12h6M13 18h4"/></svg></button>`;
+}
+function openSortPop(anchor) {
+  const p = $('sortpop'), r = anchor.getBoundingClientRect();
+  p.innerHTML = DONE_S.map(([k, t]) => `<button class="opt" role="menuitemradio" aria-checked="${k === doneS}" data-s="${k}">${t}${k === doneS ? '<span class="ck">✓</span>' : ''}</button>`).join('');
+  p.hidden = false;
+  p.style.left = Math.max(8, Math.min(innerWidth - p.offsetWidth - 8, r.right - p.offsetWidth)) + 'px';
+  p.style.top = Math.min(innerHeight - p.offsetHeight - 8, r.bottom + 6) + 'px';
+}
+function closeSortPop() { $('sortpop').hidden = true; }
+$('sortpop').addEventListener('click', e => {
+  const b = e.target.closest('[data-s]'); if (!b) return;
+  doneS = b.dataset.s; store.set('atelier.doneSort', doneS); closeSortPop(); lastSig = ''; render();
+});
+document.addEventListener('pointerdown', e => { if (!$('sortpop').hidden && !e.target.closest('#sortpop, [data-donesort]')) closeSortPop(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('sortpop').hidden) { e.stopImmediatePropagation(); closeSortPop(); } }, true);
 function flip(before) {  // cards slide from where they were; a card that changed column glows
   if (!firstPaint) {
     document.querySelectorAll('#board .card').forEach(el => {
@@ -1555,7 +1590,7 @@ function renderLanes() {
   const foldAll = lanes.length > 1 ? `<button class="pj-fold" data-foldall title="${allF ? T('Expand every project') : T('Collapse every project: one line each')}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${allF ? '<path d="m7 15 5 5 5-5M7 9l5-5 5 5"/>' : '<path d="m7 20 5-5 5 5M7 4l5 5 5-5"/>'}</svg>${allF ? T('Expand all') : T('Collapse all')}</button>` : '';
   const html = `${pjHead(all, foldAll)}
     <div class="ln-cols">${COLS.map(c => `<div><span class="col-title">${c.name}</span><span class="col-n">${tot[c.id]}</span>${c.id === 'done' && S.cards.some(x => !x.archived && x.column === 'done' && laneMatch(x))
-      ? `<div class="dseg" role="group" aria-label="${T`Filter Done`}">${DONE_F.map(([k, t]) => `<button class="${doneF === k ? 'on' : ''}" data-done="${k}" aria-pressed="${doneF === k}">${t}</button>`).join('')}</div>` : ''}</div>`).join('')}</div>
+      ? `<div class="dseg" role="group" aria-label="${T`Filter Done`}">${DONE_F.map(([k, t]) => `<button class="${doneF === k ? 'on' : ''}" data-done="${k}" aria-pressed="${doneF === k}">${t}</button>`).join('')}</div>${sortBtn()}` : ''}</div>`).join('')}</div>
     ${lanes.length ? lanes.map(lane).join('') + (noneHere ? `<div class="ln-none">${filtered ? T('No card matches here.') : emptyText(tab)}</div>` : '')
       : `<div class="pj-empty">${filtered ? T('No card matches.') : T('No card yet. Jot down an idea below.')}</div>`}`;
   const b = $('board'), top = b.scrollTop;
@@ -1687,7 +1722,7 @@ function projectOptions(sel, current, blank) {
 function render() {
   $('ver').hidden = !S.version; $('ver').textContent = S.version ? 'v' + S.version : '';
   renderHeader();
-  const sig = doneF + view + proj + tab + JSON.stringify(S.settings.projects || []) + JSON.stringify(filt) + $('qIn').value + JSON.stringify(S.cards.map(c => [c.id, c.column, c.project, c.updated, c.labels, c.needs_you, c.archived, c.pinned, c.release, c.norelease, c.kind, c.session?.status, c.session?.now, (c.comments || []).length, (c.files || []).length])) + Math.floor(Date.now() / 30000);
+  const sig = doneF + doneS + view + proj + tab + JSON.stringify(S.settings.projects || []) + JSON.stringify(filt) + $('qIn').value + JSON.stringify(S.cards.map(c => [c.id, c.column, c.project, c.updated, c.labels, c.needs_you, c.archived, c.pinned, c.release, c.norelease, c.kind, c.session?.status, c.session?.now, (c.comments || []).length, (c.files || []).length])) + Math.floor(Date.now() / 30000);
   document.body.classList.toggle('v-projects', view === 'projects');
   document.body.classList.toggle('v-lanes', view === 'lanes');
   $('projBtn').classList.toggle('on', view !== 'board');
@@ -1776,6 +1811,8 @@ $('board').addEventListener('click', async e => {
   if (e.target.closest('[data-act="selall"]')) return selAll();
   const df = e.target.closest('[data-done]');
   if (df) { doneF = df.dataset.done; store.set('atelier.done', doneF); lastSig = ''; return render(); }
+  const sb = e.target.closest('[data-donesort]');
+  if (sb) return $('sortpop').hidden ? openSortPop(sb) : closeSortPop();
   if (e.target.closest('[data-act="archall"]')) {  // what Done shows: its filter, the chips and the search apply
     const done = shownDone();
     done.forEach(c => c.archived = Date.now() / 1000); lastSig = ''; render();
