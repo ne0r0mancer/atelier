@@ -97,7 +97,7 @@ class Tend(unittest.TestCase):
         return out
 
     def test_logged_out_pauses_and_holds_comments(self):
-        D.tend(self.card(), {"agterm": {"abc"}})
+        D.tend(self.card(), {"agterm": {"abc": {"name": "", "bare": False}}})
         p = self.merged()
         self.assertTrue(p["session"]["auth_out"])
         self.assertIn("Paused", p["session"]["now"]["text"])
@@ -107,7 +107,7 @@ class Tend(unittest.TestCase):
 
     def test_login_back_retries_in_place(self):
         self.auth = True
-        D.tend(self.card(auth_out=1), {"agterm": {"abc"}})
+        D.tend(self.card(auth_out=1), {"agterm": {"abc": {"name": "", "bare": False}}})
         self.assertEqual(self.typed, ["/board-task fa82f009\n", "Retour de B V sur la carte : tu es là ?\n"])
         p = self.merged()
         self.assertEqual(p["delivered"], ["c1"])
@@ -115,19 +115,19 @@ class Tend(unittest.TestCase):
 
     def test_still_stuck_restarts_with_resume(self):
         self.auth, self.screen = True, WORKED_THEN_STUCK
-        D.tend(self.card(auth_out=1, auth_tries=1, auth_try_at=1, auth_exp="2027-01-01T00:00:00Z"), {"agterm": {"abc"}})
+        D.tend(self.card(auth_out=1, auth_tries=1, auth_try_at=1, auth_exp="2027-01-01T00:00:00Z"), {"agterm": {"abc": {"name": "", "bare": False}}})
         self.assertEqual(self.typed, [])
         self.assertEqual(len(self.launched), 1)
         self.assertTrue(self.launched[0].startswith("La connexion à Claude est revenue"))
 
     def test_waits_between_tries(self):
         self.auth = True
-        D.tend(self.card(auth_out=1, auth_tries=1, auth_try_at=int(time.time())), {"agterm": {"abc"}})
+        D.tend(self.card(auth_out=1, auth_tries=1, auth_try_at=int(time.time())), {"agterm": {"abc": {"name": "", "bare": False}}})
         self.assertEqual((self.typed, self.launched), ([], []))
 
     def test_back_at_work_clears_pause(self):
         self.screen = BACK_AT_WORK
-        D.tend(self.card(auth_out=1, auth_tries=1, auth_try_at=int(time.time())), {"agterm": {"abc"}})
+        D.tend(self.card(auth_out=1, auth_tries=1, auth_try_at=int(time.time())), {"agterm": {"abc": {"name": "", "bare": False}}})
         p = self.merged()
         self.assertEqual(p["session"]["auth_out"], 0)
         self.assertEqual(p["delivered"], ["c1"])  # back to normal: held comments go in
