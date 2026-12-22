@@ -156,9 +156,20 @@ def board_env(card=None):
     return f"/usr/bin/env {env}" if env else ""
 
 
+SHELLS = {"zsh", "bash", "fish", "sh", "login"}
+
+
+def bare_shell(tab):
+    """Nothing runs in this agterm tab but its shell (agterm then gives no foreground command)."""
+    fg = tab.get("foreground")
+    if tab.get("realized") is False:  # not started yet: agterm may still run something in it
+        return False
+    return not fg or (os.path.basename(fg[0]).lstrip("-") in SHELLS and all(a.startswith("-") for a in fg[1:]))
+
+
 def agterm_sessions():
-    """Ids of the live sessions in the Atelier workspace (the only ones we ever type into)."""
-    ids = set()
+    """The live sessions in the Atelier workspace (the only ones we ever type into): id -> {name, bare}."""
+    tabs = {}
     windows = json.loads(agt("window", "list", "--json")).get("result", {}).get("windows", [])
     for w in [w for w in windows if w.get("open")] or [{"id": "active"}]:
         try:
@@ -169,8 +180,8 @@ def agterm_sessions():
             if ws.get("name") != WORKSPACE:
                 continue
             for s in ws.get("sessions", []):
-                ids.add(s["id"].lower())
-    return ids
+                tabs[s["id"].lower()] = {"name": s.get("name") or "", "bare": bare_shell(s)}
+    return tabs
 
 
 def active_session():
@@ -379,6 +390,9 @@ def launch(card, resume_text=None, cwd=None):
             cwd = real
     if want_cwd:
         cwd = want_cwd
+    prev = s.get("prev") or {}
+    if not resume_text and prev.get("machine") == HOST and sid_of(prev):
+        stop_session(prev)  # started again from To do: its former session would stay open, with no card to close it
     claude_id = s.get("claude_id") if resume_text else str(uuid.uuid4())
     if not re.fullmatch(r"[0-9a-f-]{36}", claude_id or ""):
         raise ValueError("no Claude session id to resume")
@@ -415,7 +429,7 @@ def launch(card, resume_text=None, cwd=None):
         open_window(kind, sid)
         where = {"agterm": "", "tmux": sid}
     patch = {"session": {"status": "running", "launcher": kind, **where, "cwd": cwd, "claude_id": claude_id,
-                         "tail": "", "remote": "", **({"started": int(time.time())} if fork or not resume_text else {})}}
+                         "tail": "", "remote": "", "prev": None, "opened": int(time.time()), **({"started": int(time.time())} if fork or not resume_text else {})}}
     if resume_text:
         patch["column"] = "doing"
     api("PATCH", f"/api/cards/{card['id']}", patch)
@@ -733,12 +747,111 @@ def said(card, m):
     return f"{m['text']} {refs}" if m["text"] else refs
 
 
+RESTART_GRACE = 30  # seconds after agterm started before its restored tabs are looked at
+START_GRACE = 60    # seconds a new session has to get Claude running
+
+
+def processes():
+    """The command line of every process on this Mac."""
+    return subprocess.run(["ps", "-axww", "-o", "command="], capture_output=True, text=True, errors="replace",
+                          timeout=10, check=True).stdout
+
+
+def agterm_started():
+    """When the running agterm app started (epoch), 0 when it can't be told."""
+    out = subprocess.run(["ps", "-axww", "-o", "lstart=,comm="], capture_output=True, text=True, errors="replace",
+                         timeout=10, check=True, env={**os.environ, "LC_ALL": "C"}).stdout
+    at = [time.mktime(time.strptime(" ".join(l.split()[:5]), "%a %b %d %H:%M:%S %Y"))
+          for l in out.splitlines() if l.rstrip().endswith("/agterm.app/Contents/MacOS/agterm")]
+    return min(at) if at else 0
+
+
+def claude_gone(card, tab, procs):
+    """The card's agterm tab is an empty shell: no command in it, and no process of the card anywhere."""
+    cid = (card.get("session") or {}).get("claude_id")
+    return bool(tab.get("bare")) and f"run-card {card['id']}" not in procs and not (cid and cid in procs)
+
+
+def waiting(card):
+    """You asked the card's session for something it has not had yet: a comment, "Talk", "Resume"."""
+    s = card.get("session") or {}
+    return (any(not m.get("agent") and not m.get("delivered") for m in card.get("comments", []))
+            or bool(SMALT_ON and s.get("talk") and s.get("talk") != s.get("talk_done"))
+            or bool(s.get("resume") and s.get("resume") != s.get("resume_done")))
+
+
+def close_tab(sid, tabs):
+    try:
+        agt("session", "close", "--target", sid)
+        tabs.pop(sid, None)
+        return True
+    except Exception as e:
+        log("close tab", sid, e)
+        return False
+
+
+def tidy(cards, every, tabs):
+    """agterm restores its tabs when it restarts, but not the Claude that ran in them: empty shells. Close those of
+    Done and archived cards (also the ones no card points at any more: a card started twice), and for a card in
+    progress, close the shell and offer to resume the conversation. A tab you renamed is yours: never closed.
+    Returns the ids of the cards it dealt with."""
+    seen = set()
+    if not any(t["bare"] for t in tabs.values()):
+        return seen
+    started, procs = agterm_started(), processes()
+    if not started or time.time() - started < RESTART_GRACE:
+        return seen
+    for c in cards:
+        s = c.get("session") or {}
+        sid = sid_of(s)
+        tab = tabs.get(sid) if family(s) == "agterm" else None
+        opened = s.get("opened") or s.get("started") or s.get("claimed") or 0
+        # Opened since agterm started: you quit Claude yourself, the shell is yours.
+        if not tab or opened >= started or not claude_gone(c, tab, procs) or waiting(c) \
+                or (s.get("move") or {}).get("status") in MOVING:
+            continue
+        over = c["column"] == "done" or bool(c.get("archived"))
+        if not (over and CLOSE_ON_DONE) and (over or c["column"] != "doing"):
+            continue
+        seen.add(c["id"])
+        if s.get("status") in OPEN:  # marked closed first: a tab that vanishes while "running" would read as a crash
+            api("PATCH", f"/api/cards/{c['id']}", {"session": {"status": "closed", "prompt": None, "now": None}})
+            if not over:
+                api("POST", f"/api/cards/{c['id']}/comments", {"who": "agent", "kind": "question", "text": tr(
+                    "agterm restarted and Claude stopped with it. Press **Resume** on the card, or write a comment, "
+                    "to carry on with the same conversation.",
+                    "agterm a redémarré et Claude s’est arrêté avec lui. Appuie sur **Reprendre** sur la carte, ou "
+                    "écris un commentaire, pour continuer la même conversation.")})
+        if tab["name"].startswith(f"#{c['id'][:4]} ") and close_tab(sid, tabs):
+            log("closed empty tab of", c["id"], "(finished)" if over else "(stopped with agterm)")
+    if not CLOSE_ON_DONE:
+        return seen
+    current = {sid_of(c.get("session") or {}) for c in every}
+    for sid, tab in list(tabs.items()):
+        m = re.match(r"#([0-9a-f]{4}) ", tab["name"])
+        owners = [c for c in every if m and c["id"].startswith(m.group(1))]
+        if sid in current or len(owners) != 1 or not claude_gone(owners[0], tab, procs):
+            continue
+        if (owners[0]["column"] == "done" or owners[0].get("archived")) and close_tab(sid, tabs):
+            log("closed leftover tab of", owners[0]["id"])
+    return seen
+
+
 def tend(card, live):
     s = card.get("session") or {}
     sid = sid_of(s)
     live_ids = live.get(family(s))
     if not sid or live_ids is None:  # no session, or its terminal can't be reached right now
         return
+    if family(s) == "agterm" and sid in live_ids and waiting(card) \
+            and time.time() - (s.get("opened") or s.get("started") or 0) > START_GRACE \
+            and claude_gone(card, live_ids[sid], processes()):
+        # Claude is no longer in the tab: what you wrote would run as a shell command. Reopen the conversation instead.
+        if s.get("claude_id"):
+            if not live_ids[sid]["name"].startswith(f"#{card['id'][:4]} "):
+                live_ids.pop(sid)  # a tab you renamed stays open, the conversation reopens in a new one
+            elif not close_tab(sid, live_ids):
+                return
     if sid not in live_ids:
         pending = [m for m in card.get("comments", []) if not m.get("agent") and not m.get("delivered")]
         if SMALT_ON and s.get("talk") and s.get("talk") != s.get("talk_done") and s.get("claude_id"):
@@ -748,7 +861,13 @@ def tend(card, live):
         if pending and s.get("claude_id"):  # tab closed, the user wrote: reopen the same conversation
             text = "\n".join(f"Retour de {m['who']} sur la carte : {said(card, m)}" for m in pending)
             launch(card, resume_text=text + "\n\n(Reprise de la carte " + card["id"] + " avec le skill board-task.)")
-            api("PATCH", f"/api/cards/{card['id']}", {"delivered": [m["id"] for m in pending]})
+            api("PATCH", f"/api/cards/{card['id']}", {"delivered": [m["id"] for m in pending],
+                                                      "session": {"resume_done": s.get("resume")}})
+            return
+        if s.get("resume") and s.get("resume") != s.get("resume_done") and s.get("claude_id"):  # "Resume" on the card
+            launch(card, resume_text=f"La session s'était arrêtée : reprends la carte {card['id']} là où tu en étais "
+                                     "(skill board-task).")
+            api("PATCH", f"/api/cards/{card['id']}", {"needs_you": False, "session": {"resume_done": s["resume"]}})
             return
         if s.get("status") in OPEN and card["column"] == "done":  # finished, then its tab was closed: fine
             api("PATCH", f"/api/cards/{card['id']}", {"session": {"status": "closed"}})
@@ -756,8 +875,10 @@ def tend(card, live):
             api("PATCH", f"/api/cards/{card['id']}", {"session": {"status": "closed"}})
             api("POST", f"/api/cards/{card['id']}/comments",
                 {"who": "agent", "kind": "question",
-                 "text": tr("The session closed before it was finished. Move the card back to To do to start it again.",
-                            "La session s'est fermée avant d'avoir fini. Remets la carte en To do pour relancer.")})
+                 "text": tr("The session closed before it was finished. Press **Resume** to carry on with the same conversation, "
+                            "or move the card back to To do to start over.",
+                            "La session s'est fermée avant d'avoir fini. Appuie sur **Reprendre** pour continuer la même "
+                            "conversation, ou remets la carte en To do pour repartir de zéro.")})
             log("session gone", card["id"])
         return
     patch = {}
@@ -1265,7 +1386,15 @@ def tick():
         except Exception as e:
             live[fam] = None
             log(f"{fam} unreachable:", e)
+    tidied = set()
+    if live["agterm"]:
+        try:
+            tidied = tidy(cards, st["cards"], live["agterm"])
+        except Exception as e:
+            log("tidy:", e)
     for c in cards:
+        if c["id"] in tidied:  # its session just changed on the board: next tick
+            continue
         mv = (c.get("session") or {}).get("move") or {}
         if mv.get("status") in MOVING:  # "Déplacer vers…": this Mac sends it, or receives it, or waits
             try:
@@ -1279,7 +1408,8 @@ def tick():
             continue
         if c["column"] in ("doing", "done") and sid_of(c.get("session") or {}):
             fresh = any(not m.get("agent") and not m.get("delivered") for m in c.get("comments", [])) \
-                or c["session"].get("talk") != c["session"].get("talk_done")
+                or c["session"].get("talk") != c["session"].get("talk_done") \
+                or c["session"].get("resume") != c["session"].get("resume_done")
             if c["column"] == "doing" or c["session"].get("status") in OPEN or fresh:
                 try:
                     tend(c, live)

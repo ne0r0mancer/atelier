@@ -701,8 +701,11 @@ class H(BaseHTTPRequestHandler):
                     return self.send(204)
                 c = todo[0]
                 c.setdefault("history", []).append({"col": "doing", "at": now()})
+                old = c.get("session") or {}  # started before: its dispatcher closes that session first
+                prev = {k: old[k] for k in ("agterm", "tmux", "machine") if old.get(k)}
                 c.update(column="doing", moved=now(), updated=now(), needs_you=False,
-                         session={"status": "starting", "claimed": now(), "machine": host})
+                         session={"status": "starting", "claimed": now(), "machine": host,
+                                  **({"prev": prev} if prev.get("agterm") or prev.get("tmux") else {})})
                 save(d)
                 return self.send(200, c)
             if p == "/api/update":  # Mettre à jour: every Mac's dispatcher runs `atelier update` on its next tick

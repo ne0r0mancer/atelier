@@ -95,7 +95,9 @@ One process per agent Mac, kept alive by launchd. Every 5 seconds it:
    dialog is still on screen, and types your comments into the session as
    `Retour de <who> sur la carte : …`. A comment on a Done card reopens it.
 4. **Handles closed sessions**: if you commented, it resumes the same Claude conversation; otherwise
-   it asks on the card. Finished sessions are closed automatically once idle.
+   it asks on the card, with a **Resume** button. Finished sessions are closed automatically once idle.
+   When agterm restarts, it restores its tabs without the Claude that ran in them: the empty shells of
+   Done and archived cards are closed, and a card in progress offers to resume its conversation.
 5. **Heartbeats and claims** new cards while under `max_parallel` (10) and not paused.
 
 It also checks for updates hourly (never across a major version).

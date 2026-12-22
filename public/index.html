@@ -1015,6 +1015,7 @@ try { const q = new URLSearchParams(location.search); let s = q.has('skin') ? q.
       <select class="chip" id="sClaude" aria-label="Claude command" title="Claude command" hidden></select>
       <select class="chip" id="sModel" aria-label="Model" title="The card’s Claude model (from the next start of its session)"></select>
       <span class="pill" id="sState"></span>
+      <button class="chip remote" id="sReopen" type="button" hidden>▶ Resume</button>
       <button class="chip remote" id="sTalk" type="button" hidden>🎙 Talk</button>
       <a class="chip remote" id="sRemote" target="_blank" rel="noopener" hidden>Open in Claude ↗</a>
     </div>
@@ -2581,6 +2582,10 @@ function renderSheet(full) {
     $('sPrompt').dataset.sig = psig;
     $('sPrompt').innerHTML = pr ? `<p>${esc(pr.text)}</p><div class="opts">${pr.options.map(([k, l]) => `<button type="button" data-key="${esc(k)}" ${pending ? 'disabled' : ''}>${esc(l)}</button>`).join('')}</div>` : '';
   }
+  const ro = $('sReopen'), reopening = c.session?.resume && c.session.resume !== c.session.resume_done;
+  ro.hidden = !cid || c.column !== 'doing' || c.session.status !== 'closed';
+  ro.disabled = !!reopening; ro.textContent = reopening ? T('▶ Resuming…') : T('▶ Resume');
+  ro.title = T('Reopens the same Claude conversation, where it stopped');
   const tk = $('sTalk'); tk.hidden = !cid || !smaltOn();
   const asked = c.session?.talk && c.session.talk !== c.session.talk_done;
   // voice uses the microphone of the Mac the agent runs on. From another Mac, when both have Smalt 0.1.41+, the button
@@ -2612,7 +2617,7 @@ function renderSheet(full) {
       : sep || T('<div class="nomsg">The agent’s notes and your feedback will show here.</div>');
     if (!full && follow) sb.scrollTop = sb.scrollHeight;
   }
-  $('replyHint').textContent = live(c) ? T('Your feedback is typed straight into the agent’s session.') : c.column === 'done' ? ((c.session?.agterm || c.session?.tmux) && c.session?.claude_id && ['finished', 'closed'].includes(c.session?.status) ? T('Your feedback restarts the same agent, with all its context.') : T('Move the card back to To do to restart an agent with your feedback.')) : '';
+  $('replyHint').textContent = live(c) ? T('Your feedback is typed straight into the agent’s session.') : c.column === 'doing' && cid && c.session.status === 'closed' ? T('Your feedback restarts the same agent, with all its context.') : c.column === 'done' ? ((c.session?.agterm || c.session?.tmux) && c.session?.claude_id && ['finished', 'closed'].includes(c.session?.status) ? T('Your feedback restarts the same agent, with all its context.') : T('Move the card back to To do to restart an agent with your feedback.')) : '';
 }
 function grow2(t) { fitHeight(t, Infinity); }
 $('sTitle').addEventListener('input', e => grow2(e.target));
@@ -2668,6 +2673,11 @@ $('sLabels').addEventListener('change', e => {
   const v = e.target.value.trim(), c = S.cards.find(x => x.id === openId);
   if (v && [...$('allLabels').options].some(o => o.value === v) && !(c.labels || []).includes(v)) { e.target.value = ''; setLabels([...(c.labels || []), v]); }
 });
+$('sReopen').onclick = async () => {
+  $('sReopen').disabled = true;
+  await api('PATCH', 'cards/' + openId, { session: { resume: Date.now() } });
+  refresh();
+};
 $('sTalk').onclick = async () => {
   const c = S.cards.find(x => x.id === openId), on = c && (c.session?.machine || hostOf(c));
   const via = !!(c && S.here && on && on !== S.here && smaltLinks(S.here) && smaltLinks(on));
