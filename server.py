@@ -48,7 +48,7 @@ DELETE /api/cards/<id>/files/<name>                  remove an attachment (.hand
 Who wrote what comes from the Tailscale-User-Name header that `tailscale serve` sets;
 agents send who="agent" explicitly.
 """
-import io, json, mimetypes, os, re, shutil, sqlite3, subprocess, threading, time, urllib.request, uuid, zipfile
+import io, ipaddress, json, mimetypes, os, re, shutil, sqlite3, subprocess, threading, time, urllib.request, uuid, zipfile
 
 
 def _load_env(path=os.environ.get("ATELIER_ENV_FILE") or os.path.expanduser("~/.config/atelier/env")):
@@ -354,9 +354,23 @@ def tailscale_ips():
             out = subprocess.run([t, "ip"], capture_output=True, text=True, timeout=5)
         except (OSError, subprocess.SubprocessError):
             continue
-        if out.returncode == 0:
-            return [x.strip() for x in out.stdout.split() if x.strip()][:4]
-    return []
+        ips = [x for x in out.stdout.split() if tailnet_ip(x)] if out.returncode == 0 else []
+        if ips:  # the App Store app's CLI can print "The Tailscale GUI failed to start" with status 0 under launchd
+            return ips[:4]
+    try:  # no working CLI: the tailnet addresses on this Mac's interfaces
+        out = subprocess.run(["ifconfig"], capture_output=True, text=True, timeout=5).stdout
+    except (OSError, subprocess.SubprocessError):
+        return []
+    return list(dict.fromkeys(x.split("%")[0] for x in re.findall(r"inet6? (\S+)", out) if tailnet_ip(x.split("%")[0])))[:4]
+
+
+def tailnet_ip(x):
+    """A Tailscale address: 100.64.0.0/10 or fd7a:115c:a1e0::/48."""
+    try:
+        a = ipaddress.ip_address(x)
+    except ValueError:
+        return False
+    return a in ipaddress.ip_network("100.64.0.0/10") or a in ipaddress.ip_network("fd7a:115c:a1e0::/48")
 
 
 _OWN = []

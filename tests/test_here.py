@@ -37,5 +37,13 @@ class HereTest(unittest.TestCase):
         self.assertEqual(Req("100.64.0.9").here(D), "")
 
 
+class TailnetIpTest(unittest.TestCase):  # the mini reported ["The", "Tailscale", "GUI", "failed"]
+    def test_only_tailnet_addresses(self):
+        self.assertTrue(S.tailnet_ip("100.111.149.92"))
+        self.assertTrue(S.tailnet_ip("fd7a:115c:a1e0::d501:955e"))
+        for x in ("The", "GUI", "192.168.1.2", "127.0.0.1", ""):
+            self.assertFalse(S.tailnet_ip(x))
+
+
 if __name__ == "__main__":
     unittest.main()

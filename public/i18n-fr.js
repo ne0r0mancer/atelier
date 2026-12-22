@@ -468,6 +468,8 @@ window.FR = {
 "✓ finished": "✓ terminée",
 "⟳ release in progress": "⟳ release en cours",
 "🎙 Call in progress…": "🎙 Appel en cours…",
+"🎙 Talk · Smalt is off": "🎙 Parler · Smalt désactivé",
+"The Smalt integration is off on this board: turn it on in Settings › Integrations to talk to the agent.": "L’intégration Smalt est désactivée sur ce tableau : active-la dans Réglages › Intégrations pour parler à l’agent.",
 "🎙 Talk": "🎙 Parler",
 "🎙 Talk · on {0}": "🎙 Parler · sur {0}",
 "🎙 Talk · via {0}": "🎙 Parler · via {0}",

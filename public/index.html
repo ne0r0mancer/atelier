@@ -1988,6 +1988,7 @@ $('tagList').addEventListener('keydown', e => {
 document.addEventListener('pointerdown', e => { if (!$('tagpop').hidden && !$('tagpop').contains(e.target) && !e.target.closest('.tagbtn')) closeTagPop(); });
 $('board').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.classList.contains('card')) openSheet(e.target.dataset.id); });
 const smaltOn = () => !!S.settings?.integrations?.smalt;
+const smaltSomewhere = () => Object.values(S.dispatchers || {}).some(d => d.smalt);  // a Mac of the board has Smalt
 // Smalt 0.1.41+ on Mac <h> (its dispatcher reports the version): it opens smalt://session links, also for the paired Mac
 const smaltLinks = h => { const v = (S.dispatchers?.[h]?.smalt_version || '').split('.').map(Number); return !!S.dispatchers?.[h]?.smalt && (v[0] || 0) * 1e6 + (v[1] || 0) * 1e3 + (v[2] || 0) >= 1041; };
 // The card's session name, as dispatcher.py's session_name() gives it (agterm tab, Smalt pill, voice_start's name)
@@ -2581,15 +2582,24 @@ function renderSheet(full) {
     $('sPrompt').dataset.sig = psig;
     $('sPrompt').innerHTML = pr ? `<p>${esc(pr.text)}</p><div class="opts">${pr.options.map(([k, l]) => `<button type="button" data-key="${esc(k)}" ${pending ? 'disabled' : ''}>${esc(l)}</button>`).join('')}</div>` : '';
   }
-  const tk = $('sTalk'); tk.hidden = !cid || !smaltOn();
-  const asked = c.session?.talk && c.session.talk !== c.session.talk_done;
-  // voice uses the microphone of the Mac the agent runs on. From another Mac, when both have Smalt 0.1.41+, the button
-  // opens a smalt://session link here: this Mac's Smalt talks to that Mac's (Talk to another Mac). Else it is off and says where to go.
-  const on = c.session?.machine || hostOf(c), away = !!(S.here && on && on !== S.here), via = away && smaltLinks(S.here) && smaltLinks(on);
-  tk.textContent = asked ? T('🎙 Call in progress…') : via ? T`🎙 Talk · via ${hostLabel(on)}` : away ? T`🎙 Talk · on ${hostLabel(on)}` : T('🎙 Talk');
-  tk.disabled = !!asked || (away && !via);
-  tk.title = via ? T`The agent runs on ${hostLabel(on)}: Smalt on this Mac talks to it there (pair it once in Smalt › Settings › Assistant › Talk to another Mac).`
-    : away ? T`The agent runs on ${hostLabel(on)}: voice goes through that Mac’s microphone. Talk to it from ${hostLabel(on)}, or move the card here.` : '';
+  // Smalt installed on a Mac but the integration off (Settings, off by default): the button says so and opens Settings,
+  // rather than not showing at all (a hidden button reads as a bug)
+  const tk = $('sTalk'), smaltOff = !smaltOn() && smaltSomewhere();
+  tk.hidden = !cid || !(smaltOn() || smaltOff);
+  tk.dataset.off = smaltOff ? '1' : '';
+  if (smaltOff) {
+    tk.textContent = T('🎙 Talk · Smalt is off'); tk.disabled = false;
+    tk.title = T('The Smalt integration is off on this board: turn it on in Settings › Integrations to talk to the agent.');
+  } else {
+    const asked = c.session?.talk && c.session.talk !== c.session.talk_done;
+    // voice uses the microphone of the Mac the agent runs on. From another Mac, when both have Smalt 0.1.41+, the button
+    // opens a smalt://session link here: this Mac's Smalt talks to that Mac's (Talk to another Mac). Else it is off and says where to go.
+    const on = c.session?.machine || hostOf(c), away = !!(S.here && on && on !== S.here), via = away && smaltLinks(S.here) && smaltLinks(on);
+    tk.textContent = asked ? T('🎙 Call in progress…') : via ? T`🎙 Talk · via ${hostLabel(on)}` : away ? T`🎙 Talk · on ${hostLabel(on)}` : T('🎙 Talk');
+    tk.disabled = !!asked || (away && !via);
+    tk.title = via ? T`The agent runs on ${hostLabel(on)}: Smalt on this Mac talks to it there (pair it once in Smalt › Settings › Assistant › Talk to another Mac).`
+      : away ? T`The agent runs on ${hostLabel(on)}: voice goes through that Mac’s microphone. Talk to it from ${hostLabel(on)}, or move the card here.` : '';
+  }
   const rc = $('sRemote'); rc.hidden = !c.session?.remote; if (c.session?.remote) rc.href = c.session.remote;
   const tail = c.session?.tail;
   setHTML($('sTail'), tail ? esc(tail) : `<span class="term-empty">${(c.session?.agterm || c.session?.tmux) ? T('Nothing yet.') : T('The agent’s terminal will show here once it has started.')}</span>`);
@@ -2669,6 +2679,7 @@ $('sLabels').addEventListener('change', e => {
   if (v && [...$('allLabels').options].some(o => o.value === v) && !(c.labels || []).includes(v)) { e.target.value = ''; setLabels([...(c.labels || []), v]); }
 });
 $('sTalk').onclick = async () => {
+  if ($('sTalk').dataset.off) { openSettings(); $('setSmalt')?.scrollIntoView({ block: 'center' }); return; }
   const c = S.cards.find(x => x.id === openId), on = c && (c.session?.machine || hostOf(c));
   const via = !!(c && S.here && on && on !== S.here && smaltLinks(S.here) && smaltLinks(on));
   // the link first, while the click still counts as one: Smalt here goes to that Mac's pill, where the agent shows up
