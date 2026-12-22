@@ -4,6 +4,16 @@ Each entry becomes the notes of its
 [GitHub release](https://github.com/ne0r0mancer/atelier/releases): one line per change, for the user.
 To release: docs/releasing.md (`VERSION`, an entry `## x.y.z — YYYY-MM-DD` here, then `atelier release`, which pushes the tag; GitHub builds and publishes it).
 
+## 0.7.2 — 2026-12-22
+
+- **Done column, latest first**: cards are sorted by when they finished, a « Today » filter shows everything finished
+  since midnight (released or not), a sort menu changes the order (kept on each device), and each card shows its
+  finish time.
+- **After agterm restarts**: the empty tabs of finished cards close by themselves (when closing finished sessions is
+  on), and a card still in progress asks you, with a « Resume » button that reopens its Claude conversation.
+- **Talk button**: when Smalt is installed but its integration is off, the card says « Talk · Smalt is off » and opens
+  Settings, instead of showing nothing. A Mac no longer reports Tailscale's error text as its addresses.
+
 ## 0.7.1 — 2026-12-15
 
 - **Talk from another Mac**: on a card running on another Mac, « Talk » now opens Smalt on this Mac and switches it
